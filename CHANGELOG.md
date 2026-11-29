@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Changed**
+
+- Updated the Scalar API reference on `/api/v1/docs` from 1.83.0 to 1.85.0.
+- Updated uvicorn to 0.55.0.
+
 ## [9.1.0](https://github.com/DennisPohlmann/puppetboard/tree/9.1.0) (2026-11-24)
 
 **Added**
