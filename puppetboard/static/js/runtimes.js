@@ -38,7 +38,7 @@ jQuery(function ($) {
         // MM-DD keeps the labels on one line on phones; hours are UTC, shown in local time
         // hours as "HH" stay flat down to about 20px each
         x: {type: "category", tick: {format: function (index, label) {
-          return range === "today" ? moment(label).format("HH") : label.slice(5);
+          return range === "today" ? formatTime(new Date(label), 1) : label.slice(5);
         }, culling: false, rotate: range === "today" && $(element).width() < 24 * 20 ? -90 : 0, multiline: false}},
         y: {
           min: 0,

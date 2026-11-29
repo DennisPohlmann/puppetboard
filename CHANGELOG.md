@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 - Updated the Scalar API reference on `/api/v1/docs` from 1.83.0 to 1.85.0.
 - Updated uvicorn to 0.55.0.
+- Moment.js is gone: dates and times are formatted with the browser's own `Date`. The output stays the same.
 
 ## [9.1.0](https://github.com/DennisPohlmann/puppetboard/tree/9.1.0) (2026-11-24)
 

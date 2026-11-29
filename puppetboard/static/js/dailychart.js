@@ -16,11 +16,12 @@ jQuery(function ($) {
   // zero bars until the data is there: one per day, or per hour of the last 24 hours
   function emptyData(range) {
     let rows = [];
+    let today = new Date();
     for (let index = (range === "today" ? 23 : days - 1); index >= 0; index--) {
       rows.push({
         day: range === "today"
-          ? moment.utc().startOf('hour').subtract(index, 'hours').format('YYYY-MM-DDTHH:mm:ss[Z]')
-          : moment().startOf('day').subtract(index, 'days').format('YYYY-MM-DD'),
+          ? new Date((Math.floor(Date.now() / 3600000) - index) * 3600000).toISOString().slice(0, 19) + "Z"
+          : formatDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() - index)),
         unchanged: 0,
         changed: 0,
         failed: 0
@@ -31,7 +32,7 @@ jQuery(function ($) {
 
   // hourly labels are UTC hour starts; show them as local clock time
   function xTick(index, label) {
-    return range === "today" ? moment(label).format("HH:mm") : label;
+    return range === "today" ? formatTime(new Date(label), 2) : label;
   }
 
   // Get chart colors from CSS variables (supports dark mode)

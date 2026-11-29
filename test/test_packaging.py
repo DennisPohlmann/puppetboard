@@ -73,7 +73,7 @@ def test_offline_libs_match_their_integrity_hashes():
     static = PYPROJECT.parent / 'puppetboard' / 'static'
     offline = (PYPROJECT.parent / 'puppetboard' / 'templates' / '_static_offline.html').read_text()
     pairs = re.findall(r"filename='(libs/[^']+)'\) ?}}[\"'] +integrity=\"(sha512-[^\"]+)\"", offline)
-    assert len(pairs) == 13
+    assert len(pairs) == 12
     for path, sri in pairs:
         digest = base64.b64encode(hashlib.sha512((static / path).read_bytes()).digest()).decode()
         assert sri == f'sha512-{digest}', path

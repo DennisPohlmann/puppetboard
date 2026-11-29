@@ -13,23 +13,61 @@ debounce = function(cb, delay = 250) {
 }
 
 /**
+ * Date helpers (replace Moment.js). parseDate takes an ISO 8601 string and
+ * returns a Date, or null if it is not a valid ISO date.
+ */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const ISO_DATE = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?)(\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/i
+
+parseDate = function (text) {
+  // only ISO 8601 like Moment did; Date() alone would also take free text
+  let m = String(text).trim().match(ISO_DATE)
+  if (!m) return null
+  let [, day, time = "00:00", frac = "", zone = ""] = m
+  // Date() wants at most milliseconds and "+hh:mm"; no zone means local time (as in Moment)
+  zone = zone.toUpperCase().replace(/^([+-]\d{2})(\d{2})$/, "$1:$2")
+  let d = new Date(day + "T" + time + frac.slice(0, 4) + zone)
+  return isNaN(d) ? null : d
+}
+
+// [year, month 0-11, day, hours, minutes, seconds], local time or UTC
+function dateParts(d, utc) {
+  return utc
+    ? [d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()]
+    : [d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]
+}
+const pad2 = n => String(n).padStart(2, "0")
+
+// "HH:mm:ss", "HH:mm" or "HH", local time or UTC
+formatTime = function (d, parts = 3, utc = false) {
+  return dateParts(d, utc).slice(3, 3 + parts).map(pad2).join(":")
+}
+
+// "YYYY-MM-DD" in local time
+formatDay = function (d) {
+  let [y, mo, day] = dateParts(d, false)
+  return y + "-" + pad2(mo + 1) + "-" + pad2(day)
+}
+
+// "MMM DD YYYY - HH:mm:ss", local time or UTC
+formatDatetime = function (d, utc = false) {
+  let [y, mo, day] = dateParts(d, utc)
+  return MONTHS[mo] + " " + pad2(day) + " " + y + " - " + formatTime(d, 3, utc)
+}
+
+/**
  * Transform date string with tz to shorter string.
  * If localisation enabled in config,  date is timezoned with browser
  * If localisation disabled in config, date is UTC
  */
-$.fn.transformDatetime = function (format = "MMM DD YYYY - HH:mm:ss") {
+$.fn.transformDatetime = function () {
   this.each(function () {
     let $el = $(this)
-    let localise = $el.data("localise")
-    let dt = moment($el.text())
+    let dt = parseDate($el.text())
 
-    if (!dt.isValid()) return
+    if (!dt) return
 
-    if (localise) {
-      $el.text(dt.format("MMM DD YYYY - HH:mm:ss"))
-    } else {
-      $el.text(dt.utc().format("MMM DD YYYY - HH:mm:ss"))
-    }
+    $el.text(formatDatetime(dt, !$el.data("localise")))
   })
   return this
 }

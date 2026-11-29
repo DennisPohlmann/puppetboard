@@ -66,7 +66,6 @@ def test_offline_static(client):
         {
             "content_type": 'javascript',
             "assets": [
-                "static/libs/moment.js/moment-with-locales.min.js",
                 "static/libs/jquery/jquery.min.js",
                 "static/libs/fomantic-ui/semantic.min.js",
                 "static/libs/datatables.net/dataTables.min.js",

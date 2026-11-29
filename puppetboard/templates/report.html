@@ -102,9 +102,9 @@ var logs_table = $('#logs_table').DataTable({
           // don't show the date as puppet runs (almost never) span across multiple days
           // and we already show the full date in the "Summary" section
           render: function ( data, type, row, meta ) {
-              parsed_date = moment(data);
-              if (!parsed_date.isValid()) return escape_html(data);
-              return parsed_date.format('HH:mm:ss');
+              var parsed_date = parseDate(data);
+              if (!parsed_date) return escape_html(data);
+              return formatTime(parsed_date);
           }
         },
         { data: 'level', name: 'level', render: DataTable.render.text() },
