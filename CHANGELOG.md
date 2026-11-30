@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## [9.1.1](https://github.com/DennisPohlmann/puppetboard/tree/9.1.1) (2026-11-30)
 
 **Changed**
 
