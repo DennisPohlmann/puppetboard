@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% import '_macros.html' as macros %}
 {% block content %}
-<div class="ui grid">
+<div class="ui stackable grid">
   <div class="fourteen wide column">
     <div class="ui fluid icon input">
       <input id="main-table-search" autofocus="autofocus" type="text" placeholder="Type here to filter...">
@@ -26,7 +26,7 @@
 </div>
 <table
   id="main-table"
-  class='ui very basic very compact very-compact table'
+  class='ui very basic very compact very-compact node-list table'
   data-auto-width="false"
   data-paging="false"
   data-info="false"

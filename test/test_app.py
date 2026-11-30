@@ -202,3 +202,72 @@ def test_status_row_fills_the_status_cell():
     media = css.split('@media only screen and (min-width: 768px) {\n  #main-table')[1]
     media = media.split('\n}\n')[0]
     assert '.status-row > .ui.label.status {\n    flex: 3 0 13.2em;' in media
+
+
+def _phone_css():
+    css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
+           / 'puppetboard.css').read_text()
+    return css.split('@media only screen and (max-width: 767px) {\n  #main-menu')[1].split('\n}\n')[0]
+
+
+def test_menu_folds_behind_a_button_on_phones(client, mock_puppetdb_environments,
+                                              mock_puppetdb_default_nodes):
+    soup = BeautifulSoup(client.get('/nodes').data, 'html.parser')
+    toggle = soup.find(id='menu-toggle')
+    assert toggle['aria-controls'] == 'main-menu' and toggle['aria-expanded'] == 'false'
+    assert soup.find(id='main-menu').find('a', class_='item') is not None
+    css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
+           / 'puppetboard.css').read_text()
+    # desktop never shows the button
+    assert '#menu-toggle {\n  display: none;\n}' in css
+    phone = _phone_css()
+    assert '#main-menu > a.item,\n  #main-menu > .right.menu {\n    display: none;' in phone
+    assert '#main-menu.open > a.item {\n    display: flex;' in phone
+
+
+def test_phone_layout_never_widens_the_page():
+    phone = _phone_css()
+    # content uses the full width, wide tables scroll inside their container
+    assert '.ui.grid.padding-bottom > .one.wide.column {\n    display: none' in phone
+    assert 'div.dt-container div.dt-layout-table {\n    overflow-x: auto;' in phone
+    assert 'div.dt-container:not(:has(> .dt-layout-row)) {\n    overflow-x: auto;' in phone
+    assert '.ui.fixed.table.dataTable {\n    table-layout: auto;' in phone
+    assert '.ui.pagination.menu {\n    flex-wrap: wrap;' in phone
+
+
+def test_stacked_tables_label_each_cell_on_phones(client, mock_puppetdb_environments,
+                                                  mock_puppetdb_default_nodes):
+    html = client.get('/nodes').data.decode()
+    # the layout copies each column name into its cells for the phone cards
+    assert 'table.ui.table:not(.unstackable)' in html
+    assert 'this.dataset.label = heads[i]' in html
+    phone = _phone_css()
+    assert '.ui.table:not(.unstackable) > thead {\n    display: none' in phone
+    assert 'content: attr(data-label);' in phone
+
+
+def test_side_by_side_layouts_stack_on_phones(client, mock_puppetdb_environments,
+                                              mock_puppetdb_default_nodes):
+    soup = BeautifulSoup(client.get('/nodes').data, 'html.parser')
+    # search field and status filter one below the other
+    assert 'stackable' in soup.find('input', id='main-table-search').find_parent(
+        'div', class_='grid')['class']
+    node = (Path(__file__).parent.parent / 'puppetboard' / 'templates'
+            / 'node.html').read_text()
+    assert "<div class='ui two column stackable grid'>" in node
+
+
+def test_node_lists_become_blocks_on_phones(client, mock_puppetdb_environments,
+                                            mock_puppetdb_default_nodes):
+    soup = BeautifulSoup(client.get('/nodes').data, 'html.parser')
+    assert 'node-list' in soup.find('table', id='main-table')['class']
+    index = (Path(__file__).parent.parent / 'puppetboard' / 'templates'
+             / 'index.html').read_text()
+    assert "very-compact node-list table'" in index
+    # the label script also names the date cells of the node lists
+    assert 'table.ui.table:not(.unstackable), table.node-list' in str(soup)
+    phone = _phone_css()
+    # certname on top over the whole width, status below, dates right of it
+    assert '.node-list > tbody > tr {\n    display: grid;' in phone
+    assert 'td:nth-child(2) {\n    grid-column: 1 / -1;\n    grid-row: 1;' in phone
+    assert 'td:nth-child(1) {\n    grid-column: 1;\n    grid-row: 2 / span 3;' in phone

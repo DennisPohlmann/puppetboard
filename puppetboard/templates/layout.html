@@ -46,6 +46,13 @@
           }
         });
         $(".ui.dropdown:not(.ui.select-environment)").dropdown();
+        // phones stack plain tables and node lists: each cell carries its column name
+        $("table.ui.table:not(.unstackable), table.node-list").each(function() {
+          var heads = $(this).children("thead").find("tr:first > th").map(function() { return $(this).text().trim(); }).get();
+          $(this).children("tbody").children("tr").each(function() {
+            $(this).children("td").each(function(i) { if (heads[i]) this.dataset.label = heads[i]; });
+          });
+        });
         {% block onload_script %} {% endblock onload_script %}
       })
     </script>
@@ -53,10 +60,13 @@
   </head>
 
   <body>
-    <div class="ui darkblue inverted large menu">
+    <div class="ui darkblue inverted large menu" id="main-menu">
       <div class="title item">
         Puppetboard
       </div>
+      <button type="button" id="menu-toggle" class="item" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="main-menu">
+        <i class="bars icon"></i>
+      </button>
       {%- for endpoint, caption in menu_entries %}
       <a {% if endpoint == request.endpoint %} class="active item" {% else %} class="item" {% endif %}
         href="{{ url_for(endpoint, env=current_env) }}">{{ caption }}</a>
@@ -107,6 +117,13 @@
 
         // Set initial icon state
         updateIcon(document.documentElement.getAttribute('data-theme'));
+
+        // phones: the bar folds its entries behind the menu button
+        var menu = document.getElementById('main-menu');
+        var menuToggle = document.getElementById('menu-toggle');
+        menuToggle.addEventListener('click', function() {
+          menuToggle.setAttribute('aria-expanded', menu.classList.toggle('open'));
+        });
 
         toggle.addEventListener('click', function() {
           var current = document.documentElement.getAttribute('data-theme');

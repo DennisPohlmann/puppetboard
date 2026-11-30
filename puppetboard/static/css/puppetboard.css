@@ -1085,3 +1085,202 @@ td.code {
     white-space: nowrap;
   }
 }
+
+/* Phones: the menu bar folds its entries behind a button so no page gets
+   wider than the screen; the content uses the full width. */
+#menu-toggle {
+  display: none;
+}
+
+@media only screen and (max-width: 767px) {
+  #main-menu {
+    flex-wrap: wrap;
+  }
+
+  #menu-toggle {
+    display: flex;
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  #menu-toggle i {
+    margin: 0;
+  }
+
+  #main-menu > a.item,
+  #main-menu > .right.menu {
+    display: none;
+  }
+
+  #main-menu.open > a.item {
+    display: flex;
+    width: 50%;
+  }
+
+  #main-menu.open > .right.menu {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-left: 0 !important;
+  }
+
+  #main-menu .ui.select-environment.dropdown {
+    flex: 1 1 100%;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  .ui.grid.padding-bottom {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .ui.grid.padding-bottom > .one.wide.column {
+    display: none !important;
+  }
+
+  .ui.grid.padding-bottom > .fourteen.wide.column {
+    width: 100% !important;
+  }
+
+  /* overview numbers: two per row instead of four squeezed ones */
+  .ui.vertical.grid > .four.column.row > .column {
+    width: 50% !important;
+    margin-bottom: 1em;
+  }
+
+  /* a table wider than the screen scrolls on its own, the page stays put */
+  div.dt-container div.dt-layout-table {
+    overflow-x: auto;
+  }
+
+  /* tables without DataTables controls (e.g. /nodes) scroll the same way */
+  div.dt-container:not(:has(> .dt-layout-row)) {
+    overflow-x: auto;
+  }
+
+  .ui.pagination.menu {
+    flex-wrap: wrap;
+  }
+
+  /* long metric names break instead of widening the page */
+  .ui.list.searchable a,
+  .page-header h1 small {
+    overflow-wrap: anywhere;
+  }
+
+  /* /reports filters: date fields and status boxes flow in short rows */
+  .ui.wide.grid > .wide.row > .column {
+    width: auto !important;
+  }
+
+  /* the title fills the first row, the entries start below it */
+  #main-menu > .title.item {
+    flex: 1 0 60%;
+  }
+
+  /* stacked plain tables: column name above each value instead of a
+     header block that no longer lines up with the cells */
+  .ui.table:not(.unstackable) > thead {
+    display: none !important;
+  }
+
+  .ui.table:not(.unstackable) > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .ui.table:not(.unstackable) > tbody > tr > td {
+    overflow-wrap: anywhere;
+  }
+
+  /* fixed-layout lists would cut every column to a few letters; let them
+     take their natural width and scroll instead */
+  .ui.fixed.table.dataTable {
+    table-layout: auto;
+  }
+
+  /* long certnames and fact values wrap instead of widening their list */
+  #main-table td > a,
+  #facts_table td {
+    overflow-wrap: anywhere;
+  }
+
+  #facts_table pre.json {
+    white-space: pre-wrap;
+  }
+
+  /* node lists (overview, /nodes): one block per node with the certname
+     on top, status label and counts below it, the dates right of them */
+  .node-list > thead {
+    display: none !important;
+  }
+
+  .node-list > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 0.8em;
+    row-gap: 0.3em;
+    align-items: center;
+    padding: 0.6em 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .node-list > tbody > tr > td {
+    display: block;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  .node-list > tbody > tr > td:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .node-list > tbody > tr > td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+
+  .node-list > tbody > tr > td:nth-child(3) {
+    grid-area: 2 / 2;
+  }
+
+  .node-list > tbody > tr > td:nth-child(4) {
+    grid-area: 3 / 2;
+  }
+
+  .node-list > tbody > tr > td:nth-child(5) {
+    grid-area: 4 / 2;
+  }
+
+  .node-list > tbody > tr > td:nth-child(6) {
+    grid-column: 3;
+    grid-row: 2 / span 3;
+  }
+
+  /* overview: one date (with its icon) right of the status */
+  .node-list > tbody > tr > td:nth-child(3):last-child {
+    grid-column: 2 / span 2;
+    grid-row: 2 / span 3;
+  }
+
+  .node-list > tbody > tr > td:nth-child(n+3) {
+    font-size: 0.9em;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  /* /nodes shows three dates: each one names itself */
+  .node-list > tbody > tr > td:nth-child(n+3)[data-label]:not(:last-child)::before {
+    content: attr(data-label) " ";
+    font-size: 0.85em;
+    color: var(--color-text-muted);
+  }
+}
