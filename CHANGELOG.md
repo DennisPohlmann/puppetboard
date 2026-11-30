@@ -10,6 +10,11 @@ All notable changes to this project will be documented in this file.
 - Updated uvicorn to 0.55.0.
 - Moment.js is gone: dates and times are formatted with the browser's own `Date`. The output stays the same.
 
+**Fixed**
+
+- The status in the report lists of the node page and the reports page is as wide as on the overview again, and
+  its counts no longer wrap below the label on desktop screens under about 1440 px.
+
 ## [9.1.0](https://github.com/DennisPohlmann/puppetboard/tree/9.1.0) (2026-11-24)
 
 **Added**
