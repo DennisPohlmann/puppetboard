@@ -1,5 +1,6 @@
 {% import '_facts_sorter.html' as facts_sorter %}
 {% macro status_counts(caller, status, node_name, events, current_env, unreported_time=False, report_hash=False) -%}
+<div class="status-row">
   <a class="ui {{status}} label status" href="{{url_for('report', env=current_env, node_name=node_name, report_id=report_hash)}}">{{ status|upper }}</a>
   {% if status == 'unreported' %}
     <span class="ui label status"> {{ unreported_time|upper }} </span>
@@ -9,6 +10,7 @@
     {% if events['skips'] %}<span class="ui small count label skipped" title="resources skipped">{{events['skips']}}</span>{% else %}<span class="ui small count label">0</span>{% endif%}
     {% if events['noops'] %}<span class="ui small count label noop" title="events noop">{{events['noops']}}</span>{% else %}<span class="ui small count label">0</span>{% endif%}
   {% endif %}
+</div>
 {%- endmacro %}
 
 {% macro event_status_counts(caller, status, count) -%}
@@ -26,6 +28,7 @@
 {%- endmacro %}
 
 {% macro report_status(caller, status, node_name, metrics, current_env, unreported_time=False, report_hash=False) -%}
+<div class="status-row">
   <a class="ui {{status}} label status" href="{{url_for('report', env=current_env, node_name=node_name, report_id=report_hash)}}">{{ status|upper }}</a>
   {% if status == 'unreported' %}
     <span class="ui label status"> {{ unreported_time|upper }} </span>
@@ -46,6 +49,7 @@
       {% endif%}
     {% endfor %}
   {% endif %}
+</div>
 {%- endmacro %}
 
 {% macro datatable_init(table_html_id, ajax_url, data, default_length, length_selector, extra_options=None, fact=None) -%}

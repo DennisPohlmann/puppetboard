@@ -192,4 +192,13 @@ def test_report_lists_show_status_like_the_overview_on_desktop():
     # status label and counts on one line, label as wide as on the overview
     assert '#reports_table.very-compact > tbody > tr > td:nth-child(2) {\n    white-space: nowrap;' in media
     assert '#reports_table.nowrap-date > tbody > tr > td:first-child {\n    white-space: nowrap;' in media
-    assert '#reports_table.very-compact .status' not in css
+    assert '#reports_table.very-compact .status {' not in css
+
+def test_status_row_fills_the_status_cell():
+    css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
+           / 'puppetboard.css').read_text()
+    assert '.status-row {\n  display: flex;' in css
+    # label grows three times as fast as each count on desktop
+    media = css.split('@media only screen and (min-width: 768px) {\n  #main-table')[1]
+    media = media.split('\n}\n')[0]
+    assert '.status-row > .ui.label.status {\n    flex: 3 0 13.2em;' in media

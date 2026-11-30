@@ -680,6 +680,32 @@ h1.ui.header.no-margin-bottom {
   display: block;
 }
 
+/* status label and its counts fill the whole status cell: the label
+   grows three times as fast as each count */
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+
+.status-row > .ui.label {
+  margin: 0;
+  flex: 1 0 auto;
+  text-align: center;
+}
+
+/* phones: the label gets its own line, the counts share the next one */
+.status-row > .ui.label.status {
+  flex: 1 1 100%;
+  width: auto;
+}
+
+.status-row > .ui.count.label {
+  flex: 1 1 0;
+  padding-left: 0.2em;
+  padding-right: 0.2em;
+}
+
 .ui[class*="very basic"].table.dataTable > thead > tr:first-child > th {
   padding-top: 0.8em !important;
   padding-bottom: 0.7em !important;
@@ -1039,6 +1065,19 @@ td.code {
      overview; the date wraps where the node page column is too narrow */
   #reports_table.very-compact > tbody > tr > td:nth-child(2) {
     white-space: nowrap;
+  }
+
+  #reports_table.very-compact .status-row,
+  #main-table.very-compact .status-row {
+    flex-wrap: nowrap;
+  }
+
+  .status-row > .ui.label.status {
+    flex: 3 0 13.2em;
+  }
+
+  .status-row > .ui.count.label {
+    flex: 1 0 auto;
   }
 
   /* the full-width reports page has room for the date on one line too */

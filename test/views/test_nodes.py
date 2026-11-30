@@ -13,6 +13,8 @@ def test_default_node_view(client, mocker,
                              {"class": "ui %s label status" % label})
         assert len(vals) == 1
         assert 'node-%s' % label in vals[0].attrs['href']
+        # label and counts share one flex row that fills the status cell
+        assert 'status-row' in vals[0].parent['class']
 
     headers = [header.get_text(strip=True)
                for header in soup.select('#main-table thead th')]

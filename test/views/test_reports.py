@@ -37,6 +37,9 @@ def test_json_report_ok(client, mocker, input_data,
 
     assert 'data' in result_json
     assert len(result_json['data']) == 100
+    status = BeautifulSoup(result_json['data'][0][1], 'html.parser')
+    assert status.select_one('.status-row > a.label.status')
+    assert status.select('.status-row > .count.label')
 
 
 def test_reports__a_report(client, mocker,
