@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Fixed**
+
+- The JSON endpoints of the reports and catalogs tables accept only `asc` or `desc` as sort direction and answer
+  anything else with 400, so the value can no longer change the PuppetDB query (upstream voxpupuli/puppetboard#1527).
+
 ## [9.1.1](https://github.com/DennisPohlmann/puppetboard/tree/9.1.1) (2026-11-30)
 
 **Changed**

@@ -88,3 +88,9 @@ def test_catalogs_json_compare(client, mocker,
                      "action": "/catalogs/compare/node-unreported...node-%s" %
                                found_status})
         assert len(val) == 1
+
+
+def test_catalogs_json_rejects_bad_order_dir(client, mock_puppetdb_environments):
+    app.app.config['ENABLE_CATALOG'] = True
+    rv = client.get('/catalogs/json?order[0][dir]=asc"}]')
+    assert rv.status_code == 400

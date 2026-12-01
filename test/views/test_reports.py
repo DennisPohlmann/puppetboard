@@ -99,3 +99,17 @@ def test_reports_list_rows_are_compact(client, mock_puppetdb_environments):
     assert 'very-compact' in classes
     # full-width page: the date stays on one line
     assert 'nowrap-date' in classes
+
+
+def test_json_report_rejects_bad_order_dir(client, mock_puppetdb_environments):
+    rv = client.get('/reports/json?order[0][dir]=desc"}]')
+    assert rv.status_code == 400
+
+
+def test_json_report_accepts_asc(client, mocker, mock_puppetdb_environments,
+                                 mock_puppetdb_default_nodes):
+    dbquery = MockDbQuery({'reports': [[]]})
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+    app.puppetdb.last_total = 0
+    rv = client.get('/reports/json?order[0][dir]=asc')
+    assert rv.status_code == 200
