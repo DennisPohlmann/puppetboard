@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file.
 
 - Updated the Scalar API reference on `/api/v1/docs` from 1.85.0 to 1.86.1.
 - Updated cryptography to 51.0.0, httpx2 and httpcore2 to 2.17.0 and opentelemetry-api to 1.45.3.
+- Every page is usable on phones: below 768 px the menu folds behind a button, the content uses the full width,
+  wide lists scroll inside their box, plain tables become cards with the column name above each value, and the
+  node lists show the certname on top with status and counts below. Desktop stays as it was.
+- The status label and its counts in the report lists of the node page and the reports page fill the status
+  column; on phones the label gets its own line and the counts the next one.
 
 **Fixed**
 
