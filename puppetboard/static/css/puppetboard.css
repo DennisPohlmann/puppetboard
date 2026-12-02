@@ -1061,7 +1061,13 @@ td.code {
 
   #main-table.very-compact > tbody > tr > td:first-child {
     white-space: nowrap;
-    padding-right: 3em;
+  }
+
+  /* the room between status and certname goes left of the certname, so
+     label and counts reach the status column's sort arrow */
+  #main-table.very-compact > thead > tr > th:nth-child(2),
+  #main-table.very-compact > tbody > tr > td:nth-child(2) {
+    padding-left: 3em;
   }
 
   /* report lists: status label and counts on one line, as on the

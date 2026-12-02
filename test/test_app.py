@@ -287,3 +287,12 @@ def test_node_lists_become_blocks_on_phones(client, mock_puppetdb_environments,
     assert '.node-list > tbody > tr {\n    display: grid;' in phone
     assert 'td:nth-child(2) {\n    grid-column: 1 / -1;\n    grid-row: 1;' in phone
     assert 'td:nth-child(1) {\n    grid-column: 1;\n    grid-row: 2 / span 3;' in phone
+
+
+def test_node_list_status_reaches_its_sort_arrow():
+    css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
+           / 'puppetboard.css').read_text()
+    status_cell = css.split('#main-table.very-compact > tbody > tr > td:first-child {\n')[1].split('}')[0]
+    # a wide right padding left room between the counts and the column edge
+    assert 'padding-right' not in status_cell
+    assert '#main-table.very-compact > tbody > tr > td:nth-child(2) {\n    padding-left: 3em;' in css
