@@ -8,7 +8,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/dennispohlmann/puppetboard:9.1.1
+          value: ghcr.io/dennispohlmann/puppetboard:9.2.0
       - equal:
           path: spec.template.spec.securityContext.runAsUser
           value: 10001
