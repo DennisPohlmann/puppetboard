@@ -68,6 +68,10 @@ Taken from a test PuppetDB with made-up nodes.
 
 ![Radiator view](../screenshots/radiator.png)
 
+* On a phone: overview and node list (the menu folds behind the button at the top right)
+
+![Overview on a phone](../screenshots/overview_phone.png) ![Node list on a phone](../screenshots/nodes_phone.png)
+
 ## JSON API
 
 Real `curl` calls and their answers, see [API.md](API.md#examples).

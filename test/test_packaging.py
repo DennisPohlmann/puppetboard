@@ -97,3 +97,12 @@ def test_vendored_datatables_match_third_party_version(component, path):
     version = row.split('|')[2].strip()
     assert f' {version}' in (root / 'puppetboard' / 'static' / 'libs' / path).read_text()[:200]
     assert f'/{path.split("/")[0]}/{version}/' in (root / 'puppetboard' / 'templates' / '_static_online.html').read_text()
+
+
+def test_docs_screenshots_exist():
+    root = PYPROJECT.parent
+    shots = set()
+    for doc in [root / 'README.md', *(root / 'docs').glob('*.md')]:
+        shots.update(re.findall(r'screenshots/([\w.-]+\.png)\)', doc.read_text()))
+    assert 'nodes_phone.png' in shots
+    assert not [name for name in shots if not (root / 'screenshots' / name).is_file()]
