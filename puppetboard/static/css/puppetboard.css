@@ -672,6 +672,9 @@ h1.ui.header.no-margin-bottom {
 
 .ui.grid.padding-bottom {
   padding-bottom: 4em !important;
+  /* Fomantic's negative grid margins made every page 14 px wider than the window */
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .status {
@@ -1152,11 +1155,6 @@ td.code {
     flex: 1 1 100%;
     min-width: 0 !important;
     max-width: none !important;
-  }
-
-  .ui.grid.padding-bottom {
-    margin-left: 0;
-    margin-right: 0;
   }
 
   .ui.grid.padding-bottom > .one.wide.column {

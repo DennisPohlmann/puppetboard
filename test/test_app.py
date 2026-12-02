@@ -234,6 +234,13 @@ def test_narrow_desktop_menu_wraps_instead_of_widening_the_page():
     assert 'min-width: 14em !important;\n    max-width: 14em !important;' in narrow
 
 
+def test_page_grid_has_no_negative_side_margins():
+    css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
+           / 'puppetboard.css').read_text()
+    rule = css.split('\n.ui.grid.padding-bottom {\n')[1].split('\n}\n')[0]
+    assert 'margin-left: 0;' in rule and 'margin-right: 0;' in rule
+
+
 def test_phone_layout_never_widens_the_page():
     phone = _phone_css()
     # content uses the full width, wide tables scroll inside their container

@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 - On desktop screens narrower than about 1600 px the menu bar no longer makes the page wider than the window:
   its entries and the environment selector get narrower, and below about 1250 px the bar wraps to a second line.
+- Every page was 14 px wider than the window on desktop screens, so a horizontal scroll bar showed up.
 
 ## [9.2.0](https://github.com/DennisPohlmann/puppetboard/tree/9.2.0) (2026-12-02)
 
