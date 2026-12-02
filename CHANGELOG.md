@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 **Changed**
 
 - Updated the Scalar API reference on `/api/v1/docs` from 1.85.0 to 1.86.1.
+- Updated cryptography to 51.0.0, httpx2 and httpcore2 to 2.17.0 and opentelemetry-api to 1.45.3.
 
 **Fixed**
 
