@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Fixed**
+
+- On desktop screens narrower than about 1600 px the menu bar no longer makes the page wider than the window:
+  its entries and the environment selector get narrower, and below about 1250 px the bar wraps to a second line.
+
 ## [9.2.0](https://github.com/DennisPohlmann/puppetboard/tree/9.2.0) (2026-12-02)
 
 **Changed**

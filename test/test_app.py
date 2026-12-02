@@ -225,6 +225,15 @@ def test_menu_folds_behind_a_button_on_phones(client, mock_puppetdb_environments
     assert '#main-menu.open > a.item {\n    display: flex;' in phone
 
 
+def test_narrow_desktop_menu_wraps_instead_of_widening_the_page():
+    css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
+           / 'puppetboard.css').read_text()
+    # the full bar needs about 1530 px; up to there it gets tighter and may wrap
+    narrow = css.split('@media only screen and (min-width: 768px) and (max-width: 1599px) {\n')[1].split('\n}\n')[0]
+    assert '#main-menu {\n    flex-wrap: wrap;' in narrow
+    assert 'min-width: 14em !important;\n    max-width: 14em !important;' in narrow
+
+
 def test_phone_layout_never_widens_the_page():
     phone = _phone_css()
     # content uses the full width, wide tables scroll inside their container

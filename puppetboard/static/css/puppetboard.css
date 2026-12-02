@@ -1086,6 +1086,27 @@ td.code {
   }
 }
 
+/* Desktops narrower than the full menu bar (about 1530 px): tighter entries
+   and a narrower environment selector, and the bar wraps instead of
+   pushing the page wider than the window. */
+@media only screen and (min-width: 768px) and (max-width: 1599px) {
+  #main-menu {
+    flex-wrap: wrap;
+  }
+
+  #main-menu > a.item,
+  #main-menu > .title.item,
+  #main-menu > .right.menu > .item {
+    padding-left: 0.7em !important;
+    padding-right: 0.7em !important;
+  }
+
+  #main-menu .ui.select-environment.dropdown {
+    min-width: 14em !important;
+    max-width: 14em !important;
+  }
+}
+
 /* Phones: the menu bar folds its entries behind a button so no page gets
    wider than the screen; the content uses the full width. */
 #menu-toggle {
