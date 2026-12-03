@@ -104,6 +104,9 @@ def test_node_view_details_rows(client, mocker,
     rows = [(tr.th.get_text(strip=True), tr.td.get_text(strip=True))
             for tr in soup.select('h1 + table tbody tr')]
     assert rows[0] == ('Name', 'web01.example.com')
+    trs = soup.select('h1 + table tbody tr')
+    # the name is bold, the certname is not
+    assert trs[0].td.b is not None and trs[1].td.b is None
     assert rows[1][0] == 'Certname'
     assert rows[5][0] == 'Facts'
     assert rows[2:5] == [

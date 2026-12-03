@@ -29,12 +29,12 @@
           {% for label, value in details if label == 'Name' %}
           <tr>
             <th>{{ label }}</th>
-            <td style="word-wrap:break-word">{{ value }}</td>
+            <td style="word-wrap:break-word"><b>{{ value }}</b></td>
           </tr>
           {% endfor %}
           <tr>
             <th>Certname</th>
-            <td style="word-wrap:break-word"><b>{{node.name}}</b></td>
+            <td style="word-wrap:break-word">{{node.name}}</td>
           </tr>
           {% for label, value in details if label != 'Name' %}
           <tr>
