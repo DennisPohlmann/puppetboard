@@ -23,8 +23,10 @@ def node_details(facts):
             value = value.get(key) if isinstance(value, dict) else None
         return value
 
-    # full name like "Red Hat Enterprise Linux release 10.1 (Coughlan)"; distro is Linux only
+    # "Red Hat Enterprise Linux release 10.1 (Coughlan)" -> without "release"; distro is Linux only
     os_name = dig('os', 'distro', 'description')
+    if isinstance(os_name, str):
+        os_name = os_name.replace(' release ', ' ')
     if not os_name:
         os_name = ' '.join(str(v) for v in (dig('os', 'name'), dig('os', 'release', 'full')) if v)
         codename = dig('os', 'distro', 'codename')

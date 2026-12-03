@@ -73,7 +73,7 @@ RHEL_FACTS = {
 def test_node_details_rows():
     assert node_details(RHEL_FACTS) == [
         ('FQDN', 'web01.example.com'),
-        ('OS', 'Red Hat Enterprise Linux release 10.3 (Coughlan)'),
+        ('OS', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
         ('Kernel', '6.12.0-55.el10.x86_64'),
         ('IP address', '192.0.2.10'),
     ]
@@ -89,6 +89,8 @@ def test_node_details_skip_missing_facts():
     assert node_details({'os': {'name': 'RedHat', 'release': {'full': '10.3'},
                                 'distro': {'codename': 'Coughlan'}}}) == [
         ('OS', 'RedHat 10.3 (Coughlan)')]
+    assert node_details({'os': {'distro': {'description': 'Ubuntu 24.04.1 LTS'}}}) == [
+        ('OS', 'Ubuntu 24.04.1 LTS')]
     # codename alone says nothing
     assert node_details({'os': {'distro': {'codename': 'bookworm'}}}) == []
 
@@ -105,7 +107,7 @@ def test_node_view_details_between_certname_and_facts(client, mocker,
     assert rows[5][0] == 'Facts'
     assert rows[1:5] == [
         ('FQDN', 'web01.example.com'),
-        ('OS', 'Red Hat Enterprise Linux release 10.3 (Coughlan)'),
+        ('OS', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
         ('Kernel', '6.12.0-55.el10.x86_64'),
         ('IP address', '192.0.2.10'),
     ]
