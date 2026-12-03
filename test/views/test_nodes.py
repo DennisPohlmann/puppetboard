@@ -72,7 +72,7 @@ RHEL_FACTS = {
 
 def test_node_details_rows():
     assert node_details(RHEL_FACTS) == [
-        ('Fully Qualified Domain Name', 'web01.example.com'),
+        ('Name', 'web01.example.com'),
         ('Operating System', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
         ('Kernel', '6.12.0-55.el10.x86_64'),
         ('IP Address', '192.0.2.10'),
@@ -95,18 +95,18 @@ def test_node_details_skip_missing_facts():
     assert node_details({'os': {'distro': {'codename': 'bookworm'}}}) == []
 
 
-def test_node_view_details_between_certname_and_facts(client, mocker,
-                                                      mock_puppetdb_environments,
-                                                      mock_puppetdb_default_nodes):
+def test_node_view_details_rows(client, mocker,
+                                 mock_puppetdb_environments,
+                                 mock_puppetdb_default_nodes):
     mocker.patch('puppetboard.data.node_facts', return_value=RHEL_FACTS)
     rv = client.get('/node/node-failed')
     soup = BeautifulSoup(rv.data, 'html.parser')
     rows = [(tr.th.get_text(strip=True), tr.td.get_text(strip=True))
             for tr in soup.select('h1 + table tbody tr')]
-    assert rows[0][0] == 'Certname'
+    assert rows[0] == ('Name', 'web01.example.com')
+    assert rows[1][0] == 'Certname'
     assert rows[5][0] == 'Facts'
-    assert rows[1:5] == [
-        ('Fully Qualified Domain Name', 'web01.example.com'),
+    assert rows[2:5] == [
         ('Operating System', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
         ('Kernel', '6.12.0-55.el10.x86_64'),
         ('IP Address', '192.0.2.10'),
