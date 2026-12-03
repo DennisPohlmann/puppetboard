@@ -7,11 +7,29 @@ from pypuppetdb.QueryBuilder import (AndOperator,
                                      EqualsOperator, NullOperator, OrOperator,
                                      LessEqualOperator)
 
+from puppetboard import data
 from puppetboard.core import get_app, get_puppetdb, environments, stream_template, REPORTS_COLUMNS
 from puppetboard.utils import (yield_or_stop, check_env, get_or_abort)
 
 app = get_app()
 puppetdb = get_puppetdb()
+
+
+def node_details(facts):
+    """(label, value) rows for the node page; rows whose facts are missing are left out."""
+    def dig(*path):
+        value = facts
+        for key in path:
+            value = value.get(key) if isinstance(value, dict) else None
+        return value
+
+    os_name = ' '.join(str(v) for v in (dig('os', 'name'), dig('os', 'release', 'full')) if v)
+    codename = dig('os', 'distro', 'codename')
+    if os_name and codename:
+        os_name += f' ({codename})'
+    rows = [('FQDN', dig('networking', 'fqdn')), ('OS', os_name),
+            ('Kernel', dig('kernelrelease')), ('IP address', dig('networking', 'ip'))]
+    return [(label, value) for label, value in rows if value]
 
 
 @app.route('/nodes', defaults={'env': app.config['DEFAULT_ENVIRONMENT']})
@@ -98,6 +116,8 @@ def node(env, node_name):
     return render_template(
         'node.html',
         node=node,
+        details=node_details(
+            data.node_facts(node.name, ['os', 'kernelrelease', 'networking'])),
         envs=envs,
         current_env=env,
         columns=REPORTS_COLUMNS[:2])

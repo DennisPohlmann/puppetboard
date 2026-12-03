@@ -30,6 +30,12 @@
             <th>Certname</th>
             <td style="word-wrap:break-word"><b>{{node.name}}</b></td>
           </tr>
+          {% for label, value in details %}
+          <tr>
+            <th>{{ label }}</th>
+            <td style="word-wrap:break-word">{{ value }}</td>
+          </tr>
+          {% endfor %}
           <tr>
             <th>Facts &nbsp;&nbsp;&nbsp;&nbsp;<i title='uploaded at' class=' upload icon'></i></th>
             <td data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}">{{node.facts_timestamp}}</td>

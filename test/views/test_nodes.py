@@ -1,5 +1,7 @@
 from bs4 import BeautifulSoup
 
+from puppetboard.views.nodes import node_details
+
 
 def test_default_node_view(client, mocker,
                            mock_puppetdb_environments,
@@ -36,8 +38,11 @@ def test_default_node_view(client, mocker,
 def test_node_view(client, mocker,
                    mock_puppetdb_environments,
                    mock_puppetdb_default_nodes):
+    node_facts = mocker.patch('puppetboard.data.node_facts', return_value={})
     rv = client.get('/node/node-failed')
     assert rv.status_code == 200
+    node_facts.assert_called_once()
+    assert node_facts.call_args.args[1] == ['os', 'kernelrelease', 'networking']
 
     soup = BeautifulSoup(rv.data, 'html.parser')
     assert soup.title.contents[0] == 'Puppetboard'
@@ -54,3 +59,58 @@ def test_node_view(client, mocker,
     assert 'nowrap-date' not in vals[0]['class']
     scripts = [t['src'] for t in soup.select('script[src]')]
     assert scripts.count('/static/js/dailychart.js') == 1
+
+
+RHEL_FACTS = {
+    'os': {'name': 'RedHat', 'release': {'full': '10.3', 'major': '10'},
+           'distro': {'codename': 'Coughlan'}},
+    'kernelrelease': '6.12.0-55.el10.x86_64',
+    'networking': {'fqdn': 'web01.example.com', 'ip': '192.0.2.10'},
+}
+
+
+def test_node_details_rows():
+    assert node_details(RHEL_FACTS) == [
+        ('FQDN', 'web01.example.com'),
+        ('OS', 'RedHat 10.3 (Coughlan)'),
+        ('Kernel', '6.12.0-55.el10.x86_64'),
+        ('IP address', '192.0.2.10'),
+    ]
+
+
+def test_node_details_skip_missing_facts():
+    assert node_details({}) == []
+    # no codename, no networking, os.release not a dict
+    assert node_details({'os': {'name': 'windows', 'release': '2022'},
+                         'networking': None}) == [('OS', 'windows')]
+    assert node_details({'os': {'release': {'full': '12.8'}}}) == [('OS', '12.8')]
+    # codename alone says nothing
+    assert node_details({'os': {'distro': {'codename': 'bookworm'}}}) == []
+
+
+def test_node_view_details_between_certname_and_facts(client, mocker,
+                                                      mock_puppetdb_environments,
+                                                      mock_puppetdb_default_nodes):
+    mocker.patch('puppetboard.data.node_facts', return_value=RHEL_FACTS)
+    rv = client.get('/node/node-failed')
+    soup = BeautifulSoup(rv.data, 'html.parser')
+    rows = [(tr.th.get_text(strip=True), tr.td.get_text(strip=True))
+            for tr in soup.select('h1 + table tbody tr')]
+    assert rows[0][0] == 'Certname'
+    assert rows[5][0] == 'Facts'
+    assert rows[1:5] == [
+        ('FQDN', 'web01.example.com'),
+        ('OS', 'RedHat 10.3 (Coughlan)'),
+        ('Kernel', '6.12.0-55.el10.x86_64'),
+        ('IP address', '192.0.2.10'),
+    ]
+
+
+def test_node_view_escapes_fact_values(client, mocker,
+                                       mock_puppetdb_environments,
+                                       mock_puppetdb_default_nodes):
+    mocker.patch('puppetboard.data.node_facts',
+                 return_value={'kernelrelease': '<script>alert(1)</script>'})
+    rv = client.get('/node/node-failed')
+    assert b'<script>alert(1)</script>' not in rv.data
+    assert b'&lt;script&gt;alert(1)&lt;/script&gt;' in rv.data
