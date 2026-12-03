@@ -198,10 +198,11 @@ def test_status_row_fills_the_status_cell():
     css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
            / 'puppetboard.css').read_text()
     assert '.status-row {\n  display: flex;' in css
-    # label grows three times as fast as each count on desktop
+    # on desktop the status label has one fixed width in every row; counts or the unreported time fill the rest
     media = css.split('@media only screen and (min-width: 768px) {\n  #main-table')[1]
     media = media.split('\n}\n')[0]
-    assert '.status-row > .ui.label.status {\n    flex: 3 0 13.2em;' in media
+    assert '.status-row > .ui.label.status:first-child {\n    flex: 0 0 13.2em;' in media
+    assert '.status-row > .ui.label.status + .ui.label.status {\n    flex: 1 0 13.2em;' in media
 
 
 def _phone_css():

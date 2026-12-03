@@ -1081,8 +1081,14 @@ td.code {
     flex-wrap: nowrap;
   }
 
-  .status-row > .ui.label.status {
-    flex: 3 0 13.2em;
+  /* the status label has the same width in every row, also next to the
+     unreported time; the counts or the time fill the rest of the cell */
+  .status-row > .ui.label.status:first-child {
+    flex: 0 0 13.2em;
+  }
+
+  .status-row > .ui.label.status + .ui.label.status {
+    flex: 1 0 13.2em;
   }
 
   .status-row > .ui.count.label {

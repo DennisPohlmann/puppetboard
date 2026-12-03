@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 - Every page was 14 px wider than the window on desktop screens, so a horizontal scroll bar showed up.
 - On the overview and /nodes the status label and its counts reach the right edge of the status column again;
   the gap to the certname now sits left of the certname.
+- The status label in the status column has the same width in every row; next to UNREPORTED the time used to
+  squeeze it differently than the counts of the other rows.
 
 ## [9.2.0](https://github.com/DennisPohlmann/puppetboard/tree/9.2.0) (2026-12-02)
 
