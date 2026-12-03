@@ -72,10 +72,10 @@ RHEL_FACTS = {
 
 def test_node_details_rows():
     assert node_details(RHEL_FACTS) == [
-        ('FQDN', 'web01.example.com'),
-        ('OS', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
+        ('Fully Qualified Domain Name', 'web01.example.com'),
+        ('Operating System', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
         ('Kernel', '6.12.0-55.el10.x86_64'),
-        ('IP address', '192.0.2.10'),
+        ('IP Address', '192.0.2.10'),
     ]
 
 
@@ -83,14 +83,14 @@ def test_node_details_skip_missing_facts():
     assert node_details({}) == []
     # no codename, no networking, os.release not a dict
     assert node_details({'os': {'name': 'windows', 'release': '2022'},
-                         'networking': None}) == [('OS', 'windows')]
-    assert node_details({'os': {'release': {'full': '12.8'}}}) == [('OS', '12.8')]
+                         'networking': None}) == [('Operating System', 'windows')]
+    assert node_details({'os': {'release': {'full': '12.8'}}}) == [('Operating System', '12.8')]
     # without distro.description: name, full version and codename
     assert node_details({'os': {'name': 'RedHat', 'release': {'full': '10.3'},
                                 'distro': {'codename': 'Coughlan'}}}) == [
-        ('OS', 'RedHat 10.3 (Coughlan)')]
+        ('Operating System', 'RedHat 10.3 (Coughlan)')]
     assert node_details({'os': {'distro': {'description': 'Ubuntu 24.04.1 LTS'}}}) == [
-        ('OS', 'Ubuntu 24.04.1 LTS')]
+        ('Operating System', 'Ubuntu 24.04.1 LTS')]
     # codename alone says nothing
     assert node_details({'os': {'distro': {'codename': 'bookworm'}}}) == []
 
@@ -106,10 +106,10 @@ def test_node_view_details_between_certname_and_facts(client, mocker,
     assert rows[0][0] == 'Certname'
     assert rows[5][0] == 'Facts'
     assert rows[1:5] == [
-        ('FQDN', 'web01.example.com'),
-        ('OS', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
+        ('Fully Qualified Domain Name', 'web01.example.com'),
+        ('Operating System', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
         ('Kernel', '6.12.0-55.el10.x86_64'),
-        ('IP address', '192.0.2.10'),
+        ('IP Address', '192.0.2.10'),
     ]
 
 

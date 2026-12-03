@@ -32,8 +32,8 @@ def node_details(facts):
         codename = dig('os', 'distro', 'codename')
         if os_name and codename:
             os_name += f' ({codename})'
-    rows = [('FQDN', dig('networking', 'fqdn')), ('OS', os_name),
-            ('Kernel', dig('kernelrelease')), ('IP address', dig('networking', 'ip'))]
+    rows = [('Fully Qualified Domain Name', dig('networking', 'fqdn')), ('Operating System', os_name),
+            ('Kernel', dig('kernelrelease')), ('IP Address', dig('networking', 'ip'))]
     return [(label, value) for label, value in rows if value]
 
 
