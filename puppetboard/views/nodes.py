@@ -23,10 +23,13 @@ def node_details(facts):
             value = value.get(key) if isinstance(value, dict) else None
         return value
 
-    os_name = ' '.join(str(v) for v in (dig('os', 'name'), dig('os', 'release', 'full')) if v)
-    codename = dig('os', 'distro', 'codename')
-    if os_name and codename:
-        os_name += f' ({codename})'
+    # full name like "Red Hat Enterprise Linux release 10.1 (Coughlan)"; distro is Linux only
+    os_name = dig('os', 'distro', 'description')
+    if not os_name:
+        os_name = ' '.join(str(v) for v in (dig('os', 'name'), dig('os', 'release', 'full')) if v)
+        codename = dig('os', 'distro', 'codename')
+        if os_name and codename:
+            os_name += f' ({codename})'
     rows = [('FQDN', dig('networking', 'fqdn')), ('OS', os_name),
             ('Kernel', dig('kernelrelease')), ('IP address', dig('networking', 'ip'))]
     return [(label, value) for label, value in rows if value]

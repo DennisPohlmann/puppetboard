@@ -6,8 +6,9 @@ All notable changes to this project will be documented in this file.
 
 **Added**
 
-- The node page shows FQDN, operating system (name, full version and codename), kernel and main IP address
-  between Certname and Facts, taken from the facts `networking.fqdn`, `os`, `kernelrelease` and `networking.ip`.
+- The node page shows FQDN, the full operating system name, kernel and main IP address between Certname and Facts,
+  taken from the facts `networking.fqdn`, `os.distro.description` (else `os.name`, `os.release.full` and
+  `os.distro.codename`), `kernelrelease` and `networking.ip`.
   Rows whose facts are missing are left out.
 
 **Fixed**
