@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 **Changed**
 
 - Updated the Scalar API reference on `/api/v1/docs` from 1.86.1 to 1.86.2.
+- Updated cryptography to 51.0.1, httpx2 and httpcore2 to 2.17.2 and idna to 3.21.
 - The container image scan also runs daily, so its code scanning alerts close as soon as Alpine or Python ship a fix.
 
 ## [9.3.0](https://github.com/DennisPohlmann/puppetboard/tree/9.3.0) (2026-12-03)
