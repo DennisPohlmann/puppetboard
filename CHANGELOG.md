@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Changed**
+
+- Updated pypuppetdb from 3.2.0 to 4.0.0. Its only breaking change is the minimum Python version 3.12, which
+  puppetboard already requires.
+
 ## [9.4.0](https://github.com/DennisPohlmann/puppetboard/tree/9.4.0) (2026-12-04)
 
 **Added**

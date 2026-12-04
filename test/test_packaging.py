@@ -112,3 +112,18 @@ def test_image_scan_runs_daily():
     # base image fixes land without a push; only a scheduled rescan closes their alerts
     workflow = (PYPROJECT.parent / '.github' / 'workflows' / 'security_scanning.yml').read_text()
     assert "schedule:\n    - cron: '17 5 * * *'" in workflow
+
+
+def test_requirements_pins_satisfy_pyproject_ranges():
+    # a major bump in the pins (e.g. pypuppetdb 4) that forgets the pyproject range breaks 'pip install puppetboard-dp'
+    from packaging.requirements import Requirement
+    from packaging.utils import canonicalize_name
+    ranges = {canonicalize_name((r := Requirement(dep)).name): r.specifier for dep in tomllib.loads(PYPROJECT.read_text())['project']['dependencies']}
+    checked = set()
+    for pins in ('requirements.txt', 'requirements-docker.txt'):
+        for line in (PYPROJECT.parent / pins).read_text().splitlines():
+            name, _, version = line.partition('==')
+            if (name := canonicalize_name(name)) in ranges:
+                assert ranges[name].contains(version), line
+                checked.add(name)
+    assert checked == set(ranges)
