@@ -745,6 +745,31 @@ h1.ui.header.no-margin-bottom {
   word-wrap: break-word;
 }
 
+/* long values (hashes, paths) break inside their cell instead of pushing the table
+   past the page; "anywhere" also lowers the cell's minimum width. On phones only the
+   report tables do this, the other lists keep whole words and scroll sideways. */
+@media (min-width: 768px) {
+  .ui.table td {
+    overflow-wrap: anywhere;
+  }
+
+  /* names (links such as certnames) keep their full width while the table is
+     tight; they break inside a word only if that word alone is too wide */
+  .ui.table td a {
+    overflow-wrap: break-word;
+  }
+}
+
+#logs_table td,
+#events_table td {
+  overflow-wrap: anywhere;
+}
+
+/* log tags: break between tags, inside a tag only if it alone is too wide */
+#logs_table td.keep-words {
+  overflow-wrap: break-word;
+}
+
 .ui.label.status {
   color: rgba(255, 255, 255, 0.88);
   text-shadow: none;

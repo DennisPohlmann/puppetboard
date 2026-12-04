@@ -308,3 +308,19 @@ def test_status_column_has_one_width_on_every_page():
     assert 'td:has(> .status-row) {\n    width: 1px;\n  }' in desktop
     # counts share the rest equally instead of growing with their digits
     assert '.status-row > .ui.count.label {\n    flex: 1 1 0;\n  }' in desktop
+
+
+def test_long_table_values_wrap_instead_of_widening_the_page():
+    root = Path(__file__).parent.parent / 'puppetboard'
+    css = (root / 'static' / 'css' / 'puppetboard.css').read_text()
+    # table cells may break a long value ({sha512} hashes, /Stage[main]/... paths)
+    assert '@media (min-width: 768px) {\n  .ui.table td {\n    overflow-wrap: anywhere;' in css
+    assert '#logs_table td,\n#events_table td {\n  overflow-wrap: anywhere;\n}' in css
+    # names and tag lists keep whole words while the table is tight
+    assert '  .ui.table td a {\n    overflow-wrap: break-word;\n  }\n}' in css
+    assert '#logs_table td.keep-words {\n  overflow-wrap: break-word;\n}' in css
+    report = (root / 'templates' / 'report.html').read_text()
+    # one-word columns must not be squeezed to "succes s" next to a long hash
+    assert "{ data: 'status', render: DataTable.render.text(), className: 'collapsing' }" in report
+    assert "name: 'level', render: DataTable.render.text(), className: 'collapsing' }" in report
+    assert "visible: false, render: DataTable.render.text(), className: 'keep-words' }" in report

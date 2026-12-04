@@ -107,9 +107,9 @@ var logs_table = $('#logs_table').DataTable({
               return formatTime(parsed_date);
           }
         },
-        { data: 'level', name: 'level', render: DataTable.render.text() },
+        { data: 'level', name: 'level', render: DataTable.render.text(), className: 'collapsing' },
         { data: 'source', name: 'source', visible: false, render: DataTable.render.text() },
-        { data: 'tags', name: 'tags', visible: false, render: DataTable.render.text() },
+        { data: 'tags', name: 'tags', visible: false, render: DataTable.render.text(), className: 'keep-words' },
         { data: 'message', name: 'message' },
         // see also the comment about these columns in reports.py
         { data: 'location', name: 'location', visible: false, render: DataTable.render.text() },
@@ -168,7 +168,7 @@ var events_table = $('#events_table').DataTable({
     "data": events,
     'columns': [
         { data: 'resource', render: DataTable.render.text() },
-        { data: 'status', render: DataTable.render.text() },
+        { data: 'status', render: DataTable.render.text(), className: 'collapsing' },
         { data: 'old', render: DataTable.render.text() },
         { data: 'new', render: DataTable.render.text() },
     ],

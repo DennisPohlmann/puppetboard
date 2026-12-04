@@ -8,6 +8,9 @@ All notable changes to this project will be documented in this file.
 
 - On desktop screens the status column (label and counts) has the same width as on the overview on every page:
   /nodes, the node page and /reports no longer stretch it with the window; the other columns take the rest.
+- Long values in tables (e.g. `{sha512}` hashes in the report events, `/Stage[main]/...` paths in the report logs)
+  wrap inside their cell instead of pushing the table past the edge of the page; one-word columns such as
+  Status and Level stay on one line.
 
 **Changed**
 
