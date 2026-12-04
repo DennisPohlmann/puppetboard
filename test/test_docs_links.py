@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = [ROOT / 'README.md', *sorted((ROOT / 'docs').glob('*.md')),
         *sorted((ROOT / 'docker-compose').rglob('README.md')), ROOT / 'charts' / 'puppetboard' / 'README.md']
 LINK = re.compile(r'\]\(([^)\s]+)\)|<img src="([^"]+)"')
+# absolute links into this repository (README.md uses them for PyPI) are checked like relative ones
+REPO = re.compile(r'https://(?:github\.com/DennisPohlmann/puppetboard/(?:blob|tree)|raw\.githubusercontent\.com/DennisPohlmann/puppetboard)/main/')
 
 
 def _anchors(md):
@@ -19,19 +21,22 @@ def _anchors(md):
 def test_relative_links_resolve(doc):
     for match in LINK.finditer(doc.read_text()):
         target = match.group(1) or match.group(2)
-        if re.match(r'[a-z]+:', target):
+        base = doc.parent
+        if repo := REPO.match(target):
+            target, base = target[repo.end():], ROOT
+        elif re.match(r'[a-z]+:', target):
             continue
         path, _, anchor = target.partition('#')
-        dest = (doc.parent / path).resolve() if path else doc
+        dest = (base / path).resolve() if path else doc
         assert dest.exists(), f'{doc}: {target}'
         if anchor and dest.suffix == '.md':
             assert anchor in _anchors(dest), f'{doc}: {target}'
 
 
-def test_readme_images_are_absolute_for_pypi():
-    # PyPI shows README.md without the repository, so relative images break there
-    for match in re.finditer(r'!\[[^\]]*\]\(([^)\s]+)\)|<img src="([^"]+)"', (ROOT / 'README.md').read_text()):
-        assert (match.group(1) or match.group(2)).startswith('https://'), match.group(0)
+def test_readme_links_and_images_are_absolute_for_pypi():
+    # PyPI shows README.md without the repository, so relative links and images break there
+    for match in LINK.finditer((ROOT / 'README.md').read_text()):
+        assert re.match(r'https?://', match.group(1) or match.group(2)), match.group(0)
 
 
 def test_systemd_unit_sets_user_and_group():

@@ -19,23 +19,23 @@ Compose examples.
 
 - **Read-only JSON API** under `/api/v1/` (`ENABLE_API`): nodes, facts, reports, catalog resources and PQL
   queries, `GET` only, described as OpenAPI 3.1 at `/api/v1/openapi.json` and browsable at `/api/v1/docs`.
-  [docs/API.md](docs/API.md#json-api)
+  [docs/API.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/API.md#json-api)
 - **MCP server** under `/mcp` (`ENABLE_MCP`): Claude and other MCP clients read nodes, facts, reports and
   catalog resources. Thirteen read-only tools that discover your facts first, so no fact of its own is needed.
-  [docs/MCP.md](docs/MCP.md)
+  [docs/MCP.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/MCP.md)
 - **Built along the CIS benchmarks:** API and MCP follow the CIS API Security Guide and the CIS MCP Server
   Benchmark: every parameter validated, paging and result limits, rate limit, audit log, DNS rebinding
   protection for `/mcp`. Authentication belongs in the reverse proxy in front.
-  [docs/API.md](docs/API.md#securing-api-and-mcp)
+  [docs/API.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/API.md#securing-api-and-mcp)
 - **One package, one entry point:** `pip install puppetboard-dp` brings gunicorn and the MCP dependencies;
   `gunicorn -k asgi puppetboard.asgi:app` serves web interface, API and MCP. WSGI is gone.
 - **Hardened container image** `ghcr.io/dennispohlmann/puppetboard`: official `python:3.15-alpine` pinned by
   digest, no compiler and no pip, unprivileged user (uid 10001), port 8080.
-- **Kubernetes and Compose:** a [Helm chart](charts/puppetboard/) released as
-  `oci://ghcr.io/dennispohlmann/charts/puppetboard`, and [docker-compose examples](docker-compose/) for
+- **Kubernetes and Compose:** a [Helm chart](https://github.com/DennisPohlmann/puppetboard/tree/main/charts/puppetboard) released as
+  `oci://ghcr.io/dennispohlmann/charts/puppetboard`, and [docker-compose examples](https://github.com/DennisPohlmann/puppetboard/tree/main/docker-compose) for
   Puppetboard alone or behind nginx with TLS and Basic-Auth.
 - **Ready for RHEL:** Python 3.12 is enough (the system Python of RHEL 10); a systemd unit, SELinux labels
-  and nginx or Apache in front are in [docs/Deployment-setups.md](docs/Deployment-setups.md).
+  and nginx or Apache in front are in [docs/Deployment-setups.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/Deployment-setups.md).
 - **Security fixes:** stored and reflected XSS through node data and URL parameters closed on every page;
   forged audit log lines and spoofed client addresses for the rate limit prevented.
 - **Run times on the overview:** charts of the fastest, slowest and average catalog application and fact
@@ -51,7 +51,7 @@ Compose examples.
 
 Everything Puppetboard already does stays: overview, nodes, reports, failures, facts with charts, query page
 with saved presets, metrics, inventory, classes, a radiator for wall displays, offline mode and dark mode.
-The full list of changes is in the [CHANGELOG](CHANGELOG.md).
+The full list of changes is in the [CHANGELOG](https://github.com/DennisPohlmann/puppetboard/blob/main/CHANGELOG.md).
 
 ## Screenshots
 
@@ -67,7 +67,7 @@ The full list of changes is in the [CHANGELOG](CHANGELOG.md).
 
 ![Single fact, with graphs](https://raw.githubusercontent.com/DennisPohlmann/puppetboard/main/screenshots/fact.png)
 
-**MCP server: real questions from Claude, answered from PuppetDB** ([docs/MCP.md](docs/MCP.md))
+**MCP server: real questions from Claude, answered from PuppetDB** ([docs/MCP.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/MCP.md))
 
 ![MCP: which nodes failed their last Puppet run, and why?](https://raw.githubusercontent.com/DennisPohlmann/puppetboard/main/screenshots/mcp_failed_nodes.png)
 
@@ -75,7 +75,7 @@ The full list of changes is in the [CHANGELOG](CHANGELOG.md).
 
 ![MCP: which nodes have not reported to Puppet in the last hour?](https://raw.githubusercontent.com/DennisPohlmann/puppetboard/main/screenshots/mcp_unreported.png)
 
-**JSON API: real `curl` calls and their answers** ([docs/API.md](docs/API.md#examples))
+**JSON API: real `curl` calls and their answers** ([docs/API.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/API.md#examples))
 
 ![API: nodes that failed their last run](https://raw.githubusercontent.com/DennisPohlmann/puppetboard/main/screenshots/api_failed_nodes.png)
 
@@ -83,7 +83,7 @@ The full list of changes is in the [CHANGELOG](CHANGELOG.md).
 
 ![API: a PQL query for the status of all database nodes](https://raw.githubusercontent.com/DennisPohlmann/puppetboard/main/screenshots/api_pql.png)
 
-All views: [docs/Screenshots.md](docs/Screenshots.md).
+All views: [docs/Screenshots.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/Screenshots.md).
 
 ## Requirements
 
@@ -118,7 +118,7 @@ PUPPETBOARD_SETTINGS=/etc/puppetboard/settings.py \
 ```
 
 On Kubernetes, for an existing PuppetDB (certificate Secret and all values:
-[charts/puppetboard](charts/puppetboard/README.md)):
+[charts/puppetboard](https://github.com/DennisPohlmann/puppetboard/blob/main/charts/puppetboard/README.md)):
 
 ```bash
 helm install puppetboard oci://ghcr.io/dennispohlmann/charts/puppetboard \
@@ -128,50 +128,50 @@ helm install puppetboard oci://ghcr.io/dennispohlmann/charts/puppetboard \
   --set puppetdb.tls.existingSecret=puppetboard-puppetdb-tls
 ```
 
-With Compose, for Puppetboard alone or behind nginx with TLS and Basic-Auth: [docker-compose/](docker-compose/).
+With Compose, for Puppetboard alone or behind nginx with TLS and Basic-Auth: [docker-compose/](https://github.com/DennisPohlmann/puppetboard/tree/main/docker-compose).
 
 To turn on the JSON API and the MCP server, add `ENABLE_API=true`, `ENABLE_MCP=true` and
 `MCP_ALLOWED_HOSTS=puppetboard.example.com` (your host name). Both have **no authentication of their own**,
 so put a TLS reverse proxy with authentication in front, see
-[Securing API and MCP](docs/API.md#securing-api-and-mcp).
+[Securing API and MCP](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/API.md#securing-api-and-mcp).
 
 ## Configuration
 
 Outside the container Puppetboard reads a Python file named by `PUPPETBOARD_SETTINGS` that overrides only
-what differs from [default_settings.py](puppetboard/default_settings.py); the container image, the Helm
+what differs from [default_settings.py](https://github.com/DennisPohlmann/puppetboard/blob/main/puppetboard/default_settings.py); the container image, the Helm
 chart and Compose take the same names as environment variables. On the PuppetDB host the defaults are
 enough. Elsewhere set at least `PUPPETDB_HOST`, `PUPPETDB_PORT` and the client certificate
 (`PUPPETDB_SSL_VERIFY`, `PUPPETDB_KEY`, `PUPPETDB_CERT`), and always a `SECRET_KEY`.
 
-Every setting: [docs/Configuration.md](docs/Configuration.md).
+Every setting: [docs/Configuration.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/Configuration.md).
 
 ## Documentation
 
 | File | Content |
 |---|---|
-| [docs/Configuration.md](docs/Configuration.md) | all settings, PuppetDB certificates, Puppet agent and PuppetDB configuration |
-| [docs/Deployment-setups.md](docs/Deployment-setups.md) | container, Puppet-managed container, pip with gunicorn and systemd, SELinux on RHEL, nginx and Apache in front |
-| [docs/API.md](docs/API.md) | JSON API endpoints, securing API and MCP, CIS benchmark coverage |
-| [docs/MCP.md](docs/MCP.md) | MCP server, its settings and tools, example questions |
-| [docker-compose/](docker-compose/) | Compose examples: `standalone` and `proxy` (nginx with TLS and Basic-Auth) |
-| [charts/puppetboard/](charts/puppetboard/README.md) | Helm chart: install from ghcr.io, PuppetDB certificate, all values |
-| [QUERY_PRESETS.md](QUERY_PRESETS.md) | saved queries on the Query page |
-| [docs/Screenshots.md](docs/Screenshots.md) | every view |
-| [docs/Development.md](docs/Development.md) | local development, tests, commit messages |
-| [RELEASE.md](RELEASE.md) | how a release is built |
-| [CHANGELOG.md](CHANGELOG.md) | changes per version, including the upstream history |
-| [.github/SECURITY.md](.github/SECURITY.md) | security policy, how to report a vulnerability |
-| [THIRD_PARTY.md](THIRD_PARTY.md) | bundled third-party files and their licenses |
+| [docs/Configuration.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/Configuration.md) | all settings, PuppetDB certificates, Puppet agent and PuppetDB configuration |
+| [docs/Deployment-setups.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/Deployment-setups.md) | container, Puppet-managed container, pip with gunicorn and systemd, SELinux on RHEL, nginx and Apache in front |
+| [docs/API.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/API.md) | JSON API endpoints, securing API and MCP, CIS benchmark coverage |
+| [docs/MCP.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/MCP.md) | MCP server, its settings and tools, example questions |
+| [docker-compose/](https://github.com/DennisPohlmann/puppetboard/tree/main/docker-compose) | Compose examples: `standalone` and `proxy` (nginx with TLS and Basic-Auth) |
+| [charts/puppetboard/](https://github.com/DennisPohlmann/puppetboard/blob/main/charts/puppetboard/README.md) | Helm chart: install from ghcr.io, PuppetDB certificate, all values |
+| [QUERY_PRESETS.md](https://github.com/DennisPohlmann/puppetboard/blob/main/QUERY_PRESETS.md) | saved queries on the Query page |
+| [docs/Screenshots.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/Screenshots.md) | every view |
+| [docs/Development.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/Development.md) | local development, tests, commit messages |
+| [RELEASE.md](https://github.com/DennisPohlmann/puppetboard/blob/main/RELEASE.md) | how a release is built |
+| [CHANGELOG.md](https://github.com/DennisPohlmann/puppetboard/blob/main/CHANGELOG.md) | changes per version, including the upstream history |
+| [.github/SECURITY.md](https://github.com/DennisPohlmann/puppetboard/blob/main/.github/SECURITY.md) | security policy, how to report a vulnerability |
+| [THIRD_PARTY.md](https://github.com/DennisPohlmann/puppetboard/blob/main/THIRD_PARTY.md) | bundled third-party files and their licenses |
 
 ## Getting help
 
 Questions and bug reports go to the [issues](https://github.com/DennisPohlmann/puppetboard/issues).
-Security problems please report privately, see [SECURITY.md](.github/SECURITY.md).
+Security problems please report privately, see [SECURITY.md](https://github.com/DennisPohlmann/puppetboard/blob/main/.github/SECURITY.md).
 
 ## License and credits
 
-Puppetboard is licensed under the [Apache License, Version 2.0](LICENSE). Bundled third-party files and their
-licenses are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+Puppetboard is licensed under the [Apache License, Version 2.0](https://github.com/DennisPohlmann/puppetboard/blob/main/LICENSE). Bundled third-party files and their
+licenses are listed in [THIRD_PARTY.md](https://github.com/DennisPohlmann/puppetboard/blob/main/THIRD_PARTY.md).
 
 The original Puppetboard is developed by [Vox Pupuli](https://voxpupuli.org) at
 [voxpupuli/puppetboard](https://github.com/voxpupuli/puppetboard); this fork builds on their work.
