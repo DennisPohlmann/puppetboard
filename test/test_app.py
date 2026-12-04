@@ -314,7 +314,7 @@ def test_long_table_values_wrap_instead_of_widening_the_page():
     root = Path(__file__).parent.parent / 'puppetboard'
     css = (root / 'static' / 'css' / 'puppetboard.css').read_text()
     # table cells may break a long value ({sha512} hashes, /Stage[main]/... paths)
-    assert '@media (min-width: 768px) {\n  .ui.table td {\n    overflow-wrap: anywhere;' in css
+    assert '@media print, (min-width: 768px) {\n  .ui.table td {\n    overflow-wrap: anywhere;' in css
     assert '#logs_table td,\n#events_table td {\n  overflow-wrap: anywhere;\n}' in css
     # names and tag lists keep whole words while the table is tight
     assert '  .ui.table td a {\n    overflow-wrap: break-word;\n  }\n}' in css
@@ -324,3 +324,5 @@ def test_long_table_values_wrap_instead_of_widening_the_page():
     assert "{ data: 'status', render: DataTable.render.text(), className: 'collapsing' }" in report
     assert "name: 'level', render: DataTable.render.text(), className: 'collapsing' }" in report
     assert "visible: false, render: DataTable.render.text(), className: 'keep-words' }" in report
+    # the Print button's page has no column classes, the status cells get it back there
+    assert "find('tbody td:nth-child(2)').addClass('collapsing')" in report

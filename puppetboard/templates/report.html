@@ -176,6 +176,12 @@ var events_table = $('#events_table').DataTable({
     "ordering": false,
     "paging": false,
 
+    // the print page copies only the text, so keep the Status column on one line there too
+    buttons: ['copy', 'excel', 'csv', {
+        extend: 'print',
+        customize: function (win) { $(win.document.body).find('tbody td:nth-child(2)').addClass('collapsing'); },
+    }],
+
     createdRow: function (row, data, index) {
         if (!data['failed'] && data['old'] != data['new']) {
             $(row).addClass('ui line changed');
