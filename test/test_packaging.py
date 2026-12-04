@@ -106,3 +106,9 @@ def test_docs_screenshots_exist():
         shots.update(re.findall(r'screenshots/([\w.-]+\.png)\)', doc.read_text()))
     assert 'nodes_phone.png' in shots
     assert not [name for name in shots if not (root / 'screenshots' / name).is_file()]
+
+
+def test_image_scan_runs_daily():
+    # base image fixes land without a push; only a scheduled rescan closes their alerts
+    workflow = (PYPROJECT.parent / '.github' / 'workflows' / 'security_scanning.yml').read_text()
+    assert "schedule:\n    - cron: '17 5 * * *'" in workflow

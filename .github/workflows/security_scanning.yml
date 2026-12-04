@@ -8,6 +8,10 @@ on:
   pull_request:
     branches:
       - main
+  # Rebuild and rescan daily, so alerts close once Alpine or Python ship a fix, without a push.
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
 
 jobs:
   scan_ci_container:
