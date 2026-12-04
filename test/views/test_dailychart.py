@@ -44,6 +44,7 @@ def _report(apply, facts, ago=timedelta(hours=3)):
     return {'producer_timestamp': sent.strftime('%Y-%m-%dT%H:%M:%S.%fZ'), 'metrics': {'href': '/x', 'data': [
         {'category': 'time', 'name': 'catalog_application', 'value': apply},
         {'category': 'time', 'name': 'fact_generation', 'value': facts},
+        {'category': 'time', 'name': 'config_retrieval', 'value': apply + facts},
         {'category': 'time', 'name': 'total', 'value': 99},
         {'category': 'resources', 'name': 'catalog_application', 'value': 1000},
     ]}}
@@ -122,6 +123,32 @@ def test_run_times_chart_query_filters_environment():
     db.queries.clear()
     dailychart.get_run_times_chart(db, '*', 1)
     assert all('environment' not in json.dumps(q) for q in db.queries)
+
+
+def test_run_times_chart_of_one_node_skips_the_cache():
+    db = ReportsDb([_report(4, 2), _report(6, 2, timedelta(hours=50))])
+    result = dailychart.get_run_times_chart(db, 'production', 8, certname='web01')
+    # one query for the whole range, filtered to the node, nothing kept
+    assert len(db.queries) == 1
+    assert ['=', 'certname', 'web01'] in db.queries[0][2]
+    assert dailychart._run_times_cache == {}
+    seen = [row['config_retrieval'] for row in result if row['config_retrieval']['avg'] is not None]
+    assert sum(s['max'] for s in seen) == 14
+    hours = dailychart.get_run_times_chart(db, 'production', 8, hourly=True, certname='web01')
+    assert len(hours) == 24
+    assert [row['config_retrieval']['max'] for row in hours
+            if row['config_retrieval']['max']] == [6]
+
+
+def test_json_run_times_chart_passes_certname(client, mocker,
+                                              mock_puppetdb_environments,
+                                              mock_puppetdb_default_nodes):
+    db = ReportsDb([_report(4, 2)])
+    mocker.patch.object(app.puppetdb, '_query', side_effect=db._query)
+    result = json.loads(client.get('/run_times_chart.json?certname=web01').data)['result']
+    assert ['=', 'certname', 'web01'] in db.queries[0][2]
+    assert [row['config_retrieval']['avg'] for row in result
+            if row['config_retrieval']['avg']] == [6]
 
 
 def test_run_times_chart_keeps_finished_hours():

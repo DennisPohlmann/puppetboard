@@ -59,6 +59,10 @@ def test_node_view(client, mocker,
     assert 'nowrap-date' not in vals[0]['class']
     scripts = [t['src'] for t in soup.select('script[src]')]
     assert scripts.count('/static/js/dailychart.js') == 1
+    assert scripts.count('/static/js/runtimes.js') == 1
+    charts = soup.select('.run-times-chart')
+    assert [c['data-metric'] for c in charts] == ['config_retrieval']
+    assert charts[0]['data-certname']
 
 
 RHEL_FACTS = {

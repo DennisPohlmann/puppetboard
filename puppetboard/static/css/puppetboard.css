@@ -981,6 +981,11 @@ h1.ui.header.no-margin-bottom {
   margin: 0;
 }
 
+.run-times-note {
+  font-weight: normal;
+  opacity: 0.7;
+}
+
 .daily-reports-chart-mode-toggle .button.active,
 .daily-reports-chart-range-toggle .button.active {
   background: var(--color-darkblue);

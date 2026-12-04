@@ -137,14 +137,17 @@ def get_daily_reports_chart(db, env, days_number, certname=None, hourly=False):
 
 
 # agent report metrics in the 'time' category, in seconds
-RUN_TIME_METRICS = ('catalog_application', 'fact_generation')
+# config_retrieval is compile plus download as the agent sees it; PuppetDB has no pure compile time
+RUN_TIME_METRICS = ('catalog_application', 'fact_generation', 'config_retrieval')
 
 
 @app.route('/run_times_chart.json',
            defaults={'env': app.config['DEFAULT_ENVIRONMENT']})
 @app.route('/<env>/run_times_chart.json')
 def run_times_chart(env):
-    """Return JSON data for the run time charts on the overview."""
+    """Return JSON data for the run time charts on the overview, or of one
+       node when certname is passed as GET argument.
+    """
     # the cache keeps data per environment, so unknown names must not reach it
     check_env(env, environments())
     result = get_or_abort(
@@ -153,6 +156,7 @@ def run_times_chart(env):
         env=env,
         days_number=app.config['DAILY_REPORTS_CHART_DAYS'],
         hourly=_hourly(),
+        certname=request.args.get('certname'),
     )
     return jsonify(result=result)
 
@@ -197,7 +201,7 @@ def _format_run_times(day, hour_stats):
     return result
 
 
-def _fetch_hours(db, env, start, end):
+def _fetch_hours(db, env, start, end, certname=None):
     """Run time stats of each hour from start to end, empty hours included."""
     query = ExtractOperator()
     query.add_field('producer_timestamp')
@@ -207,6 +211,8 @@ def _fetch_hours(db, env, start, end):
     subquery.add(LessOperator('producer_timestamp', end.strftime(DATETIME_FORMAT)))
     if env != '*':
         subquery.add(EqualsOperator('environment', env))
+    if certname is not None:
+        subquery.add(EqualsOperator('certname', certname))
     query.add_query(subquery)
     found = _hour_stats(db._query('reports', query=query))
     hours = {}
@@ -217,13 +223,21 @@ def _fetch_hours(db, env, start, end):
     return hours
 
 
-def get_run_times_chart(db, env, days_number, hourly=False):
-    """Return min, max and mean of the catalog application and fact
-       generation time over all agent reports, per day, for today and the
-       previous N days, or per hour of the last 24 hours when hourly is set.
+def get_run_times_chart(db, env, days_number, hourly=False, certname=None):
+    """Return min, max and mean of the catalog application, fact
+       generation and catalog retrieval time over all agent reports, or the
+       reports of certname, per day, for today and the previous N days, or
+       per hour of the last 24 hours when hourly is set.
     """
     ranges = _iter_ranges(days_number, hourly)
     now = datetime.now(timezone.utc)
+    if certname is not None:
+        # one node has few reports: one query, and no cache entry per node
+        hours = _fetch_hours(db, env, ranges[0][1].astimezone(timezone.utc), ranges[-1][2],
+                             certname)
+        return [_format_run_times(label, [stats for hour, stats in hours.items()
+                                          if start <= hour < end])
+                for label, start, end in ranges]
     # one request at a time fills the cache, so a reload waits for it instead of asking again
     with _run_times_lock:
         cache = _run_times_cache.setdefault(env, {})

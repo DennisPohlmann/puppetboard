@@ -8,6 +8,13 @@ jQuery(function ($) {
   const rangeButtons = $(".daily-reports-chart-range-toggle button");
   const rangeStorageKey = "dailyReportsChartRange";
   let range = localStorage.getItem(rangeStorageKey) || "days";
+  let url = "run_times_chart.json?";
+  const certname = charts.data("certname");
+  if (certname) {
+    // the node page sits at <env>/node/<certname>, the JSON one level up
+    url = window.location.href.replace(/\/node\/[^/]+$/, "") +
+      "/run_times_chart.json?certname=" + encodeURIComponent(certname) + "&";
+  }
 
   function getColors() {
     var style = getComputedStyle(document.documentElement);
@@ -59,7 +66,7 @@ jQuery(function ($) {
   }
 
   function load() {
-    $.getJSON("run_times_chart.json?range=" + range, function (data) {
+    $.getJSON(url + "range=" + range, function (data) {
       charts.each(function () {
         render(this, data.result);
       });

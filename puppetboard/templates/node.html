@@ -3,6 +3,7 @@
 {% block script %}
 {% if config.DAILY_REPORTS_CHART_ENABLED %}
 <script src="{{url_for('static', filename='js/dailychart.js')}}"></script>
+<script src="{{url_for('static', filename='js/runtimes.js')}}"></script>
 {% endif %}
 {% endblock script %}
 {% block onload_script %}
@@ -75,6 +76,10 @@
              data-certname="{{node.name}}"
              data-days="{{ config.DAILY_REPORTS_CHART_DAYS }}"
              data-chart-mode="{{ config.DAILY_REPORTS_CHART_MODE }}"></div>
+        </div>
+        <div id="runTimesChartContainer">
+          <h4 class="ui header run-times-title">Catalog retrieval time <span class="run-times-note">(compile and download)</span></h4>
+          <div class="run-times-chart" data-metric="config_retrieval" data-certname="{{node.name}}"></div>
         </div>
       {% endif %}
       <table id="reports_table" class='ui very basic very compact very-compact table stackable'>

@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Added**
+
+- The node page has a chart of the node's catalog retrieval time (fastest, slowest, average) per day or per hour,
+  switched with the reports chart. It shows the agent's `time.config_retrieval` metric, which is the compile time on
+  the server plus the download; PuppetDB does not store the pure compile time.
+
 **Fixed**
 
 - On desktop screens the status column (label and counts) has the same width as on the overview on every page:
