@@ -30,7 +30,8 @@ def test_get_index(client, mocker,
         assert len(row.find_all('td', recursive=False)) == 3
     assert soup.select('#main-table td:last-child .report-cell a.reports-link')
     charts = [c['data-metric'] for c in soup.select('.run-times-chart')]
-    assert charts == ['catalog_application', 'fact_generation']
+    # in the order of an agent run
+    assert charts == ['fact_generation', 'config_retrieval', 'catalog_application']
     # each chart script once, or every chart is drawn and fetched twice
     scripts = [t['src'] for t in soup.select('script[src]')]
     assert scripts.count('/static/js/dailychart.js') == 1

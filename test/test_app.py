@@ -326,3 +326,8 @@ def test_long_table_values_wrap_instead_of_widening_the_page():
     assert "visible: false, render: DataTable.render.text(), className: 'keep-words' }" in report
     # the Print button's page has no column classes, the status cells get it back there
     assert "find('tbody td:nth-child(2)').addClass('collapsing')" in report
+
+
+def test_run_time_charts_stack_on_phones():
+    # three side by side on desktop would be too narrow on a phone
+    assert '#runTimesChartContainer.row > .column {\n    width: 100% !important;' in _phone_css()

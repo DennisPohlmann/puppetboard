@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 **Changed**
 
+- The overview shows three run time charts in the order of an agent run: fact generation, catalog retrieval
+  (compile and download) and catalog application. On phones they stack.
 - Updated pypuppetdb from 3.2.0 to 4.0.0. Its only breaking change is the minimum Python version 3.12, which
   puppetboard already requires.
 

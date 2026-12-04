@@ -979,6 +979,10 @@ h1.ui.header.no-margin-bottom {
 
 .ui.header.run-times-title {
   margin: 0;
+  /* one line, so the three charts side by side stay level on narrow desktops */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .run-times-note {
@@ -1355,5 +1359,10 @@ td.code {
     content: attr(data-label) " ";
     font-size: 0.85em;
     color: var(--color-text-muted);
+  }
+
+  /* the three run time charts stack on phones */
+  .ui.grid > #runTimesChartContainer.row > .column {
+    width: 100% !important;
   }
 }

@@ -38,8 +38,9 @@ Compose examples.
   and nginx or Apache in front are in [docs/Deployment-setups.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/Deployment-setups.md).
 - **Security fixes:** stored and reflected XSS through node data and URL parameters closed on every page;
   forged audit log lines and spoofed client addresses for the rate limit prevented.
-- **Run times on the overview:** charts of the fastest, slowest and average catalog application and fact
-  generation time per day, and a switch for all overview charts between the last 24 hours and the last days.
+- **Run times on the overview:** charts of the fastest, slowest and average fact generation, catalog
+  retrieval and catalog application time per day, in the order of an agent run, and a switch for all overview
+  charts between the last 24 hours and the last days.
 - **Faster with many nodes:** quicker facts overview, failures, inventory, nodes and daily chart; the
   environment list is cached for 60 seconds and the run time charts per hour.
 - **Catalog time per node:** the node page charts the fastest, slowest and average catalog retrieval time
