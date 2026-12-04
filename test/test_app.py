@@ -297,3 +297,14 @@ def test_node_list_status_reaches_its_sort_arrow():
     # a wide right padding left room between the counts and the column edge
     assert 'padding-right' not in status_cell
     assert '#main-table.very-compact > tbody > tr > td:nth-child(2) {\n    padding-left: 3em;' in css
+
+
+def test_status_column_has_one_width_on_every_page():
+    css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
+           / 'puppetboard.css').read_text()
+    desktop = css.split('@media only screen and (min-width: 768px) {\n')[1].split('\n}\n')[0]
+    # a fixed width for label and counts, the cell shrinks to it
+    assert 'td > .status-row {\n    width: 21.2em;\n  }' in desktop
+    assert 'td:has(> .status-row) {\n    width: 1px;\n  }' in desktop
+    # counts share the rest equally instead of growing with their digits
+    assert '.status-row > .ui.count.label {\n    flex: 1 1 0;\n  }' in desktop

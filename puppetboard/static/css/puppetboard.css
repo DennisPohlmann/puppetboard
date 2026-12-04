@@ -1092,7 +1092,18 @@ td.code {
   }
 
   .status-row > .ui.count.label {
-    flex: 1 0 auto;
+    flex: 1 1 0;
+  }
+
+  /* one status column width on every page (overview, /nodes, node page,
+     /reports), as wide as the overview had it; the other columns take the
+     rest of the table */
+  td > .status-row {
+    width: 21.2em;
+  }
+
+  td:has(> .status-row) {
+    width: 1px;
   }
 
   /* the full-width reports page has room for the date on one line too */
