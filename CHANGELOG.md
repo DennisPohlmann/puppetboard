@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 **Changed**
 
+- The node page is laid out in four named blocks: Details next to Graphs (the reports chart and the fact generation,
+  catalog retrieval and catalog application time of the node, in the order of an agent run), and the Reports list
+  next to Facts at the same height. On phones they stack in that order.
 - The overview shows three run time charts in the order of an agent run: fact generation, catalog retrieval
   (compile and download) and catalog application. On phones they stack.
 - Updated pypuppetdb from 3.2.0 to 4.0.0. Its only breaking change is the minimum Python version 3.12, which

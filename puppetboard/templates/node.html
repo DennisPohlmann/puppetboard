@@ -22,8 +22,9 @@
 
 {% block content %}
 <div class='ui two column stackable grid'>
-  <div class='column'>
-    <div class='row'>
+  {# Details next to the graphs, the report list next to the facts #}
+  <div class='row'>
+    <div class='column'>
       <h1>Details</h1>
       <table class="ui very basic very compact table">
         <tbody>
@@ -58,30 +59,40 @@
         </tbody>
       </table>
     </div>
-    <div class='row' style="padding-top: 2em;">
+    {% if config.DAILY_REPORTS_CHART_ENABLED %}
+    <div class='column'>
+      <h1>Graphs</h1>
+      <div id="dailyReportsChartContainer" class="one column row">
+      <div class="daily-reports-chart-toolbar">
+        <div class="ui tiny buttons daily-reports-chart-range-toggle" aria-label="Daily reports chart range">
+          <button type="button" class="ui button" data-range-value="today">24 hours</button>
+          <button type="button" class="ui button" data-range-value="days">{{ config.DAILY_REPORTS_CHART_DAYS }} days</button>
+        </div>
+        <div class="ui tiny buttons daily-reports-chart-mode-toggle" aria-label="Daily reports chart mode">
+          <button type="button" class="ui button" data-chart-mode-value="stacked">Stacked</button>
+          <button type="button" class="ui button" data-chart-mode-value="split">Split</button>
+        </div>
+      </div>
+      <div id="dailyReportsChart"
+           data-certname="{{node.name}}"
+           data-days="{{ config.DAILY_REPORTS_CHART_DAYS }}"
+           data-chart-mode="{{ config.DAILY_REPORTS_CHART_MODE }}"></div>
+      </div>
+      {# in the order of an agent run #}
+      <div id="runTimesChartContainer">
+        <h4 class="ui header run-times-title">Fact generation time</h4>
+        <div class="run-times-chart" data-metric="fact_generation" data-certname="{{node.name}}"></div>
+        <h4 class="ui header run-times-title" title="Catalog retrieval time (compile and download)">Catalog retrieval time <span class="run-times-note">(compile and download)</span></h4>
+        <div class="run-times-chart" data-metric="config_retrieval" data-certname="{{node.name}}"></div>
+        <h4 class="ui header run-times-title">Catalog application time</h4>
+        <div class="run-times-chart" data-metric="catalog_application" data-certname="{{node.name}}"></div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class='row'>
+    <div class='column'>
       <h1>Reports</h1>
-      {% if config.DAILY_REPORTS_CHART_ENABLED %}
-        <div id="dailyReportsChartContainer" class="one column row">
-        <div class="daily-reports-chart-toolbar">
-          <div class="ui tiny buttons daily-reports-chart-range-toggle" aria-label="Daily reports chart range">
-            <button type="button" class="ui button" data-range-value="today">24 hours</button>
-            <button type="button" class="ui button" data-range-value="days">{{ config.DAILY_REPORTS_CHART_DAYS }} days</button>
-          </div>
-          <div class="ui tiny buttons daily-reports-chart-mode-toggle" aria-label="Daily reports chart mode">
-            <button type="button" class="ui button" data-chart-mode-value="stacked">Stacked</button>
-            <button type="button" class="ui button" data-chart-mode-value="split">Split</button>
-          </div>
-        </div>
-        <div id="dailyReportsChart"
-             data-certname="{{node.name}}"
-             data-days="{{ config.DAILY_REPORTS_CHART_DAYS }}"
-             data-chart-mode="{{ config.DAILY_REPORTS_CHART_MODE }}"></div>
-        </div>
-        <div id="runTimesChartContainer">
-          <h4 class="ui header run-times-title">Catalog retrieval time <span class="run-times-note">(compile and download)</span></h4>
-          <div class="run-times-chart" data-metric="config_retrieval" data-certname="{{node.name}}"></div>
-        </div>
-      {% endif %}
       <table id="reports_table" class='ui very basic very compact very-compact table stackable'>
         <thead>
           <tr>
@@ -95,19 +106,19 @@
       </table>
       <a href="{{url_for('reports', env=current_env, node_name=node.name)}}">Show All</a>
     </div>
-  </div>
-  <div class='column'>
-    <h1>Facts</h1>
-    <table id="facts_table" class='ui fixed very basic very compact very-compact table stackable'>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th class="fact_value">Value</th>
-        </tr>
-      </thead>
-      <tbody>
-      </tbody>
-    </table>
+    <div class='column'>
+      <h1>Facts</h1>
+      <table id="facts_table" class='ui fixed very basic very compact very-compact table stackable'>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th class="fact_value">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 {% endblock content %}

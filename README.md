@@ -43,8 +43,9 @@ Compose examples.
   charts between the last 24 hours and the last days.
 - **Faster with many nodes:** quicker facts overview, failures, inventory, nodes and daily chart; the
   environment list is cached for 60 seconds and the run time charts per hour.
-- **Catalog time per node:** the node page charts the fastest, slowest and average catalog retrieval time
-  (`time.config_retrieval`: compile on the server plus download, as the agent measures it).
+- **Run times per node:** the node page charts the fastest, slowest and average fact generation, catalog
+  retrieval (`time.config_retrieval`: compile on the server plus download, as the agent measures it) and catalog
+  application time next to the node details.
 - **Node details:** the node page shows FQDN, operating system, kernel and IP address from the facts.
 - **Usable on phones:** the menu folds away, tables turn into cards and node lists stack, desktop stays as it was.
 - **Current libraries:** DataTables, Fomantic-UI, jQuery, billboard.js and the Python dependencies kept up

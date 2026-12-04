@@ -61,8 +61,12 @@ def test_node_view(client, mocker,
     assert scripts.count('/static/js/dailychart.js') == 1
     assert scripts.count('/static/js/runtimes.js') == 1
     charts = soup.select('.run-times-chart')
-    assert [c['data-metric'] for c in charts] == ['config_retrieval']
-    assert charts[0]['data-certname']
+    # in the order of an agent run, all for this node
+    assert [c['data-metric'] for c in charts] == ['fact_generation', 'config_retrieval', 'catalog_application']
+    assert all(c['data-certname'] for c in charts)
+    # Details next to Graphs, Reports next to Facts
+    rows = [[h.get_text() for h in row.select('h1')] for row in soup.select('.ui.grid > .row')]
+    assert rows == [['Details', 'Graphs'], ['Reports', 'Facts']]
 
 
 RHEL_FACTS = {
