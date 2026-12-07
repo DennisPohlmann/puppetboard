@@ -1,6 +1,6 @@
 from bs4 import BeautifulSoup
 
-from puppetboard.views.nodes import node_details
+from puppetboard.views.nodes import NODE_DETAIL_FACTS, node_details
 
 
 def test_default_node_view(client, mocker,
@@ -42,7 +42,7 @@ def test_node_view(client, mocker,
     rv = client.get('/node/node-failed')
     assert rv.status_code == 200
     node_facts.assert_called_once()
-    assert node_facts.call_args.args[1] == ['os', 'kernelrelease', 'networking']
+    assert node_facts.call_args.args[1] == NODE_DETAIL_FACTS
 
     soup = BeautifulSoup(rv.data, 'html.parser')
     assert soup.title.contents[0] == 'Puppetboard'
@@ -75,6 +75,11 @@ RHEL_FACTS = {
                       'description': 'Red Hat Enterprise Linux release 10.3 (Coughlan)'}},
     'kernelrelease': '6.12.0-55.el10.x86_64',
     'networking': {'fqdn': 'web01.example.com', 'ip': '192.0.2.10'},
+    'processors': {'count': 4, 'models': ['Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz'] * 4},
+    'memory': {'system': {'total': '15.39 GiB', 'total_bytes': 16525533184}},
+    'virtual': 'kvm', 'is_virtual': True,
+    'system_uptime': {'uptime': '12 days', 'days': 12},
+    'puppetversion': '8.10.0',
 }
 
 
@@ -84,7 +89,24 @@ def test_node_details_rows():
         ('Operating System', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
         ('Kernel', '6.12.0-55.el10.x86_64'),
         ('IP Address', '192.0.2.10'),
+        ('CPUs', '4 × Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz'),
+        ('Memory', '15.39 GiB'),
+        ('Virtualization', 'kvm'),
+        ('Uptime', '12 days'),
+        ('Puppet Version', '8.10.0'),
     ]
+
+
+def test_node_details_hardware_edge_cases():
+    # bare metal, no CPU model, empty model list
+    assert node_details({'virtual': 'physical', 'is_virtual': False,
+                         'processors': {'count': 8}}) == [('CPUs', '8'), ('Virtualization', 'Physical')]
+    assert node_details({'is_virtual': False, 'processors': {'models': []}}) == [
+        ('Virtualization', 'Physical')]
+    # legacy uptime fact when system_uptime is missing
+    assert node_details({'uptime': '3 days'}) == [('Uptime', '3 days')]
+    # a model without a count still says something
+    assert node_details({'processors': {'models': ['ARM Neoverse-N1']}}) == [('CPUs', 'ARM Neoverse-N1')]
 
 
 def test_node_details_skip_missing_facts():
@@ -116,12 +138,8 @@ def test_node_view_details_rows(client, mocker,
     # the name is bold, the certname is not
     assert trs[0].td.b is not None and trs[1].td.b is None
     assert rows[1][0] == 'Certname'
-    assert rows[5][0] == 'Facts'
-    assert rows[2:5] == [
-        ('Operating System', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
-        ('Kernel', '6.12.0-55.el10.x86_64'),
-        ('IP Address', '192.0.2.10'),
-    ]
+    assert rows[10][0] == 'Facts'
+    assert rows[2:10] == node_details(RHEL_FACTS)[1:]
 
 
 def test_node_view_escapes_fact_values(client, mocker,

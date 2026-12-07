@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Added**
+
+- The node page Details list also shows CPUs (count and model), memory, virtualization (`kvm`, `vmware`, `docker`,
+  ... or Physical), uptime and Puppet version from the standard facts; rows whose facts are missing are left out.
+
 **Changed**
 
 - The node page is laid out in four named blocks: Details next to Graphs (the reports chart and the fact generation,

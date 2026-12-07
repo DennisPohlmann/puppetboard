@@ -15,6 +15,12 @@ app = get_app()
 puppetdb = get_puppetdb()
 
 
+# the facts node_details() reads
+# uptime is the legacy name of system_uptime.uptime, still sent unless legacy facts are off
+NODE_DETAIL_FACTS = ['os', 'kernelrelease', 'networking', 'processors', 'memory', 'virtual',
+                     'is_virtual', 'system_uptime', 'uptime', 'puppetversion']
+
+
 def node_details(facts):
     """(label, value) rows for the node page; rows whose facts are missing are left out."""
     def dig(*path):
@@ -32,8 +38,20 @@ def node_details(facts):
         codename = dig('os', 'distro', 'codename')
         if os_name and codename:
             os_name += f' ({codename})'
+    # "2 × AMD EPYC 9354 32-Core Processor"; the first model stands for all
+    cpus = dig('processors', 'count')
+    models = dig('processors', 'models')
+    model = models[0] if isinstance(models, list) and models else None
+    cpu = ' × '.join(str(v) for v in (cpus, model) if v)
+    # facter says "physical" on bare metal, else the hypervisor or container (kvm, vmware, docker)
+    virtual = dig('virtual')
+    if virtual == 'physical' or dig('is_virtual') is False:
+        virtual = 'Physical'
     rows = [('Name', dig('networking', 'fqdn')), ('Operating System', os_name),
-            ('Kernel', dig('kernelrelease')), ('IP Address', dig('networking', 'ip'))]
+            ('Kernel', dig('kernelrelease')), ('IP Address', dig('networking', 'ip')),
+            ('CPUs', cpu), ('Memory', dig('memory', 'system', 'total')),
+            ('Virtualization', virtual), ('Uptime', dig('system_uptime', 'uptime') or dig('uptime')),
+            ('Puppet Version', dig('puppetversion'))]
     return [(label, value) for label, value in rows if value]
 
 
@@ -122,7 +140,7 @@ def node(env, node_name):
         'node.html',
         node=node,
         details=node_details(
-            data.node_facts(node.name, ['os', 'kernelrelease', 'networking'])),
+            data.node_facts(node.name, NODE_DETAIL_FACTS)),
         envs=envs,
         current_env=env,
         columns=REPORTS_COLUMNS[:2])

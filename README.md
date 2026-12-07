@@ -46,7 +46,8 @@ Compose examples.
 - **Run times per node:** the node page charts the fastest, slowest and average fact generation, catalog
   retrieval (`time.config_retrieval`: compile on the server plus download, as the agent measures it) and catalog
   application time next to the node details.
-- **Node details:** the node page shows FQDN, operating system, kernel and IP address from the facts.
+- **Node details:** the node page shows FQDN, operating system, kernel, IP address, CPUs, memory,
+  virtualization, uptime and Puppet version from the facts.
 - **Usable on phones:** the menu folds away, tables turn into cards and node lists stack, desktop stays as it was.
 - **Current libraries:** DataTables, Fomantic-UI, jQuery, billboard.js and the Python dependencies kept up
   to date; Python 3.12 to 3.15.
