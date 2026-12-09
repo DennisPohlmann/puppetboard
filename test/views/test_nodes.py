@@ -133,13 +133,12 @@ def test_node_view_details_rows(client, mocker,
     soup = BeautifulSoup(rv.data, 'html.parser')
     rows = [(tr.th.get_text(strip=True), tr.td.get_text(strip=True))
             for tr in soup.select('h1 + table tbody tr')]
-    assert rows[0] == ('Name', 'web01.example.com')
     trs = soup.select('h1 + table tbody tr')
-    # the name is bold, the certname is not
-    assert trs[0].td.b is not None and trs[1].td.b is None
-    assert rows[1][0] == 'Certname'
+    # the certname comes first and bold, the name (FQDN) below it is not
+    assert rows[0][0] == 'Certname' and trs[0].td.b is not None
+    assert rows[1] == ('Name', 'web01.example.com') and trs[1].td.b is None
+    assert rows[1:10] == node_details(RHEL_FACTS)
     assert rows[10][0] == 'Facts'
-    assert rows[2:10] == node_details(RHEL_FACTS)[1:]
 
 
 def test_node_view_escapes_fact_values(client, mocker,

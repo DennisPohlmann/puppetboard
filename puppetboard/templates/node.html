@@ -28,17 +28,11 @@
       <h1>Details</h1>
       <table class="ui very basic very compact table">
         <tbody>
-          {% for label, value in details if label == 'Name' %}
-          <tr>
-            <th>{{ label }}</th>
-            <td style="word-wrap:break-word"><b>{{ value }}</b></td>
-          </tr>
-          {% endfor %}
           <tr>
             <th>Certname</th>
-            <td style="word-wrap:break-word">{{node.name}}</td>
+            <td style="word-wrap:break-word"><b>{{node.name}}</b></td>
           </tr>
-          {% for label, value in details if label != 'Name' %}
+          {% for label, value in details %}
           <tr>
             <th>{{ label }}</th>
             <td style="word-wrap:break-word">{{ value }}</td>
