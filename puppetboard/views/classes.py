@@ -7,7 +7,7 @@ from pypuppetdb.QueryBuilder import (AndOperator, InOperator, FromOperator,
                                      EqualsOperator, NullOperator, ExtractOperator)
 
 from puppetboard.core import get_app, get_cache, get_puppetdb, environments
-from puppetboard.utils import yield_or_stop, check_env
+from puppetboard.utils import yield_or_stop, check_env, render_json
 
 # list of events status
 events_status_columns = ('skipped', 'failure', 'success', 'noop')
@@ -138,7 +138,7 @@ def classes_ajax(env):
 
     total = len(classes)
 
-    return render_template(
+    return render_json(
         'classes.json.tpl',
         draw=draw,
         total=total,
@@ -259,7 +259,7 @@ def class_resource_ajax(env, class_name):
 
     total = len(reports)
 
-    return render_template(
+    return render_json(
         'class_resource.json.tpl',
         draw=draw,
         total=total,

@@ -7,7 +7,7 @@ from pypuppetdb.QueryBuilder import (AndOperator,
                                      EqualsOperator, NullOperator, RegexOperator)
 
 from puppetboard.core import get_app, get_puppetdb, environments, CATALOGS_COLUMNS
-from puppetboard.utils import (get_or_abort, check_env)
+from puppetboard.utils import (get_or_abort, check_env, render_json)
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -98,7 +98,7 @@ def catalogs_ajax(env, compare):
     if total is None:
         total = 0
 
-    return render_template(
+    return render_json(
         'catalogs.json.tpl',
         total=total,
         total_filtered=total,

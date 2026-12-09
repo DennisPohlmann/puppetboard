@@ -61,6 +61,13 @@ def get_app():
         # Trust one level of proxy headers (e.g. X-Forwarded-Proto from Traefik)
         # so Flask generates correct https:// URLs and doesn't issue http:// redirects
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
+        @app.after_request
+        def nosniff(response):
+            # browsers must not guess a type: the JSON endpoints must never render as HTML
+            response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+            return response
+
         APP = app
 
     return APP

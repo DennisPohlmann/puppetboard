@@ -12,7 +12,7 @@ from pypuppetdb.QueryBuilder import (AndOperator,
 
 from puppetboard.core import get_app, get_puppetdb, environments, REPORTS_COLUMNS, to_html, \
     get_raw_error, get_friendly_error
-from puppetboard.utils import (check_env, get_or_abort)
+from puppetboard.utils import (check_env, get_or_abort, render_json)
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -135,7 +135,7 @@ def reports_ajax(env, node_name):
     if total is None:
         total = 0
 
-    return render_template(
+    return render_json(
         'reports.json.tpl',
         draw=draw,
         total=total,

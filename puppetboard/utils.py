@@ -4,13 +4,22 @@ import logging
 import sys
 from typing import Any, Union
 
-from flask import abort, request, url_for
+from flask import Response, abort, render_template, request, url_for
 from markupsafe import Markup, escape
 from packaging.version import parse
 from pypuppetdb.errors import EmptyResponseError
 from requests.exceptions import ConnectionError, HTTPError
 
 log = logging.getLogger(__name__)
+
+
+def render_json(template_name, **context):
+    """Render a *.json.tpl DataTables template as application/json.
+
+    As text/html a browser opened on the URL would parse the JSON-escaped cell HTML
+    as a page, where its attribute values are unquoted (reflected XSS).
+    """
+    return Response(render_template(template_name, **context), mimetype='application/json')
 
 
 def url_for_field(field, value):

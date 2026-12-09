@@ -8,7 +8,7 @@ from pypuppetdb.QueryBuilder import (AndOperator,
                                      EqualsOperator, OrOperator)
 
 from puppetboard.core import get_app, get_puppetdb, environments
-from puppetboard.utils import (check_env, dot_lookup)
+from puppetboard.utils import (check_env, dot_lookup, render_json)
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -95,7 +95,7 @@ def inventory_ajax(env):
 
     total = len(fact_data)
 
-    return render_template(
+    return render_json(
         'inventory.json.tpl',
         draw=draw,
         total=total,

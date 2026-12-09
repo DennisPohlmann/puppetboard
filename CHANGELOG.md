@@ -27,6 +27,10 @@ All notable changes to this project will be documented in this file.
 
 **Fixed**
 
+- Security: the DataTables JSON endpoints (`/reports/json`, `/catalogs/json`, `/classes/json`, `/class_resource/<class>/json`,
+  `/inventory/json`) were served as `text/html`. A crafted link such as `/catalogs/compare/<text>/json` opened in a
+  browser ran script on the Puppetboard origin (reflected XSS). They are `application/json` now, and every response
+  carries `X-Content-Type-Options: nosniff`.
 - An empty `PUPPETDB_SSL_VERIFY=` (set but blank, e.g. in a compose `.env`) switched PuppetDB certificate
   verification off; it now counts as unset and keeps the default `True`.
 - The test dependency `mockey` was the only unpinned requirement and ran inside the PyPI publish job; it is pinned
