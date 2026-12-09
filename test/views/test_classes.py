@@ -83,3 +83,45 @@ def test_class_resource_json_does_not_cache_unknown_classes(client, mocker, mock
     finally:
         app.app.config['ENABLE_CLASS'] = False
     assert not get_cache().get('classes_resource_production')
+
+
+def test_classes_json_does_not_remember_reports_on_puppetdb_errors(client, mocker, mock_puppetdb_environments):
+    # a failed events read is unknown, not empty: the next request must ask PuppetDB again
+    from types import SimpleNamespace
+    from requests.exceptions import ConnectionError as RequestsConnectionError
+    from puppetboard.core import get_cache
+    from puppetboard.views import classes
+    get_cache().clear()
+    nodes = [SimpleNamespace(name='n0', latest_report_hash='h0', status='unchanged')]
+    mocker.patch.object(app.puppetdb, 'nodes', side_effect=lambda **kw: iter(nodes))
+    event = SimpleNamespace(item={'class': 'Foo'}, status='success')
+    calls = []
+
+    def events(report_hash, env):
+        calls.append(report_hash)
+        if len(calls) == 1:
+            raise RequestsConnectionError('PuppetDB down')
+        yield event
+
+    mocker.patch.object(classes, 'get_events', side_effect=events)
+    app.app.config['ENABLE_CLASS'] = True
+    try:
+        assert json.loads(client.get('/classes/json?draw=1').data)['recordsTotal'] == 0
+        assert json.loads(client.get('/classes/json?draw=1').data)['recordsTotal'] == 1
+    finally:
+        app.app.config['ENABLE_CLASS'] = False
+    assert calls == ['h0', 'h0']
+
+
+def test_get_events_lets_puppetdb_errors_through(mocker):
+    from requests.exceptions import HTTPError
+    from pypuppetdb.errors import EmptyResponseError
+    from puppetboard.views import classes
+    reports = mocker.patch.object(app.puppetdb, 'reports', side_effect=HTTPError('500'))
+    try:
+        list(classes.get_events('h0', 'production'))
+        assert False, 'HTTPError swallowed'
+    except HTTPError:
+        pass
+    reports.side_effect = EmptyResponseError()
+    assert not list(classes.get_events('h0', 'production'))

@@ -8,6 +8,8 @@ from pypuppetdb.QueryBuilder import (AndOperator, InOperator, FromOperator,
 
 from puppetboard.core import get_app, get_cache, get_puppetdb, environments
 from puppetboard.utils import yield_or_stop, check_env, render_json
+from pypuppetdb.errors import EmptyResponseError
+from requests.exceptions import ConnectionError, HTTPError  # pylint: disable=redefined-builtin
 
 # list of events status
 events_status_columns = ('skipped', 'failure', 'success', 'noop')
@@ -76,7 +78,6 @@ def classes_ajax(env):
     if cached_classes is None:
         cached_classes = {}
     # reports without class events: remembered too, or every request queries them again
-    # shortcut: a PuppetDB error while reading events also marks the report empty, until the node's next run
     cached_empty = cache.get(f'classes_empty_{env_cache_key}') or set()
     new_empty = set()
 
@@ -107,7 +108,15 @@ def classes_ajax(env):
                         classes[class_name]['nb_events_per_status'][status] += nb_events_per_status[status]
         if is_new_report:
             new_empty.add(last_report)
-            for event in yield_or_stop(get_events(last_report, env)):
+            events = get_events(last_report, env)
+            try:
+                events = list(events)
+            except (ConnectionError, HTTPError):
+                # unknown, not empty: ask PuppetDB again on the next request
+                log.warning('Could not read the events of report %s', last_report)
+                new_empty.discard(last_report)
+                events = []
+            for event in events:
                 containing_class = event.item['class']
                 if containing_class is None:
                     continue
@@ -168,10 +177,12 @@ def get_events(report_hash, env):
         query.add(EqualsOperator("environment", env))
     query = EqualsOperator("hash", report_hash)
 
-    reports = puppetdb.reports(query=query)
-    for report in yield_or_stop(reports):
-        for event in yield_or_stop(report.events()):
-            yield event
+    # PuppetDB errors propagate: classes_ajax must tell them from a report without events
+    try:
+        for report in puppetdb.reports(query=query):
+            yield from report.events()
+    except EmptyResponseError:
+        return
 
 
 @app.route('/class_resource/<class_name>',

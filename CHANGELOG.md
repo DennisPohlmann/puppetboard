@@ -37,7 +37,8 @@ All notable changes to this project will be documented in this file.
   report into the worker. Both are bounded now (`length` 1 to the largest `TABLE_COUNT_SELECTOR` entry, `start` from 0),
   anything else is a 400.
 - `/classes/json` never cached reports without class events, so every request queried PuppetDB twice for each
-  converged node. Those reports are remembered now until the node reports again.
+  converged node. Those reports are remembered now until the node reports again. A report whose events PuppetDB failed
+  to return is not remembered, so the next request asks again.
 - `/class_resource/<class>/json` stored every requested class name in the cache, even unknown ones. Only classes with
   reports are cached now.
 - Expanding a structured fact took time quadratic in its number of keys (about 12 s of CPU at 8000 keys). It is linear
