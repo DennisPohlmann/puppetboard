@@ -127,3 +127,12 @@ def test_requirements_pins_satisfy_pyproject_ranges():
                 assert ranges[name].contains(version), line
                 checked.add(name)
     assert checked == set(ranges)
+
+
+def test_every_requirement_is_pinned():
+    # an unpinned test dependency would run whatever PyPI serves inside the publish job
+    for req in PYPROJECT.parent.glob('requirements*.txt'):
+        for line in req.read_text().splitlines():
+            line = line.split('#')[0].strip()
+            if line and not line.startswith('-r'):
+                assert '==' in line, f'{req.name}: {line}'

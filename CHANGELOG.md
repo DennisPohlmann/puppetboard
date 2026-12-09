@@ -23,6 +23,8 @@ All notable changes to this project will be documented in this file.
 
 - An empty `PUPPETDB_SSL_VERIFY=` (set but blank, e.g. in a compose `.env`) switched PuppetDB certificate
   verification off; it now counts as unset and keeps the default `True`.
+- The test dependency `mockey` was the only unpinned requirement and ran inside the PyPI publish job; it is pinned
+  now (0.3.0), and a test keeps every requirement pinned.
 
 ## [9.4.0](https://github.com/DennisPohlmann/puppetboard/tree/9.4.0) (2026-12-04)
 
