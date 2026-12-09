@@ -47,11 +47,13 @@ def node_details(facts):
     virtual = dig('virtual')
     if virtual == 'physical' or dig('is_virtual') is False:
         virtual = 'Physical'
-    rows = [('Name', dig('networking', 'fqdn')), ('Operating System', os_name),
-            ('Kernel', dig('kernelrelease')), ('IP Address', dig('networking', 'ip')),
-            ('CPUs', cpu), ('Memory', dig('memory', 'system', 'total')),
-            ('Virtualization', virtual), ('Uptime', dig('system_uptime', 'uptime') or dig('uptime')),
-            ('Puppet Version', dig('puppetversion'))]
+    # by relevance: who and where, what runs on it, what it runs on, then the rest
+    rows = [('Name', dig('networking', 'fqdn')), ('IP Address', dig('networking', 'ip')),
+            ('Operating System', os_name), ('Puppet Version', dig('puppetversion')),
+            ('Virtualization', virtual), ('CPUs', cpu),
+            ('Memory', dig('memory', 'system', 'total')),
+            ('Uptime', dig('system_uptime', 'uptime') or dig('uptime')),
+            ('Kernel', dig('kernelrelease'))]
     return [(label, value) for label, value in rows if value]
 
 

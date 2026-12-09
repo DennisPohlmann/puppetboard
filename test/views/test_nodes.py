@@ -86,21 +86,21 @@ RHEL_FACTS = {
 def test_node_details_rows():
     assert node_details(RHEL_FACTS) == [
         ('Name', 'web01.example.com'),
-        ('Operating System', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
-        ('Kernel', '6.12.0-55.el10.x86_64'),
         ('IP Address', '192.0.2.10'),
+        ('Operating System', 'Red Hat Enterprise Linux 10.3 (Coughlan)'),
+        ('Puppet Version', '8.10.0'),
+        ('Virtualization', 'kvm'),
         ('CPUs', '4 × Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz'),
         ('Memory', '15.39 GiB'),
-        ('Virtualization', 'kvm'),
         ('Uptime', '12 days'),
-        ('Puppet Version', '8.10.0'),
+        ('Kernel', '6.12.0-55.el10.x86_64'),
     ]
 
 
 def test_node_details_hardware_edge_cases():
     # bare metal, no CPU model, empty model list
     assert node_details({'virtual': 'physical', 'is_virtual': False,
-                         'processors': {'count': 8}}) == [('CPUs', '8'), ('Virtualization', 'Physical')]
+                         'processors': {'count': 8}}) == [('Virtualization', 'Physical'), ('CPUs', '8')]
     assert node_details({'is_virtual': False, 'processors': {'models': []}}) == [
         ('Virtualization', 'Physical')]
     # legacy uptime fact when system_uptime is missing

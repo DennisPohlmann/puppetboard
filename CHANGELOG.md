@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
 **Changed**
 
 - The node page Details list starts with the certname again, in bold; the name (`networking.fqdn`) follows below it.
+- The node page Details rows are sorted by relevance: Certname, Name, IP Address, Operating System, Puppet Version,
+  Virtualization, CPUs, Memory, Uptime, Kernel; the upload times of facts, catalog and report stay at the end.
 - The node page is laid out in four named blocks: Details next to Graphs (the reports chart and the fact generation,
   catalog retrieval and catalog application time of the node, in the order of an agent run), and the Reports list
   next to Facts at the same height. On phones they stack in that order.
