@@ -113,3 +113,11 @@ def test_json_report_accepts_asc(client, mocker, mock_puppetdb_environments,
     app.puppetdb.last_total = 0
     rv = client.get('/reports/json?order[0][dir]=asc')
     assert rv.status_code == 200
+
+
+def test_json_report_rejects_unbounded_paging(client, mocker, mock_puppetdb_environments):
+    # length=1e9 made one request load every report into the worker
+    query = mocker.patch.object(app.puppetdb, '_query')
+    for args in ('length=1000000000', 'length=0', 'length=-1', 'start=-5', 'length=abc', 'start=x'):
+        assert client.get('/reports/json?draw=1&' + args).status_code == 400, args
+    query.assert_not_called()

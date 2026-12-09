@@ -100,3 +100,14 @@ def test_catalogs_json_disabled(client, mock_puppetdb_environments):
     app.app.config['ENABLE_CATALOG'] = False
     assert client.get('/catalogs/json').status_code == 403
     assert client.get('/catalogs/compare/node1/json').status_code == 403
+
+
+def test_catalogs_json_rejects_unbounded_paging(client, mocker, mock_puppetdb_environments):
+    app.app.config['ENABLE_CATALOG'] = True
+    try:
+        query = mocker.patch.object(app.puppetdb, 'nodes')
+        assert client.get('/catalogs/json?draw=1&length=1000000000').status_code == 400
+        assert client.get('/catalogs/json?draw=1&start=-1').status_code == 400
+        query.assert_not_called()
+    finally:
+        app.app.config['ENABLE_CATALOG'] = False

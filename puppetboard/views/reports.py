@@ -12,7 +12,7 @@ from pypuppetdb.QueryBuilder import (AndOperator,
 
 from puppetboard.core import get_app, get_puppetdb, environments, REPORTS_COLUMNS, to_html, \
     get_raw_error, get_friendly_error
-from puppetboard.utils import (check_env, get_or_abort, render_json)
+from puppetboard.utils import (check_env, datatable_paging, get_or_abort, render_json)
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -32,9 +32,7 @@ def reports_ajax(env, node_name):
     :type env: :obj:`string`
     """
     draw = int(request.args.get('draw', 0))
-    start = int(request.args.get('start', 0))
-    length = int(request.args.get('length', app.config['NORMAL_TABLE_COUNT']))
-    paging_args = {'limit': length, 'offset': start}
+    paging_args = datatable_paging(app.config)
     search_arg = request.args.get('search[value]')
     order_column = int(request.args.get('order[0][column]', 0))
     order_filter = REPORTS_COLUMNS[order_column].get(

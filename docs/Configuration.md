@@ -71,7 +71,7 @@ SECRET_KEY = 'output of: openssl rand -hex 32'
 |---|---|---|
 | `NORMAL_TABLE_COUNT` | `100` | Rows of the node and report lists (container: `REPORTS_COUNT`). |
 | `LITTLE_TABLE_COUNT` | `10` | Reports shown on a node page. |
-| `TABLE_COUNT_SELECTOR` | `10, 20, 50, 100, 500` | Choices for rows per page. |
+| `TABLE_COUNT_SELECTOR` | `10, 20, 50, 100, 500` | Choices for rows per page. The largest one (or a larger `NORMAL_TABLE_COUNT`) is also the most rows the table endpoints serve per request. |
 | `WITH_EVENT_NUMBERS` | `True` | Show the number of changed resources per node; `False` is faster with several hundred nodes. |
 | `DISPLAYED_METRICS` | `resources.total`, `events.failure`, `events.success`, `resources.skipped`, `events.noop` | Report metrics shown in the node summary. |
 | `DAILY_REPORTS_CHART_ENABLED` | `True` | Daily chart of report results and the run time charts on the overview and node pages. |

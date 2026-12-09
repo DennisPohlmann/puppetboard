@@ -22,6 +22,19 @@ def render_json(template_name, **context):
     return Response(render_template(template_name, **context), mimetype='application/json')
 
 
+def datatable_paging(config):
+    """PuppetDB limit/offset from the DataTables start/length, bounded by the largest page size offered."""
+    try:
+        start = int(request.args.get('start', 0))
+        length = int(request.args.get('length', config['NORMAL_TABLE_COUNT']))
+    except ValueError:
+        abort(400)
+    largest = max([*config['TABLE_COUNT_SELECTOR'], config['NORMAL_TABLE_COUNT'], config['LITTLE_TABLE_COUNT']])
+    if start < 0 or not 1 <= length <= largest:
+        abort(400)
+    return {'limit': length, 'offset': start}
+
+
 def url_for_field(field, value):
     if request.endpoint is None:
         # unmatched URL (404 page): no view to rebuild, link to the overview

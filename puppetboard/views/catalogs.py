@@ -7,7 +7,7 @@ from pypuppetdb.QueryBuilder import (AndOperator,
                                      EqualsOperator, NullOperator, RegexOperator)
 
 from puppetboard.core import get_app, get_puppetdb, environments, CATALOGS_COLUMNS
-from puppetboard.utils import (get_or_abort, check_env, render_json)
+from puppetboard.utils import (get_or_abort, check_env, datatable_paging, render_json)
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -58,9 +58,7 @@ def catalogs_ajax(env, compare):
         log.warning('Access to catalog interface disabled by administrator')
         abort(403)
     draw = int(request.args.get('draw', 0))
-    start = int(request.args.get('start', 0))
-    length = int(request.args.get('length', app.config['NORMAL_TABLE_COUNT']))
-    paging_args = {'limit': length, 'offset': start}
+    paging_args = datatable_paging(app.config)
     search_arg = request.args.get('search[value]')
     order_column = int(request.args.get('order[0][column]', 0))
     order_filter = CATALOGS_COLUMNS[order_column].get(

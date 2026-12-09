@@ -33,6 +33,9 @@ All notable changes to this project will be documented in this file.
   carries `X-Content-Type-Options: nosniff`.
 - `/catalogs/json` and the class JSON endpoints answered even with `ENABLE_CATALOG`/`ENABLE_CLASS` off. They return 403 now,
   like their pages.
+- `/reports/json` and `/catalogs/json` passed any `length`/`start` to PuppetDB, so `length=1000000000` loaded every
+  report into the worker. Both are bounded now (`length` 1 to the largest `TABLE_COUNT_SELECTOR` entry, `start` from 0),
+  anything else is a 400.
 - An empty `PUPPETDB_SSL_VERIFY=` (set but blank, e.g. in a compose `.env`) switched PuppetDB certificate
   verification off; it now counts as unset and keeps the default `True`.
 - The test dependency `mockey` was the only unpinned requirement and ran inside the PyPI publish job; it is pinned
