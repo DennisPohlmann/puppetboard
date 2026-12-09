@@ -48,6 +48,12 @@ def test_cert_true_test(cleanup_env):
     assert docker_settings.PUPPETDB_SSL_VERIFY is True
 
 
+def test_cert_empty_keeps_verification(cleanup_env):
+    os.environ['PUPPETDB_SSL_VERIFY'] = ''
+    reload(docker_settings)
+    assert docker_settings.PUPPETDB_SSL_VERIFY is True
+
+
 def test_cert_false_test(cleanup_env):
     os.environ['PUPPETDB_SSL_VERIFY'] = 'False'
     reload(docker_settings)

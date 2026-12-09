@@ -51,8 +51,9 @@ PUPPETDB_HOST = os.getenv('PUPPETDB_HOST', 'puppetdb')
 PUPPETDB_PORT = int(os.getenv('PUPPETDB_PORT', '8080'))
 # This may be a bool in string - that's what coerce_bool is for
 # but if it is other string, then it's a path
+# An empty value counts as unset: '' would reach requests as a falsy verify and switch verification off.
 PUPPETDB_SSL_VERIFY = coerce_bool(
-    os.getenv('PUPPETDB_SSL_VERIFY', True),
+    os.getenv('PUPPETDB_SSL_VERIFY') or True,
     cert_to_file(os.getenv('PUPPETDB_SSL_VERIFY'))
 )
 

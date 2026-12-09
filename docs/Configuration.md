@@ -46,7 +46,7 @@ SECRET_KEY = 'output of: openssl rand -hex 32'
 | `PUPPETDB_HOST` | `localhost` (container: `puppetdb`) | PuppetDB host name; with TLS the name in its certificate. |
 | `PUPPETDB_PORT` | `8080` | `8080` plain HTTP on the PuppetDB host, `8081` TLS. |
 | `PUPPETDB_PROTO` | `None` | `http` or `https`; by default derived from the certificate settings. |
-| `PUPPETDB_SSL_VERIFY` | `True` | `True`, `False` or the path to the Puppet CA certificate. |
+| `PUPPETDB_SSL_VERIFY` | `True` | `True`, `False` or the path to the Puppet CA certificate. An empty value counts as unset. |
 | `PUPPETDB_KEY` / `PUPPETDB_CERT` | `None` | Client key and certificate (path). |
 | `PUPPETDB_TIMEOUT` | `20` | Seconds per PuppetDB request; raise it for large results. |
 

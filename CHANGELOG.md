@@ -19,6 +19,11 @@ All notable changes to this project will be documented in this file.
 - Updated pypuppetdb from 3.2.0 to 4.0.0. Its only breaking change is the minimum Python version 3.12, which
   puppetboard already requires.
 
+**Fixed**
+
+- An empty `PUPPETDB_SSL_VERIFY=` (set but blank, e.g. in a compose `.env`) switched PuppetDB certificate
+  verification off; it now counts as unset and keeps the default `True`.
+
 ## [9.4.0](https://github.com/DennisPohlmann/puppetboard/tree/9.4.0) (2026-12-04)
 
 **Added**
