@@ -70,3 +70,16 @@ def test_classes_json_caches_reports_without_events(client, mocker, mock_puppetd
     finally:
         app.app.config['ENABLE_CLASS'] = False
     assert get_events.call_count == 3
+
+
+def test_class_resource_json_does_not_cache_unknown_classes(client, mocker, mock_puppetdb_environments):
+    from puppetboard.core import get_cache
+    get_cache().clear()
+    mocker.patch.object(app.puppetdb, 'nodes', side_effect=lambda **kw: iter([]))
+    app.app.config['ENABLE_CLASS'] = True
+    try:
+        for i in range(3):
+            assert client.get(f'/class_resource/Nope{i}/json?draw=1').status_code == 200
+    finally:
+        app.app.config['ENABLE_CLASS'] = False
+    assert not get_cache().get('classes_resource_production')
