@@ -235,7 +235,8 @@ def fact_children_ajax(env, fact):
     paths = get_all_fact_paths(fact_dict)
 
     # Build list of direct children with metadata about whether they have children
-    paths_set = set(paths)
+    # keys never contain '.', so a path's parent is everything before its last dot
+    parents = {p.rsplit('.', 1)[0] for p in paths if '.' in p}
     children = []
 
     for path in paths:
@@ -244,7 +245,7 @@ def fact_children_ajax(env, fact):
             depth = path.count('.') - fact.count('.')
             if depth == 1:
                 # Check if this child has its own children
-                has_children = any(p != path and p.startswith(path + '.') for p in paths)
+                has_children = path in parents
                 children.append({
                     'name': path,
                     'has_children': has_children

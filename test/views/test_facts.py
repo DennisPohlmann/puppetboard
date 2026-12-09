@@ -639,3 +639,25 @@ def test_facts_page_shows_structured_facts_as_parents(client, mocker,
     hostname_parent = hostname_link.parent
     hostname_toggle = hostname_parent.find('span', {'class': 'fact-toggle'})
     assert hostname_toggle is None
+
+
+def test_fact_children_ajax_many_keys_is_linear(client, mocker,
+                                                mock_puppetdb_environments,
+                                                mock_puppetdb_default_nodes):
+    # a node-written fact with thousands of keys made every expansion O(keys^2): ~12 s at 8000 keys
+    import time
+    value = {f'k{i:05d}': 1 for i in range(20000)}
+    value['nested'] = {'a': {'b': 1}}
+    value['empty'] = {}
+    dbquery = MockDbQuery({'facts': [[{'certname': 'node-1', 'name': 'big', 'value': value,
+                                        'environment': 'production'}]]})
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+
+    started = time.monotonic()
+    rv = client.get('/fact/big/children/json')
+    assert time.monotonic() - started < 5
+    children = {c['name']: c['has_children'] for c in json.loads(rv.data)['children']}
+    assert len(children) == 20002
+    assert children['big.nested'] is True
+    assert children['big.empty'] is False
+    assert children['big.k00000'] is False

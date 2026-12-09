@@ -40,6 +40,8 @@ All notable changes to this project will be documented in this file.
   converged node. Those reports are remembered now until the node reports again.
 - `/class_resource/<class>/json` stored every requested class name in the cache, even unknown ones. Only classes with
   reports are cached now.
+- Expanding a structured fact took time quadratic in its number of keys (about 12 s of CPU at 8000 keys). It is linear
+  now.
 - An empty `PUPPETDB_SSL_VERIFY=` (set but blank, e.g. in a compose `.env`) switched PuppetDB certificate
   verification off; it now counts as unset and keeps the default `True`.
 - The test dependency `mockey` was the only unpinned requirement and ran inside the PyPI publish job; it is pinned
