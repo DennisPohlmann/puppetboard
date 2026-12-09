@@ -94,3 +94,9 @@ def test_catalogs_json_rejects_bad_order_dir(client, mock_puppetdb_environments)
     app.app.config['ENABLE_CATALOG'] = True
     rv = client.get('/catalogs/json?order[0][dir]=asc"}]')
     assert rv.status_code == 400
+
+
+def test_catalogs_json_disabled(client, mock_puppetdb_environments):
+    app.app.config['ENABLE_CATALOG'] = False
+    assert client.get('/catalogs/json').status_code == 403
+    assert client.get('/catalogs/compare/node1/json').status_code == 403

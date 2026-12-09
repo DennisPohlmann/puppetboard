@@ -97,10 +97,14 @@ def test_catalog_compare_parameter_is_escaped(client, mocker, mock_puppetdb_envi
 def test_datatables_json_is_not_served_as_html(client, mocker, mock_puppetdb_environments):
     # as text/html the JSON-escaped cell HTML parses with unquoted attributes: a reflected
     # 'x autofocus onfocus=...' in the compare segment ran script when the URL was opened
-    node = Node('_', 'node1', catalog_timestamp='2013-08-01T09:57:00.000Z')
-    mocker.patch.object(app.puppetdb, 'nodes', return_value=iter([node]))
-    app.puppetdb.last_total = 1
-    rv = client.get('/catalogs/compare/x%20autofocus%20onfocus=alert(1)%20y/json')
+    app.app.config['ENABLE_CATALOG'] = True
+    try:
+        node = Node('_', 'node1', catalog_timestamp='2013-08-01T09:57:00.000Z')
+        mocker.patch.object(app.puppetdb, 'nodes', return_value=iter([node]))
+        app.puppetdb.last_total = 1
+        rv = client.get('/catalogs/compare/x%20autofocus%20onfocus=alert(1)%20y/json')
+    finally:
+        app.app.config['ENABLE_CATALOG'] = False
     assert rv.mimetype == 'application/json'
     assert rv.headers['X-Content-Type-Options'] == 'nosniff'
     assert client.get('/status').headers['X-Content-Type-Options'] == 'nosniff'
