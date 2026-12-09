@@ -75,11 +75,18 @@ def classes_ajax(env):
     cached_classes = cache.get(f'classes_resource_{env_cache_key}')
     if cached_classes is None:
         cached_classes = {}
+    # reports without class events: remembered too, or every request queries them again
+    # shortcut: a PuppetDB error while reading events also marks the report empty, until the node's next run
+    cached_empty = cache.get(f'classes_empty_{env_cache_key}') or set()
+    new_empty = set()
 
     classes = {}
     for node in yield_or_stop(nodelist):
         last_report = node.latest_report_hash
         if last_report is None:
+            continue
+        if last_report in cached_empty:
+            new_empty.add(last_report)
             continue
         is_new_report = True
         for class_name, cached_last_reports in cached_classes.items():
@@ -99,10 +106,12 @@ def classes_ajax(env):
                     if status in classes[class_name]['nb_events_per_status']:
                         classes[class_name]['nb_events_per_status'][status] += nb_events_per_status[status]
         if is_new_report:
+            new_empty.add(last_report)
             for event in yield_or_stop(get_events(last_report, env)):
                 containing_class = event.item['class']
                 if containing_class is None:
                     continue
+                new_empty.discard(last_report)
 
                 classes[containing_class] = classes.get(containing_class, {})
                 classes[containing_class]['nb_events_per_status'] = classes[containing_class].get('nb_events_per_status', {col[0]: 0 for col in columns})
@@ -138,6 +147,7 @@ def classes_ajax(env):
         del classes[class_name]
 
     cache.set(f'classes_resource_{env_cache_key}', new_cache)
+    cache.set(f'classes_empty_{env_cache_key}', new_empty)
 
     total = len(classes)
 

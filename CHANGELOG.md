@@ -36,6 +36,8 @@ All notable changes to this project will be documented in this file.
 - `/reports/json` and `/catalogs/json` passed any `length`/`start` to PuppetDB, so `length=1000000000` loaded every
   report into the worker. Both are bounded now (`length` 1 to the largest `TABLE_COUNT_SELECTOR` entry, `start` from 0),
   anything else is a 400.
+- `/classes/json` never cached reports without class events, so every request queried PuppetDB twice for each
+  converged node. Those reports are remembered now until the node reports again.
 - An empty `PUPPETDB_SSL_VERIFY=` (set but blank, e.g. in a compose `.env`) switched PuppetDB certificate
   verification off; it now counts as unset and keeps the default `True`.
 - The test dependency `mockey` was the only unpinned requirement and ran inside the PyPI publish job; it is pinned
