@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
   (compile and download) and catalog application. On phones they stack.
 - Updated pypuppetdb from 3.2.0 to 4.0.0. Its only breaking change is the minimum Python version 3.12, which
   puppetboard already requires.
+- Updated the Scalar API reference on `/api/v1/docs` from 1.86.2 to 1.87.1.
 - Updated httpx2 and httpcore2 to 2.18.1, uvicorn to 0.56.0, opentelemetry-api to 1.46.1 and a2wsgi to 1.10.11.
 
 **Fixed**
