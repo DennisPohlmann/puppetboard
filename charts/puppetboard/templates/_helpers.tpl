@@ -108,4 +108,7 @@ metadata:
 {{- if and .Values.mcp.enabled (not (include "puppetboard.mcpAllowedHosts" .)) -}}
 {{- fail "puppetboard: mcp.enabled needs mcp.allowedHosts or an ingress/httpRoute host" -}}
 {{- end -}}
+{{- if and .Values.httpRoute.enabled (not .Values.httpRoute.parentRefs) -}}
+{{- fail "puppetboard: httpRoute.enabled needs httpRoute.parentRefs (the Gateway to attach to)" -}}
+{{- end -}}
 {{- end -}}

@@ -22,3 +22,11 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "puppetboard: mcp.enabled needs mcp.allowedHosts or an ingress/httpRoute host"
+  - it: refuses an HTTPRoute without a Gateway
+    set:
+      secretKey: x
+      puppetdb.tls.enabled: false
+      httpRoute.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "puppetboard: httpRoute.enabled needs httpRoute.parentRefs (the Gateway to attach to)"

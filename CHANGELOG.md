@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Fixed**
+
+- Helm chart: `httpRoute.enabled` without `httpRoute.parentRefs` now stops the installation instead of creating a
+  route that attaches to no Gateway.
+
 ## [9.5.0](https://github.com/DennisPohlmann/puppetboard/tree/9.5.0) (2026-12-09)
 
 **Added**
