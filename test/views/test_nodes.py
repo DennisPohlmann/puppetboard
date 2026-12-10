@@ -18,6 +18,12 @@ def test_default_node_view(client, mocker,
         # label and counts share one flex row that fills the status cell
         assert 'status-row' in vals[0].parent['class']
 
+    # same boxes as the report lists: resource total first, then the events
+    changed = soup.find('a', {"class": "ui changed label status"}).parent
+    assert [c['class'][-1] for c in changed.select('.count.label')][0] == 'total'
+    assert len(changed.select('.count.label')) == 5
+    assert changed.select_one('.resources.total').get_text(strip=True) == '10'
+
     headers = [header.get_text(strip=True)
                for header in soup.select('#main-table thead th')]
     assert 'Facts' in headers

@@ -7,6 +7,7 @@ from typing import Any, Union
 from flask import Response, abort, render_template, request, url_for
 from markupsafe import Markup, escape
 from packaging.version import parse
+from pypuppetdb.QueryBuilder import AndOperator, EqualsOperator, ExtractOperator, InOperator
 from pypuppetdb.errors import EmptyResponseError
 from requests.exceptions import ConnectionError, HTTPError
 
@@ -294,3 +295,28 @@ def split_fact_path(fact_path: str) -> tuple[str, Union[str, None]]:
     if len(parts) == 1:
         return parts[0], None
     return parts[0], parts[1]
+
+
+
+def resource_totals(puppetdb, env: str, certnames: list[str]) -> dict[str, int]:
+    """resources.total of the latest report of each given node, in one query,
+    so the node lists show the same total as the report lists."""
+    if not certnames:
+        return {}
+    certname_in = InOperator('certname')
+    certname_in.add_array(certnames)
+    where = AndOperator()
+    where.add(EqualsOperator('latest_report?', True))
+    where.add(certname_in)
+    if env != '*':
+        where.add(EqualsOperator('environment', env))
+    query = ExtractOperator()
+    query.add_field(['certname', 'metrics'])
+    query.add_query(where)
+    totals = {}
+    # POST: the certname list may be too long for a URL
+    for row in get_or_abort(puppetdb._query, 'reports', query=query, request_method='POST'):
+        for metric in row['metrics']['data']:
+            if metric['category'] == 'resources' and metric['name'] == 'total':
+                totals[row['certname']] = metric['value']
+    return totals

@@ -464,3 +464,29 @@ def test_split_fact_path_single_level():
     base, sub = utils.split_fact_path('os.name')
     assert base == 'os'
     assert sub == 'name'
+
+
+
+def test_resource_totals_reads_the_latest_report_metrics(mocker):
+    puppetdb = mocker.Mock()
+    puppetdb._query.return_value = [
+        {'certname': 'a', 'metrics': {'data': [
+            {'category': 'resources', 'name': 'skipped', 'value': 2},
+            {'category': 'resources', 'name': 'total', 'value': 3561}]}},
+        {'certname': 'b', 'metrics': {'data': []}},
+    ]
+    assert utils.resource_totals(puppetdb, 'production', ['a', 'b']) == {'a': 3561}
+    args, kwargs = puppetdb._query.call_args
+    assert args == ('reports',)
+    # POST, because a long node list does not fit into a URL
+    assert kwargs['request_method'] == 'POST'
+    query = str(kwargs['query'])
+    assert '"latest_report?", true' in query
+    assert '["array", ["a", "b"]]' in query
+    assert '"environment", "production"' in query
+
+
+def test_resource_totals_skips_the_query_without_nodes(mocker):
+    puppetdb = mocker.Mock()
+    assert utils.resource_totals(puppetdb, '*', []) == {}
+    puppetdb._query.assert_not_called()

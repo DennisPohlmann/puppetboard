@@ -1293,6 +1293,12 @@ td.code {
     white-space: pre-wrap;
   }
 
+  /* report tables scroll sideways: the status block keeps the label width
+     instead of shrinking with its column */
+  #reports_table td > .status-row {
+    width: 13.2em;
+  }
+
   /* node lists (overview, /nodes): one block per node with the certname
      on top, status label and counts below it, the dates right of them */
   .node-list > thead {

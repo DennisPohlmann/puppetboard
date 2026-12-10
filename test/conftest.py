@@ -70,6 +70,10 @@ def mock_puppetdb_default_nodes(mocker):
              facts_timestamp='2013-08-01T09:57:00.000Z',
              status_report='unchanged'),
     ]
+    # the node lists also fetch the resource total of every node
+    totals = {node.name: 10 for node in node_list}
+    mocker.patch('puppetboard.views.index.resource_totals', return_value=totals)
+    mocker.patch('puppetboard.views.nodes.resource_totals', return_value=totals)
     return mocker.patch.object(app.puppetdb, 'nodes',
                                side_effect=lambda *a, **kw: iter(node_list))
 

@@ -2,7 +2,7 @@ from flask import render_template
 from pypuppetdb.QueryBuilder import AndOperator, EqualsOperator, FunctionOperator, ExtractOperator
 
 from puppetboard.core import get_app, get_puppetdb, environments
-from puppetboard.utils import get_or_abort, check_env
+from puppetboard.utils import get_or_abort, check_env, resource_totals
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -109,6 +109,7 @@ def index(env):
         'index.html',
         metrics=metrics,
         nodes=nodes_overview,
+        resource_totals=resource_totals(puppetdb, env, [n.name for n in nodes_overview]),
         stats=stats,
         envs=envs,
         current_env=env,

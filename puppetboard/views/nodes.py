@@ -9,7 +9,7 @@ from pypuppetdb.QueryBuilder import (AndOperator,
 
 from puppetboard import data
 from puppetboard.core import get_app, get_puppetdb, environments, stream_template, REPORTS_COLUMNS
-from puppetboard.utils import (yield_or_stop, check_env, get_or_abort)
+from puppetboard.utils import (yield_or_stop, check_env, get_or_abort, resource_totals)
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -113,6 +113,7 @@ def nodes(env):
     return Response(stream_with_context(
         stream_template('nodes.html',
                         nodes=nodes,
+                        resource_totals=resource_totals(puppetdb, env, [n.name for n in nodes]),
                         envs=envs,
                         current_env=env)))
 
