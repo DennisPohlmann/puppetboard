@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Added**
+
+- Helm chart: documented the optional Gateway API `HTTPRoute` (`httpRoute.*`, off by default) with an example; `helm
+  install` prints its host names. The Ingress is unchanged.
+
 **Fixed**
 
 - Helm chart: `httpRoute.enabled` without `httpRoute.parentRefs` now stops the installation instead of creating a

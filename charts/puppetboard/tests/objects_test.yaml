@@ -17,6 +17,27 @@ tests:
       - equal:
           path: spec.rules[0].http.paths[0].backend.service.port.name
           value: http
+  - it: HTTPRoute attaches to the Gateway and points to the service
+    template: templates/httproute.yaml
+    asserts:
+      - isKind:
+          of: HTTPRoute
+      - equal:
+          path: spec.parentRefs
+          value: [{name: gateway, namespace: infra}]
+      - equal:
+          path: spec.hostnames
+          value: [puppetboard.internal.example.com]
+      - equal:
+          path: spec.rules[0].backendRefs[0]
+          value: {name: RELEASE-NAME-puppetboard, port: 80}
+  - it: HTTPRoute is off by default
+    template: templates/httproute.yaml
+    set:
+      httpRoute.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
   - it: network policy allows egress only to DNS and PuppetDB
     template: templates/networkpolicy.yaml
     asserts:

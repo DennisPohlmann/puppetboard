@@ -65,6 +65,26 @@ htpasswd -cB auth admin
 kubectl -n puppetboard create secret generic puppetboard-basic-auth --from-file=auth
 ```
 
+## Gateway API
+
+Instead of (or next to) the ingress, the chart can create a Gateway API
+`HTTPRoute` (`gateway.networking.k8s.io/v1`, off by default). It needs the
+Gateway API CRDs and an existing Gateway; TLS and authentication are set up on
+that Gateway, not in this chart:
+
+```yaml
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: gateway
+      namespace: infra
+      sectionName: https     # optional: one listener of the Gateway
+  hostnames: [puppetboard.example.com]
+```
+
+The route sends all paths to the Puppetboard service. With `mcp.enabled` the
+`hostnames` become MCP's allowed hosts unless `mcp.allowedHosts` is set.
+
 Details on the endpoints and the CIS mapping: [docs/API.md](../../docs/API.md), on the MCP tools: [docs/MCP.md](../../docs/MCP.md).
 
 ## Values
@@ -88,7 +108,7 @@ Details on the endpoints and the CIS mapping: [docs/API.md](../../docs/API.md), 
 | `extraEnv` / `extraEnvFrom` / `extraVolumes` / `extraVolumeMounts` | – | Additions to the pod. |
 | `service.type` / `.port` | `ClusterIP` / `80` | Service. |
 | `ingress.*` | disabled | Ingress with hosts, TLS and annotations. |
-| `httpRoute.*` | disabled | Gateway API HTTPRoute. |
+| `httpRoute.enabled` / `.parentRefs` / `.hostnames` / `.annotations` | `false` / – / – / – | Gateway API HTTPRoute; `parentRefs` is required when enabled. |
 | `networkPolicy.enabled` | `false` | Ingress only on the HTTP port, egress only DNS and PuppetDB. |
 | `podDisruptionBudget.enabled` | `false` | PodDisruptionBudget (with `replicaCount` > 1). |
 | `podSecurityContext` / `securityContext` | non-root 10001, read-only root, no capabilities | Security contexts. |

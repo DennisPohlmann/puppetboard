@@ -3,7 +3,13 @@ Puppetboard {{ include "puppetboard.imageTag" . }} for PuppetDB {{ .Values.puppe
 {{- range .Values.ingress.hosts }}
   URL: http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}/
 {{- end }}
-{{- else }}
+{{- end }}
+{{- if .Values.httpRoute.enabled }}
+{{- range .Values.httpRoute.hostnames }}
+  Host: {{ . }} (HTTPRoute; scheme and port come from the Gateway listener)
+{{- end }}
+{{- end }}
+{{- if not (or .Values.ingress.enabled (and .Values.httpRoute.enabled .Values.httpRoute.hostnames)) }}
   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "puppetboard.fullname" . }} 8080:{{ .Values.service.port }}
   then open http://127.0.0.1:8080/
 {{- end }}
