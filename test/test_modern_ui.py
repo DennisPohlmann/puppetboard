@@ -125,6 +125,8 @@ def test_motion_css_and_reduced_motion():
     assert 'cubic-bezier(0.3, 1.4' not in segment
     reduced = css.split('@media (prefers-reduced-motion: reduce) {')[1].split('\n}\n')[0]
     assert 'animation: none !important;' in reduced and 'transition: none !important;' in reduced
+    assert 'animation: pb-fade 200ms ease backwards !important;' in reduced.split('.ui.segment {')[1]
+    assert css.split('@keyframes pb-fade {')[1].startswith('\n  from { opacity: 0; }\n}')
     for name in ('dailychart.js', 'runtimes.js'):
         assert 'transition: {duration: chartDuration()},' in (JS / name).read_text()
     utils = (JS / 'utils.js').read_text()

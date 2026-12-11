@@ -1753,9 +1753,18 @@ a.number:hover {
   from { opacity: 0; transform: scaleY(0.5); }
 }
 
+@keyframes pb-fade {
+  from { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* reduced, not none: cards still fade in, all at once and without moving */
+  .ui.segment {
+    animation: pb-fade 200ms ease backwards !important;
   }
 }
