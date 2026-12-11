@@ -1130,7 +1130,7 @@ td.code {
   color: var(--color-text);
   border-radius: 7px;
   opacity: 0.8;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, transform 160ms var(--ease-out);
 }
 
 #theme-toggle:hover {
@@ -1524,6 +1524,9 @@ td.code {
 
 .ui.button {
   border-radius: 8px;
+  /* Fomantic's colour transitions plus the press */
+  transition: opacity 0.1s ease, background-color 0.1s ease, color 0.1s ease, box-shadow 0.1s ease,
+    background 0.1s ease, transform 160ms var(--ease-out);
 }
 
 /* charts: quiet grid lines, axis text in the muted colour */
@@ -1732,6 +1735,14 @@ a.number:hover {
   /* no overshoot on a status display; 24 runs are in place after about 0.6 s */
   animation: pb-pop 250ms var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 12ms + 100ms);
+}
+
+/* a pressed button gives way slightly */
+@media (prefers-reduced-motion: no-preference) {
+  .ui.button:active,
+  #theme-toggle:active {
+    transform: scale(0.97);
+  }
 }
 
 @keyframes pb-rise {

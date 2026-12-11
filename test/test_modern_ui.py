@@ -179,3 +179,11 @@ def test_scroll_button_animates_only_what_changes():
     js = (JS / 'scroll.top.js').read_text()
     assert 'window.scrollTo({ top: 0, behavior: scrollBehavior() });' in js
     assert '.animate(' not in js
+
+
+def test_buttons_give_way_when_pressed():
+    css = _css()
+    assert 'transform 160ms var(--ease-out);' in _rule(css, '.ui.button')
+    assert 'transition: opacity 0.2s ease, transform 160ms var(--ease-out);' in _rule(css, '#theme-toggle')
+    press = css.split('@media (prefers-reduced-motion: no-preference) {\n  .ui.button:active,\n  #theme-toggle:active {')[1]
+    assert press.startswith('\n    transform: scale(0.97);')
