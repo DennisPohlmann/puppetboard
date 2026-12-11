@@ -141,7 +141,7 @@ function scrollBehavior() {
 
 // billboard.js transition length in ms
 function chartDuration() {
-  return reducedMotion() ? 0 : 700
+  return reducedMotion() ? 0 : 400
 }
 
 // value shown at progress 0..1 while a number counts up (ease-out cubic)

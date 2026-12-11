@@ -26,7 +26,7 @@ All notable changes to this project will be documented in this file.
   now with the bar behind the name so the name stays readable, the share in percent on the right, a slim bar on top
   with the environment, the clock and the seconds to the next reload (only with `REFRESH_RATE` above 0), and a
   slowly blinking failed number while nodes fail. It stays dark and fits phones.
-- Motion: cards slide in one after the other on load (300 ms each, all in place after about half a second), the overview numbers count up in half a second, charts draw in 700 ms and the
+- Motion: cards slide in one after the other on load (300 ms each, all in place after about half a second), the overview numbers count up in half a second, charts draw in 400 ms and the
   run strip grows in without a bounce. With the system setting for reduced motion nothing moves and charts draw at once.
 
 **Fixed**

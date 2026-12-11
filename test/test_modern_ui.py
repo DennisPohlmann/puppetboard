@@ -158,8 +158,8 @@ def test_chart_duration_and_count_up_values():
     res = subprocess.run([shutil.which('node'), '-e', MOTION, str(JS / 'utils.js')],  # nosec B603
                          capture_output=True, text=True, check=True)
     assert json.loads(res.stdout) == {
-        # billboard draws in 700 ms, at once with reduced motion
-        'duration': [700, 0],
+        # billboard draws in 400 ms, at once with reduced motion
+        'duration': [400, 0],
         # back to top scrolls smoothly, jumps with reduced motion
         'scroll': ['smooth', 'auto'],
         # ease-out: fast start, ends exactly on the value, never past it
