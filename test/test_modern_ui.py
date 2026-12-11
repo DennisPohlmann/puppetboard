@@ -115,7 +115,7 @@ def test_motion_css_and_reduced_motion():
     css = _css()
     segment = css.split('/* motion:')[1]
     assert 'animation: pb-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;' in segment
-    assert 'animation-delay: calc(var(--i, 0) * 70ms);' in segment
+    assert 'animation-delay: calc(min(var(--i, 0), 10) * 70ms);' in segment
     reduced = css.split('@media (prefers-reduced-motion: reduce) {')[1].split('\n}\n')[0]
     assert 'animation: none !important;' in reduced and 'transition: none !important;' in reduced
     for name in ('dailychart.js', 'runtimes.js'):
