@@ -200,3 +200,11 @@ def test_phone_node_list_status_label_keeps_its_width():
     assert 'padding-left: 0.4em;' in label and 'padding-right: 0.4em;' in label
     narrow = css.split('@media only screen and (max-width: 380px) {\n')[1].split('\n}\n')[0]
     assert '.node-list > tbody > tr > td:nth-child(n+3) {\n    white-space: normal;' in narrow
+
+
+def test_daily_chart_short_day_labels_where_full_dates_do_not_fit():
+    daily = (JS / 'dailychart.js').read_text()
+    # MM-DD on one line on phones, so the dates do not run into the legend
+    assert 'return $("#dailyReportsChartContainer").width() < days * 80 ? label.slice(5) : label;' in daily
+    assert 'multiline: false,' in daily
+    assert 'multiline: range !== "today",' not in daily
