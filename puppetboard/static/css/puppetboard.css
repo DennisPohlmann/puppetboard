@@ -13,11 +13,16 @@
   --color-darkblue: #2C3E50;
   --color-yellow: #F0E965;
   --color-link: #2E5D8C;
-  --color-bg: #ffffff;
+  /* grouped surfaces: white panels on a light grey page */
+  --color-bg: #F2F2F7;
+  --color-surface: #ffffff;
+  --color-fill: #7676801f;
+  --color-segment-active: #ffffff;
   --color-bg-secondary: #f5f5f5;
   --color-text: #333333;
   --color-text-muted: #666666;
-  --color-border: #e0e0e0;
+  --color-border: #3c3c434a;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Lato, Arial, sans-serif;
   --color-footer-bg: #E8E8E8;
 
   /* Scroll button */
@@ -39,7 +44,7 @@
   /* Component colors */
   --color-segment-bg: #ffffff;
   --color-table-bg: #ffffff;
-  --color-table-header-bg: #f9fafb;
+  --color-table-header-bg: #ffffff;
   --color-input-bg: #ffffff;
   --color-dropdown-bg: #ffffff;
   --color-card-bg: #ffffff;
@@ -67,11 +72,14 @@
   --color-darkblue:   #162d4a;
   --color-yellow:     #F0E965;
   --color-link:       #6ba3c8;
-  --color-bg:               #1d1d1f;  /* level 1 — body */
+  --color-bg:               #000000;  /* level 0 — page */
+  --color-surface:          #1C1C1E;  /* level 1 — panels, tables, cards */
+  --color-fill:             #7676803d;
+  --color-segment-active:   #636366;
   --color-bg-secondary:     #2e2e32;  /* level 3 — hover, alt rows, code boxes */
   --color-text:             #c4c4ca;  /* primary text */
   --color-text-muted:       #88888e;  /* secondary text */
-  --color-border:           #3c3c40;  /* dividers */
+  --color-border:           #54545899;  /* dividers */
   --color-footer-bg:        #131315;  /* level 0 — footer (below body) */
 
   /* Scroll button */
@@ -91,11 +99,11 @@
   --color-json-null:          #c46aa6;
 
   /* Component surfaces — all at one of the four grey levels */
-  --color-segment-bg:       #252528;  /* level 2 — surface (panels, cards) */
-  --color-table-bg:         #1d1d1f;  /* level 1 — same as body (tables blend in) */
-  --color-card-bg:          #252528;  /* level 2 — surface */
-  --color-dropdown-bg:      #252528;  /* level 2 — surface */
-  --color-table-header-bg:  #1d1d1f;  /* level 1 — same as body */
+  --color-segment-bg:       #1C1C1E;  /* surface */
+  --color-table-bg:         #1C1C1E;  /* surface */
+  --color-card-bg:          #1C1C1E;  /* surface */
+  --color-dropdown-bg:      #2C2C2E;  /* raised above the surface */
+  --color-table-header-bg:  #1C1C1E;  /* surface */
   --color-input-bg:         #404046;  /* lighter — filter boxes / inputs */
 }
 
@@ -590,8 +598,15 @@
 /* ===== Base Styles ===== */
 body {
   margin: 0;
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-ui);
   font-size: 1.2rem;
+  background-color: var(--color-bg);
+}
+
+/* Fomantic sets Lato on almost every component; the system font wins,
+   Lato stays the fallback (and the offline font). Icons and code keep theirs. */
+body :not(i, .icon, pre, pre *, code, code *, kbd, samp, textarea, .code) {
+  font-family: var(--font-ui) !important;
 }
 
 a {
@@ -640,33 +655,34 @@ h1.ui.header.no-margin-bottom {
 }
 
 .ui.select-environment.selection.dropdown {
-  background-color: #383840 !important; /* between border and raised — always-dark */
-  color: #c4c4ca !important;
-  border-color: #48484e !important;
+  background-color: var(--color-fill) !important;
+  color: var(--color-text) !important;
+  border-color: transparent !important;
 }
 
 .ui.select-environment.selection.dropdown .text,
 .ui.select-environment.selection.dropdown .default.text {
-  color: #c4c4ca !important;
+  color: var(--color-text) !important;
 }
 
 .ui.select-environment.selection.dropdown .menu {
-  background-color: #2e2e32 !important; /* raised level */
-  border-color: #48484e !important;
+  background-color: var(--color-dropdown-bg) !important;
+  border-color: var(--color-border) !important;
+  border-radius: 0 0 10px 10px !important;
 }
 
 .ui.select-environment.selection.dropdown .menu .item {
-  color: #c4c4ca !important;
-  border-color: #3c3c40 !important;     /* border level */
+  color: var(--color-text) !important;
+  border-color: var(--color-border) !important;
 }
 
 .ui.select-environment.selection.dropdown .menu .item:hover {
-  background-color: rgba(255, 255, 255, 0.10) !important;
+  background-color: var(--color-fill) !important;
 }
 
 .ui.select-environment.selection.dropdown .menu .item.active,
 .ui.select-environment.selection.dropdown .menu .item.selected {
-  color: #6ba3c8 !important;            /* = --color-link */
+  color: var(--color-link) !important;
   font-weight: 600;
 }
 
@@ -852,16 +868,76 @@ h1.ui.header.no-margin-bottom {
   padding: 1em;
 }
 
-/* Darkblue Theme */
-.ui.menu.darkblue {
-  background-color: var(--color-darkblue);
-  border-radius: 0px !important;
+/* Top bar: a translucent material over the page instead of a coloured band */
+#main-menu {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  margin-top: 0;
   min-height: unset;
+  border: 0;
+  border-bottom: 0.5px solid var(--color-border);
+  border-radius: 0 !important;
+  margin-bottom: 1rem;
+  box-shadow: none;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
-.ui.menu.darkblue .item {
+#main-menu .item {
   padding-top: 0.6em !important;
   padding-bottom: 0.6em !important;
+  color: var(--color-text);
+}
+
+#main-menu .item::before {
+  display: none;
+}
+
+#main-menu > a.item {
+  margin: 0.35em 0.1em;
+  border-radius: 7px;
+  opacity: 0.85;
+}
+
+#main-menu > a.item:hover {
+  background: var(--color-fill);
+  opacity: 1;
+}
+
+#main-menu > a.active.item {
+  background: var(--color-fill);
+  font-weight: 600;
+  opacity: 1;
+}
+
+#main-menu > .title.item {
+  gap: 0.5em;
+  font-weight: 700;
+}
+
+#main-menu > .title.item img {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+/* environment as a grey pill with a green dot */
+#main-menu .ui.select-environment.selection.dropdown {
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+#main-menu .ui.select-environment.selection.dropdown > .text::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: #34C759;
+  vertical-align: 0.1em;
 }
 
 .ui.darkblue.header, i.darkblue {
@@ -990,12 +1066,6 @@ h1.ui.header.no-margin-bottom {
   opacity: 0.7;
 }
 
-.daily-reports-chart-mode-toggle .button.active,
-.daily-reports-chart-range-toggle .button.active {
-  background: var(--color-darkblue);
-  color: #fff;
-}
-
 /* JSON Syntax Highlighting */
 pre.json {
   padding: 0;
@@ -1049,16 +1119,6 @@ td.code {
   margin-bottom: 1em;
 }
 
-.ui.inverted.menu .active.item {
-  background:rgba(255,255,255,.15);
-  color:#fff!important
-}
-
-.ui.inverted.menu .active.item:hover {
-  background:rgba(255,255,255,.15);
-  color:#fff!important
-}
-
 .dt-length > label {
   margin-right: 1em;
 }
@@ -1073,14 +1133,15 @@ td.code {
   border: none;
   padding: 0.5em;
   cursor: pointer;
-  color: #fff;
+  color: var(--color-text);
+  border-radius: 7px;
   opacity: 0.8;
   transition: opacity 0.2s ease;
 }
 
 #theme-toggle:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--color-fill);
 }
 
 #theme-toggle i {
@@ -1184,7 +1245,7 @@ td.code {
     margin-left: auto;
     background: transparent;
     border: none;
-    color: #fff;
+    color: var(--color-text);
     cursor: pointer;
   }
 
@@ -1371,4 +1432,117 @@ td.code {
   .ui.grid > #runTimesChartContainer.row > .column {
     width: 100% !important;
   }
+}
+
+/* ===== Modern look: grouped surfaces, tinted status pills, segmented controls ===== */
+.ui.segment,
+.ui.message,
+.ui.cards > .card,
+.ui.card {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.ui.segment,
+.ui.cards > .card,
+.ui.card {
+  background-color: var(--color-surface);
+}
+
+/* tables are the white panels of most pages (doubled class beats Fomantic's basic tables) */
+.ui.table.table {
+  background: var(--color-table-bg);
+  border: 0;
+  border-radius: 12px;
+}
+
+.ui.table > thead > tr > th {
+  background: transparent;
+}
+
+.ui.table > thead > tr > th,
+.ui.table > tbody > tr > td {
+  border-color: var(--color-border);
+}
+
+.ui.very.basic.table > thead > tr > th:first-child,
+.ui.very.basic.table > tbody > tr > th:first-child,
+.ui.very.basic.table > tbody > tr > td:first-child {
+  padding-left: 0.8em !important;
+}
+
+.ui.very.basic.table > thead > tr > th:last-child,
+.ui.very.basic.table > tbody > tr > td:last-child {
+  padding-right: 0.8em !important;
+}
+
+/* status pills and counts: a tint of the status colour, darker text */
+.ui.label { --c: var(--color-total); }
+.ui.label.failed, .ui.label.failure, .ui.label.events.failure { --c: var(--color-failed); }
+.ui.label.changed, .ui.label.success, .ui.label.events.success { --c: var(--color-changed); }
+.ui.label.unreported { --c: var(--color-unreported); }
+.ui.label.noop, .ui.label.events.noop { --c: var(--color-noop); }
+.ui.label.unchanged { --c: var(--color-unchanged); }
+.ui.label.skipped, .ui.label.resources.skipped { --c: var(--color-skipped); }
+
+.status-row > .ui.label,
+.ui.label.status {
+  border-radius: 999px;
+  font-weight: 600;
+  background-color: color-mix(in srgb, var(--c) 16%, transparent) !important;
+  color: color-mix(in srgb, var(--c) 72%, #000) !important;
+}
+
+.status-row > .ui.count.label {
+  border-radius: 6px;
+}
+
+/* a zero count has no status class: plain grey */
+.status-row > .ui.count.label:not([class*=" events"]):not([class*=" resources"]) {
+  background-color: var(--color-fill) !important;
+  color: var(--color-text-muted) !important;
+}
+
+[data-theme="dark"] .status-row > .ui.label,
+[data-theme="dark"] .ui.label.status {
+  background-color: color-mix(in srgb, var(--c) 28%, transparent) !important;
+  color: color-mix(in srgb, var(--c) 70%, #fff) !important;
+}
+
+/* segmented control: grey track, the chosen segment lifted */
+.ui.buttons.daily-reports-chart-range-toggle,
+.ui.buttons.daily-reports-chart-mode-toggle {
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--color-fill);
+}
+
+.ui.buttons.daily-reports-chart-range-toggle .button,
+.ui.buttons.daily-reports-chart-mode-toggle .button {
+  border: 0;
+  border-radius: 7px !important;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.ui.buttons.daily-reports-chart-mode-toggle .button.active,
+.ui.buttons.daily-reports-chart-range-toggle .button.active {
+  background: var(--color-segment-active);
+  color: var(--color-text);
+  box-shadow: 0 3px 8px #0000001f, 0 3px 1px #0000000a;
+}
+
+.ui.button {
+  border-radius: 8px;
+}
+
+/* charts: quiet grid lines, axis text in the muted colour */
+.bb-grid line {
+  stroke: var(--color-border);
+}
+
+.bb text {
+  fill: var(--color-text-muted);
 }

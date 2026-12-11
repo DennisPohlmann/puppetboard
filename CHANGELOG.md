@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Changed**
+
+- New look: system font (Lato stays the fallback and the offline font), white panels on a light grey page (black
+  and dark grey in dark mode), a translucent top bar with the Puppetboard logo instead of the navy band, the
+  environment as a grey pill, segmented chart switches and status labels as tinted capsules. The status colours
+  are unchanged.
+
 ## [9.5.0](https://github.com/DennisPohlmann/puppetboard/tree/9.5.0) (2026-12-09)
 
 **Added**
