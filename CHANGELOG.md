@@ -17,6 +17,10 @@ All notable changes to this project will be documented in this file.
 - Node page: a head shows the status of the latest run, the certname large, the key facts as chips, buttons for
   Facts, Catalog and the latest report, and the last 24 runs as a strip in status colours (each a link to its
   report; phones show the newest twelve).
+- Radiator: same rows as before (Failed, Unreported, Noop, Changed, Unchanged, Total with the number on the left),
+  now with the bar behind the name so the name stays readable, the share in percent on the right, a slim bar on top
+  with the environment, the clock and the seconds to the next reload (only with `REFRESH_RATE` above 0), and a
+  slowly blinking failed number while nodes fail. It stays dark and fits phones.
 
 ## [9.5.0](https://github.com/DennisPohlmann/puppetboard/tree/9.5.0) (2026-12-09)
 

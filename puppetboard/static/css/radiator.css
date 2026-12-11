@@ -7,6 +7,8 @@
   --radiator-total-bg: #181818;
   --radiator-total-border: #fff;
   --radiator-failed: #cc2211;
+  --radiator-surface: #1C1C1E;
+  --radiator-muted: #ebebf599;
 }
 
 html,body,div,span,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,code,del,dfn,em,img,q,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td {margin:0;padding:0;border:0;font-weight:inherit;font-style:inherit;font-size:100%;font-family:inherit;vertical-align:baseline;}
@@ -18,36 +20,47 @@ blockquote:before,blockquote:after,q:before,q:after {content:"";}
 blockquote,q {quotes:"" "";}
 a img {border:none;}
 ul {list-style-position:inside;}
-body.radiator_controller {font-size:1000%;line-height:1;font-family:"Helvetica Neue",Arial,Helvetica,sans-serif;background-color:var(--radiator-bg);}
-body.radiator_controller table.node_summary {padding:20px;position:absolute;height:100%;width:100%;}
-body.radiator_controller table.node_summary .count_column {min-width:2em;width:2em;}
-body.radiator_controller table.node_summary tr:last-child td {border-bottom:none;}
-body.radiator_controller table.node_summary tr:last-child td .label {border-left:0px var(--radiator-bg) solid;}
-body.radiator_controller table.node_summary tr.unreported .percent {background-color:var(--color-unreported, #3D96AE);border-radius:0 3px 3px 0;}
-body.radiator_controller table.node_summary tr.unreported .label,body.radiator_controller table.node_summary tr.unreported .count {color:var(--color-unreported, #3D96AE);}
-body.radiator_controller table.node_summary tr.unreported .label {border-left:1px var(--radiator-border) dashed;}
-body.radiator_controller table.node_summary tr.failed .percent {background-color:var(--radiator-failed);border-radius:0 3px 3px 0;}
-body.radiator_controller table.node_summary tr.failed .label,body.radiator_controller table.node_summary tr.failed .count {color:var(--radiator-failed);}
-body.radiator_controller table.node_summary tr.failed .label {border-left:1px var(--radiator-border) dashed;}
-body.radiator_controller table.node_summary tr.noop .percent {background-color:var(--color-noop, #DB843D);border-radius:0 3px 3px 0;}
-body.radiator_controller table.node_summary tr.noop .label,body.radiator_controller table.node_summary tr.noop .count {color:var(--color-noop, #DB843D);}
-body.radiator_controller table.node_summary tr.noop .label {border-left:1px var(--radiator-border) dashed;}
-body.radiator_controller table.node_summary tr.changed .percent {background-color:var(--color-changed, #4572A7);border-radius:0 3px 3px 0;}
-body.radiator_controller table.node_summary tr.changed .label,body.radiator_controller table.node_summary tr.changed .count {color:var(--color-changed, #4572A7);}
-body.radiator_controller table.node_summary tr.changed .label {border-left:1px var(--radiator-border) dashed;}
-body.radiator_controller table.node_summary tr.unchanged .percent {background-color:var(--color-unchanged, #89A54E);border-radius:0 3px 3px 0;}
-body.radiator_controller table.node_summary tr.unchanged .label,body.radiator_controller table.node_summary tr.unchanged .count {color:var(--color-unchanged, #89A54E);}
-body.radiator_controller table.node_summary tr.unchanged .label {border-left:1px var(--radiator-border) dashed;}
-body.radiator_controller table.node_summary tr.total {color:var(--radiator-total-border);background-color:var(--radiator-total-bg);}
-body.radiator_controller table.node_summary tr.total .percent {background-color:white;border-radius:0 3px 3px 0;}
-body.radiator_controller table.node_summary tr.total .label,body.radiator_controller table.node_summary tr.total .count {color:white;}
-body.radiator_controller table.node_summary tr.total .label {border-left:1px var(--radiator-border) dashed;}
-body.radiator_controller table.node_summary tr.total .percent {display:none;}
-body.radiator_controller table.node_summary tr.total td {border-top:1px solid var(--radiator-total-border);}
-body.radiator_controller table.node_summary tr td {color:var(--radiator-text);font-weight:normal;position:relative;border-bottom:1px solid var(--radiator-border);vertical-align:baseline;}
-body.radiator_controller table.node_summary tr td div {position:relative;height:100%;}
-body.radiator_controller table.node_summary tr td .percent {color:var(--radiator-bg);position:absolute;top:0;left:0;height:100%;overflow:hidden;}
-body.radiator_controller table.node_summary tr td .percent span {margin-left:0.1em;}
-body.radiator_controller table.node_summary tr td .label {position:relative;height:100%;}
-body.radiator_controller table.node_summary tr td .label span {margin-left:0.1em;}
-body.radiator_controller table.node_summary tr td .count {text-align:right;width:100%;display:inline-block;font-weight:bold;margin-top:-0.12em;}
+body.radiator_controller {font-size:1000%;line-height:1;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,Helvetica,sans-serif;background-color:var(--radiator-bg);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* slim bar on top: environment, reload countdown, clock; pixel sizes, the rows scale with the window */
+.radiator_bar {display:flex;align-items:center;gap:12px;padding:8px 20px;font-size:18px;line-height:26px;color:var(--radiator-muted);background:var(--radiator-surface);border-bottom:1px solid var(--radiator-border);}
+.radiator_bar img {width:26px;height:26px;}
+.radiator_bar b {color:#fff;font-weight:600;}
+.radiator_bar .env {padding:0 10px;border-radius:7px;background:#7676803d;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.radiator_bar .spacer {flex:1;}
+.radiator_bar .countdown {white-space:nowrap;font-variant-numeric:tabular-nums;}
+.radiator_bar .clock {color:#fff;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;}
+.radiator_progress {height:2px;background:#ffffff14;}
+.radiator_progress i {display:block;height:100%;background:var(--color-unreported, #3D96AE);transform-origin:left;animation:radiator-drain linear forwards;}
+
+body.radiator_controller table.node_summary {flex:1;padding:20px;width:100%;box-sizing:border-box;}
+body.radiator_controller table.node_summary .count_column {min-width:2em;width:2em;padding-right:0.12em;}
+body.radiator_controller table.node_summary tr {--c:var(--radiator-text);}
+body.radiator_controller table.node_summary tr.failed {--c:var(--radiator-failed);}
+body.radiator_controller table.node_summary tr.unreported {--c:var(--color-unreported, #3D96AE);}
+body.radiator_controller table.node_summary tr.noop {--c:var(--color-noop, #DB843D);}
+body.radiator_controller table.node_summary tr.changed {--c:var(--color-changed, #4572A7);}
+body.radiator_controller table.node_summary tr.unchanged {--c:var(--color-unchanged, #89A54E);}
+body.radiator_controller table.node_summary tr td {color:var(--radiator-text);font-weight:normal;position:relative;border-bottom:1px solid var(--radiator-border);vertical-align:middle;}
+body.radiator_controller table.node_summary tr td div {position:relative;height:72%;display:flex;align-items:center;}
+/* the bar lies behind the name: a tint of the status colour with a solid edge on the left */
+body.radiator_controller table.node_summary tr td .percent {position:absolute;top:0;left:0;height:100%;box-sizing:border-box;background-color:color-mix(in srgb, var(--c) 32%, transparent);border-left:6px solid var(--c);border-radius:0 4px 4px 0;}
+body.radiator_controller table.node_summary tr td .label {position:relative;flex:1;display:flex;align-items:center;justify-content:space-between;gap:0.2em;padding:0 0.15em;color:var(--c);}
+body.radiator_controller table.node_summary tr td .label em {font-style:normal;font-size:0.42em;color:var(--radiator-text);font-variant-numeric:tabular-nums;}
+body.radiator_controller table.node_summary tr.unchanged .label span {color:#fff;}
+body.radiator_controller table.node_summary tr td .count {text-align:right;width:100%;display:inline-block;font-weight:bold;color:var(--c);font-variant-numeric:tabular-nums;}
+body.radiator_controller table.node_summary tr.total {--c:#fff;background-color:var(--radiator-total-bg);}
+body.radiator_controller table.node_summary tr.total td {border-top:1px solid var(--radiator-total-border);border-bottom:none;}
+/* failed nodes: the number blinks slowly */
+body.radiator_controller table.node_summary tr.failed.alert .count {animation:radiator-blink 2s ease-in-out infinite;}
+
+@media (max-width: 560px) {
+  .radiator_bar {gap:8px;padding:6px 12px;font-size:15px;}
+  .radiator_bar .countdown {display:none;}
+  body.radiator_controller table.node_summary {padding:8px 12px;}
+}
+@keyframes radiator-blink {50% {opacity:0.45;}}
+@keyframes radiator-drain {from {transform:scaleX(1);} to {transform:scaleX(0);}}
+@media (prefers-reduced-motion: reduce) {
+  .radiator_progress i, body.radiator_controller table.node_summary tr.failed.alert .count {animation:none;}
+}
