@@ -7,7 +7,8 @@ jQuery(function($) {
     }
   });
 
+  // the browser scrolls on the compositor; reduced motion jumps straight up
   $('#scroll-btn-top').click(function() {
-    $('html, body').animate( { scrollTop: 0 }, 500 );
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   });
 });

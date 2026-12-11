@@ -1,5 +1,8 @@
 /* ===== CSS Variables - Light Theme (default) ===== */
 :root {
+  /* a strong ease-out for anything that enters or answers a press */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   /* Status colors */
   --color-failed: #AA4643;
   --color-changed: #4572A7;
@@ -992,11 +995,8 @@ a {
   border-top-right-radius: 10px;
   border-bottom-right-radius: 10px;
   border-bottom-left-radius: 10px;
-  -webkit-transition: all 0.5s ease-in-out;
-  -moz-transition: all 0.5s ease-in-out;
-  -ms-transition: all 0.5s ease-in-out;
-  -o-transition: all 0.5s ease-in-out;
-  transition: all 0.5s ease-in-out;
+  /* only what changes: a 500 ms ease-in-out on "all" made it lag behind the scroll */
+  transition: opacity 200ms var(--ease-out), visibility 200ms, background-color 150ms ease, transform 160ms var(--ease-out);
 }
 
 #scroll-btn-top:hover {
@@ -1007,6 +1007,12 @@ a {
   visibility: visible;
   cursor: pointer;
   opacity: 1.0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #scroll-btn-top:active {
+    transform: scale(0.97);
+  }
 }
 
 #scroll-btn-top i {

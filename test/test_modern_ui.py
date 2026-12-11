@@ -138,6 +138,7 @@ const run = reduce => {
 const on = run(false), off = run(true);
 console.log(JSON.stringify({
   duration: [on.chartDuration(), off.chartDuration()],
+  scroll: [on.scrollBehavior(), off.scrollBehavior()],
   values: [0, 0.25, 0.5, 1, 2, -1].map(k => on.countValue(433, k)),
 }));
 """
@@ -150,6 +151,22 @@ def test_chart_duration_and_count_up_values():
     assert json.loads(res.stdout) == {
         # billboard draws in 700 ms, at once with reduced motion
         'duration': [700, 0],
+        # back to top scrolls smoothly, jumps with reduced motion
+        'scroll': ['smooth', 'auto'],
         # ease-out: fast start, ends exactly on the value, never past it
         'values': [0, 250, 379, 433, 433, 0],
     }
+
+
+def test_scroll_button_animates_only_what_changes():
+    css = _css()
+    assert '--ease-out: cubic-bezier(0.23, 1, 0.32, 1);' in css.split(':root {')[1].split('\n}\n')[0]
+    rule = _rule(css, '#scroll-btn-top')
+    assert 'transition: opacity 200ms var(--ease-out), visibility 200ms, background-color 150ms ease, ' \
+        'transform 160ms var(--ease-out);' in rule
+    assert 'all' not in rule.split('transition:')[1]
+    press = css.split('@media (prefers-reduced-motion: no-preference) {\n  #scroll-btn-top:active {')[1]
+    assert press.startswith('\n    transform: scale(0.97);')
+    js = (JS / 'scroll.top.js').read_text()
+    assert 'window.scrollTo({ top: 0, behavior: scrollBehavior() });' in js
+    assert '.animate(' not in js

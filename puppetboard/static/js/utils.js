@@ -134,6 +134,11 @@ function reducedMotion() {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
+// window.scrollTo behaviour: smooth, or an instant jump with reduced motion
+function scrollBehavior() {
+  return reducedMotion() ? "auto" : "smooth"
+}
+
 // billboard.js transition length in ms
 function chartDuration() {
   return reducedMotion() ? 0 : 700
