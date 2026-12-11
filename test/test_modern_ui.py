@@ -189,3 +189,14 @@ def test_buttons_give_way_when_pressed():
     assert 'transition: opacity 0.2s ease, transform 160ms var(--ease-out);' in _rule(css, '#theme-toggle')
     press = css.split('@media (prefers-reduced-motion: no-preference) {\n  .ui.button:active,\n  #theme-toggle:active {')[1]
     assert press.startswith('\n    transform: scale(0.97);')
+
+
+def test_phone_node_list_status_label_keeps_its_width():
+    css = _css()
+    phone = css.split('  .node-list > tbody > tr {\n')[1].split('\n  }\n')[0]
+    # the status column is never narrower than its label, so the label cannot cover the dates
+    assert 'grid-template-columns: minmax(min-content, 1fr) auto auto;' in phone
+    label = css.split('  .node-list .status-row > .ui.label.status {\n')[1].split('\n  }\n')[0]
+    assert 'padding-left: 0.4em;' in label and 'padding-right: 0.4em;' in label
+    narrow = css.split('@media only screen and (max-width: 380px) {\n')[1].split('\n}\n')[0]
+    assert '.node-list > tbody > tr > td:nth-child(n+3) {\n    white-space: normal;' in narrow
