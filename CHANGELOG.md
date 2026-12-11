@@ -14,7 +14,7 @@ All notable changes to this project will be documented in this file.
   managed, average resources per node); the status counts still lead to the filtered node list. The daily reports
   and run time charts sit in cards; each run time chart keeps its Max, Average and Min lines and shows the latest
   values above it. Bars have slightly rounded tops, grid lines are quiet.
-- Node page: a head shows the status of the latest run, the certname large, the key facts as chips, buttons for
+- Node page: a head shows the status of the latest run (unreported when it is older than `UNRESPONSIVE_HOURS`), the certname large, the key facts as chips, buttons for
   Facts, Catalog and the latest report, and the last 24 runs as a strip in status colours (each a link to its
   report; phones show the newest twelve).
 - Radiator: same rows as before (Failed, Unreported, Noop, Changed, Unchanged, Total with the number on the left),

@@ -1,7 +1,9 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from puppetboard.views.nodes import NODE_DETAIL_FACTS, NODE_RUNS, node_details, recent_runs
+from datetime import datetime, timezone
+
+from puppetboard.views.nodes import NODE_DETAIL_FACTS, NODE_RUNS, head_status, node_details, recent_runs
 
 
 @pytest.fixture(autouse=True)
@@ -164,6 +166,17 @@ def test_node_view_escapes_fact_values(client, mocker,
     assert b'&lt;script&gt;alert(1)&lt;/script&gt;' in rv.data
 
 
+def test_head_status_unreported_when_the_last_run_is_old():
+    runs = [('changed', '2026-12-11T09:00:00.000Z', 'a'), ('failed', '2026-12-11T12:00:00.000Z', 'b')]
+    now = datetime(2026, 12, 11, 13, 0, tzinfo=timezone.utc)
+    assert head_status(runs, 2, now) == 'failed'
+    assert head_status(runs, 2, datetime(2026, 12, 11, 14, 1, tzinfo=timezone.utc)) == 'unreported'
+    # no end time or an odd one: treat as unreported, never crash
+    assert head_status([('changed', None, 'a')], 2, now) == 'unreported'
+    assert head_status([('changed', 'yesterday', 'a')], 2, now) == 'unreported'
+    assert head_status([], 2, now) is None
+
+
 def _report(status, hour, noop=False, noop_pending=False):
     return {'hash': f'h{hour}', 'status': status, 'noop': noop, 'noop_pending': noop_pending,
             'end_time': f'2026-12-11T{hour:02d}:00:00.000Z'}
@@ -188,6 +201,7 @@ def test_node_head_with_status_chips_buttons_and_runs(client, mocker, no_reports
     mocker.patch('puppetboard.data.node_facts', return_value=RHEL_FACTS)
     mocker.patch.dict('puppetboard.app.app.config', {'ENABLE_CATALOG': True})
     no_reports.return_value = [_report('failed', 12), _report('changed', 11), _report('unchanged', 10)]
+    mocker.patch('puppetboard.views.nodes.head_status', return_value='failed')
     soup = BeautifulSoup(client.get('/node/node-failed').data, 'html.parser')
     head = soup.select_one('.ui.segment.node-head')
     certname = head.select_one('h1.node-name').get_text(strip=True)

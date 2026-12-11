@@ -24,8 +24,8 @@
 {# the node at a glance: latest status, certname, key facts, the last runs #}
 <div class="ui segment node-head">
   <div class="node-head-main">
-    {%- if runs %}
-    <span class="ui {{ runs[-1][0] }} label status">{{ runs[-1][0]|upper }}</span>
+    {%- if status %}
+    <span class="ui {{ status }} label status">{{ status|upper }}</span>
     {%- endif %}
     <h1 class="node-name">{{ node.name }}</h1>
     <div class="node-chips">
