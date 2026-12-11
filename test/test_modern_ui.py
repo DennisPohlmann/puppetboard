@@ -1,6 +1,10 @@
 """The modern look: system font, grouped surfaces, material top bar, tinted status pills."""
+import json
+import shutil
+import subprocess  # nosec B404
 from pathlib import Path
 
+import pytest
 from bs4 import BeautifulSoup
 
 STATIC = Path(__file__).parent.parent / 'puppetboard' / 'static'
@@ -102,3 +106,47 @@ def test_charts_rounded_bars_and_quiet_grid():
     assert 'grid: {y: {show: true}},' in runtimes
     assert '$(element).prev(".run-times-latest").text(latestRunTimes(rows, metric));' in runtimes
     assert 'stroke-dasharray: none;' in _rule(_css(), '.bb-grid line')
+
+
+def test_motion_css_and_reduced_motion():
+    css = _css()
+    segment = css.split('/* motion:')[1]
+    assert 'animation: pb-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;' in segment
+    assert 'animation-delay: calc(var(--i, 0) * 70ms);' in segment
+    reduced = css.split('@media (prefers-reduced-motion: reduce) {')[1].split('\n}\n')[0]
+    assert 'animation: none !important;' in reduced and 'transition: none !important;' in reduced
+    for name in ('dailychart.js', 'runtimes.js'):
+        assert 'transition: {duration: chartDuration()},' in (JS / name).read_text()
+    utils = (JS / 'utils.js').read_text()
+    assert '$("[data-count]").countUp()' in utils
+    assert '$(".ui.segment").each(function (i) { this.style.setProperty("--i", i) })' in utils
+
+
+MOTION = """
+const vm = require('vm');
+const $ = () => ({ready() {}, on() {}});
+$.fn = {};
+const run = reduce => {
+  const ctx = vm.createContext({$, jQuery: $, document: {}, Date, String, isNaN, Math, Number,
+                                matchMedia: q => ({matches: reduce && q === '(prefers-reduced-motion: reduce)'})});
+  vm.runInContext(require('fs').readFileSync(process.argv[1], 'utf8'), ctx);
+  return ctx;
+};
+const on = run(false), off = run(true);
+console.log(JSON.stringify({
+  duration: [on.chartDuration(), off.chartDuration()],
+  values: [0, 0.25, 0.5, 1, 2, -1].map(k => on.countValue(433, k)),
+}));
+"""
+
+
+@pytest.mark.skipif(shutil.which('node') is None, reason='node not installed')
+def test_chart_duration_and_count_up_values():
+    res = subprocess.run([shutil.which('node'), '-e', MOTION, str(JS / 'utils.js')],  # nosec B603
+                         capture_output=True, text=True, check=True)
+    assert json.loads(res.stdout) == {
+        # billboard draws in 700 ms, at once with reduced motion
+        'duration': [700, 0],
+        # ease-out: fast start, ends exactly on the value, never past it
+        'values': [0, 250, 379, 433, 433, 0],
+    }

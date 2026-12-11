@@ -142,6 +142,7 @@ jQuery(function ($) {
           },
         } : undefined,
       },
+      transition: {duration: chartDuration()},
       legend: {
         show: true,
       },

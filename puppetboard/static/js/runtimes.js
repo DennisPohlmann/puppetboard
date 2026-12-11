@@ -63,6 +63,7 @@ jQuery(function ($) {
           },
         },
       },
+      transition: {duration: chartDuration()},
       legend: {show: true},
     });
   }

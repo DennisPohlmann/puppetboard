@@ -1712,3 +1712,31 @@ a.number:hover {
     visibility: hidden;
   }
 }
+
+/* motion: cards slide in one after the other, the run strip pops up; nothing moves with reduced motion */
+.ui.segment {
+  /* backwards, not both: a finished card keeps no transform, so open dropdowns are not clipped */
+  animation: pb-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.run-strip .run {
+  transform-origin: bottom;
+  animation: pb-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 25ms + 200ms);
+}
+
+@keyframes pb-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes pb-pop {
+  from { opacity: 0; transform: scaleY(0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
