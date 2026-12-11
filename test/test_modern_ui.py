@@ -129,6 +129,8 @@ def test_motion_css_and_reduced_motion():
         assert 'transition: {duration: chartDuration()},' in (JS / name).read_text()
     utils = (JS / 'utils.js').read_text()
     assert '$("[data-count]").countUp()' in utils
+    # a monitoring number is readable after half a second
+    assert 'const k = (now - start) / 500' in utils
     assert '$(".ui.segment").each(function (i) { this.style.setProperty("--i", i) })' in utils
 
 

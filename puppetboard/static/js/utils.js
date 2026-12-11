@@ -150,7 +150,7 @@ function countValue(to, progress) {
   return Math.round(to * (1 - Math.pow(1 - k, 3)))
 }
 
-// numbers with data-count count up from 0 in 900 ms; anything not a whole number stays as it is
+// numbers with data-count count up from 0 in 500 ms, so the real value shows quickly; anything not a whole number stays as it is
 $.fn.countUp = function () {
   if (reducedMotion()) return this
   this.each(function () {
@@ -160,7 +160,7 @@ $.fn.countUp = function () {
     if (!Number.isInteger(to) || to <= 0) return
     const start = performance.now()
     const step = function (now) {
-      const k = (now - start) / 900
+      const k = (now - start) / 500
       el.textContent = k >= 1 ? text : String(countValue(to, k))
       if (k < 1) requestAnimationFrame(step)
     }
