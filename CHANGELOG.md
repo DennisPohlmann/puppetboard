@@ -10,6 +10,10 @@ All notable changes to this project will be documented in this file.
   and dark grey in dark mode), a translucent top bar with the Puppetboard logo instead of the navy band, the
   environment as a grey pill, segmented chart switches and status labels as tinted capsules. The status colours
   are unchanged.
+- Overview: the eight numbers form one bar (failed, pending, changed, unchanged, unreported, population, resources
+  managed, average resources per node); the status counts still lead to the filtered node list. The daily reports
+  and run time charts sit in cards; each run time chart keeps its Max, Average and Min lines and shows the latest
+  values above it. Bars have slightly rounded tops, grid lines are quiet.
 
 ## [9.5.0](https://github.com/DennisPohlmann/puppetboard/tree/9.5.0) (2026-12-09)
 

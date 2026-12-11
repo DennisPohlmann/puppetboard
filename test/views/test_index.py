@@ -39,6 +39,23 @@ def test_get_index(client, mocker,
     # one range switch drives the daily chart and the run time charts
     assert [b['data-range-value'] for b in soup.select('[data-range-value]')] == ['today', 'days']
 
+    # the eight numbers are one bar; the five status counts link to the filtered node list
+    numbers = soup.select('.ui.segment.number-bar > .number')
+    assert [n.span.get_text() for n in numbers] == [
+        'failed', 'pending', 'changed', 'unchanged', 'unreported',
+        'Population', 'Resources managed', 'Avg. resources/node']
+    links = [n['href'] for n in numbers if n.name == 'a']
+    assert links == ['/nodes?status=' + s for s in ('failed', 'noop', 'changed', 'unchanged', 'unreported')]
+    assert all(n.b['data-count'] == n.b.get_text() for n in numbers)
+    assert 'unreported in the last' in numbers[4]['title']
+    # every chart sits in a card; each run time chart has its "latest" line right above it
+    assert soup.select_one('#dailyReportsChartContainer.ui.segment.chart-card .daily-reports-chart-toolbar h4').get_text() == 'Daily reports'
+    for chart in soup.select('.run-times-chart'):
+        assert 'chart-card' in chart.parent['class']
+        assert 'run-times-latest' in chart.find_previous_sibling()['class']
+    assert soup.select_one('[data-metric="config_retrieval"]').parent.h4.get_text(' ', strip=True) == \
+        'Catalog retrieval time (compile and download)'
+
 
 def test_index_all(client, mocker,
                    mock_puppetdb_environments,
@@ -87,13 +104,13 @@ def test_index_all(client, mocker,
 
     soup = BeautifulSoup(rv.data, 'html.parser')
     assert soup.title.contents[0] == 'Puppetboard'
-    vals = soup.find_all('h1',
-                         {"class": "ui header darkblue no-margin-bottom"})
+    vals = soup.select('.number-bar > div.number b')
 
     assert len(vals) == 3
     assert vals[0].string == '10'
     assert vals[1].string == '63'
-    assert vals[2].string == '         6'
+    # the average comes padded from the view; the bar shows it trimmed
+    assert vals[2].string == '6' and vals[2]['data-count'] == '6'
 
     assert rv.status_code == 200
 
@@ -117,7 +134,6 @@ def test_index_division_by_zero(client, mocker,
     soup = BeautifulSoup(rv.data, 'html.parser')
     assert soup.title.contents[0] == 'Puppetboard'
 
-    vals = soup.find_all('h1',
-                         {"class": "ui header darkblue no-margin-bottom"})
+    vals = soup.select('.number-bar > div.number b')
     assert len(vals) == 3
     assert vals[2].string == '0'

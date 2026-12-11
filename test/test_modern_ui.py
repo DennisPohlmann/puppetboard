@@ -76,3 +76,29 @@ def test_cards_and_chart_switches():
     assert 'background: var(--color-fill);' in seg
     # no shine anywhere
     assert 'linear-gradient' not in css.split('/* ===== Modern look')[1]
+
+
+JS = STATIC / 'js'
+
+
+def test_overview_number_bar_wraps_on_smaller_screens():
+    css = _css()
+    assert 'grid-template-columns: repeat(8, minmax(0, 1fr));' in _rule(css, '.ui.segment.number-bar')
+    small = css.split('@media only screen and (max-width: 1199px) {\n  .ui.segment.number-bar {')[1]
+    assert small.startswith('\n    grid-template-columns: repeat(4, minmax(0, 1fr));')
+    phone = css.split('@media only screen and (max-width: 767px) {\n  .ui.segment.number-bar {')[1]
+    assert phone.startswith('\n    grid-template-columns: repeat(2, minmax(0, 1fr));')
+    assert '.number-bar > .failed b { color: var(--color-failed); }' in css
+
+
+def test_charts_rounded_bars_and_quiet_grid():
+    daily = (JS / 'dailychart.js').read_text()
+    assert 'radius: {ratio: 0.1},' in daily
+    assert 'y: {show: true},' in daily
+    runtimes = (JS / 'runtimes.js').read_text()
+    # still three lines per chart: Max, Average, Min
+    assert 'names: {max: "Max", avg: "Average", min: "Min"},' in runtimes
+    assert 'type: "line",' in runtimes
+    assert 'grid: {y: {show: true}},' in runtimes
+    assert '$(element).prev(".run-times-latest").text(latestRunTimes(rows, metric));' in runtimes
+    assert 'stroke-dasharray: none;' in _rule(_css(), '.bb-grid line')

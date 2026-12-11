@@ -30,6 +30,7 @@ jQuery(function ($) {
     const json = rows.map(function (row) {
       return {day: row.day, min: row[metric].min, avg: row[metric].avg, max: row[metric].max};
     });
+    $(element).prev(".run-times-latest").text(latestRunTimes(rows, metric));
     bb.generate({
       bindto: element,
       data: {
@@ -54,6 +55,7 @@ jQuery(function ($) {
           label: {text: "Seconds", position: "outer-middle"},
         },
       },
+      grid: {y: {show: true}},
       tooltip: {
         format: {
           value: function (value) {

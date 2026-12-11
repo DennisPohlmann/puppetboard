@@ -118,6 +118,17 @@ $.fn.factList = function () {
   return this
 }
 
+// "latest: max 28 s, average 12.2 s, min 2.9 s" from the newest row that has values of this metric
+function latestRunTimes(rows, metric) {
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const value = rows[i][metric]
+    if (value && value.max !== null && value.max !== undefined) {
+      return "latest: max " + value.max + " s, average " + value.avg + " s, min " + value.min + " s"
+    }
+  }
+  return ""
+}
+
 $(document).ready(function () {
   $("[data-localise]").transformDatetime()
 

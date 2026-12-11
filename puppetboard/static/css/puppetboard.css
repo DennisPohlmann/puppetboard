@@ -614,10 +614,6 @@ a {
   text-decoration: none;
 }
 
-h1.ui.header.no-margin-bottom {
-  margin-bottom: 0;
-}
-
 .ui.select-environment > i.dropdown.icon {
   margin: 0.4em 0 0 1em !important;
 }
@@ -944,16 +940,6 @@ h1.ui.header.no-margin-bottom {
   color: var(--color-darkblue);
 }
 
-/* Overview page statistics - make population/resources numbers more readable */
-.ui.header.darkblue.no-margin-bottom {
-  color: #1a1a1a;
-  font-weight: 600;
-}
-
-[data-theme="dark"] .ui.header.darkblue.no-margin-bottom {
-  color: var(--color-text);
-}
-
 [data-theme="dark"] i.darkblue {
   color: var(--color-text-muted);
 }
@@ -1038,6 +1024,8 @@ h1.ui.header.no-margin-bottom {
 
 .daily-reports-chart-toolbar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
@@ -1282,12 +1270,6 @@ td.code {
 
   .ui.grid.padding-bottom > .fourteen.wide.column {
     width: 100% !important;
-  }
-
-  /* overview numbers: two per row instead of four squeezed ones */
-  .ui.vertical.grid > .four.column.row > .column {
-    width: 50% !important;
-    margin-bottom: 1em;
   }
 
   /* a table wider than the screen scrolls on its own, the page stays put */
@@ -1541,8 +1523,101 @@ td.code {
 /* charts: quiet grid lines, axis text in the muted colour */
 .bb-grid line {
   stroke: var(--color-border);
+  stroke-dasharray: none;
 }
 
 .bb text {
   fill: var(--color-text-muted);
+}
+
+/* overview: one bar of numbers, the status counts in their colour */
+.ui.segment.number-bar {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  padding: 0;
+  overflow: hidden;
+}
+
+.number-bar > .number {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.8em 1em;
+  border-left: 0.5px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.number-bar > .number:first-child {
+  border-left: 0;
+}
+
+.number-bar > .number b {
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.number-bar > .number span {
+  font-size: 0.8em;
+  color: var(--color-text-muted);
+}
+
+.number-bar > .failed b { color: var(--color-failed); }
+.number-bar > .noop b { color: var(--color-noop); }
+.number-bar > .changed b { color: var(--color-changed); }
+.number-bar > .unchanged b { color: var(--color-unchanged); }
+.number-bar > .unreported b { color: var(--color-unreported); }
+
+a.number:hover {
+  background: var(--color-fill);
+}
+
+/* charts sit in cards; the title leads the toolbar */
+.ui.segment.chart-card {
+  height: 100%;
+  padding: 1em;
+}
+
+.daily-reports-chart-toolbar > .ui.header {
+  margin: 0 auto 0 0;
+}
+
+.run-times-latest {
+  display: block;
+  min-height: 1.4em;
+  font-size: 0.8em;
+  color: var(--color-text-muted);
+}
+
+@media only screen and (max-width: 1199px) {
+  .ui.segment.number-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .number-bar > .number:nth-child(4n + 1) {
+    border-left: 0;
+  }
+
+  .number-bar > .number:nth-child(n + 5) {
+    border-top: 0.5px solid var(--color-border);
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  .ui.segment.number-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .number-bar > .number:nth-child(4n + 1) {
+    border-left: 0.5px solid var(--color-border);
+  }
+
+  .number-bar > .number:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .number-bar > .number:nth-child(n + 3) {
+    border-top: 0.5px solid var(--color-border);
+  }
 }

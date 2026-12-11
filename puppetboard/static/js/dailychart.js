@@ -87,6 +87,13 @@ jQuery(function ($) {
       size: {
         height: splitMode ? 200 : 130,
       },
+      // slightly rounded bar tops; quiet horizontal grid lines
+      bar: {
+        radius: {ratio: 0.1},
+      },
+      grid: {
+        y: {show: true},
+      },
       point: splitMode ? {
         r: 3,
       } : undefined,
