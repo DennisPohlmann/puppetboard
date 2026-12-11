@@ -1722,9 +1722,9 @@ a.number:hover {
 /* motion: cards slide in one after the other, the run strip pops up; nothing moves with reduced motion */
 .ui.segment {
   /* backwards, not both: a finished card keeps no transform, so open dropdowns are not clipped */
-  animation: pb-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  /* the eleventh card on waits no longer: /facts has a card per letter */
-  animation-delay: calc(min(var(--i, 0), 10) * 70ms);
+  animation: pb-rise 300ms var(--ease-out) backwards;
+  /* a dashboard opened many times a day: the seventh card on waits no longer, /facts has a card per letter */
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
 }
 
 .run-strip .run {
@@ -1734,7 +1734,7 @@ a.number:hover {
 }
 
 @keyframes pb-rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 
 @keyframes pb-pop {
