@@ -114,14 +114,25 @@ def test_charts_rounded_bars_and_quiet_grid():
 def test_motion_css_and_reduced_motion():
     css = _css()
     segment = css.split('/* motion:')[1]
-    assert 'animation: pb-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;' in segment
-    assert 'animation-delay: calc(min(var(--i, 0), 10) * 70ms);' in segment
+    assert 'animation: pb-rise 300ms var(--ease-out) backwards;' in segment
+    # the last card is in place after 0.54 s instead of 1.3 s
+    assert 'animation-delay: calc(min(var(--i, 0), 6) * 40ms);' in segment
+    assert 'from { opacity: 0; transform: translateY(8px); }' in segment
+    assert 'animation: pb-pop 250ms var(--ease-out) backwards;' in segment
+    assert 'animation-delay: calc(var(--i, 0) * 12ms + 100ms);' in segment
+    # grows from half its height, never out of nothing and without a bounce
+    assert 'from { opacity: 0; transform: scaleY(0.5); }' in segment
+    assert 'cubic-bezier(0.3, 1.4' not in segment
     reduced = css.split('@media (prefers-reduced-motion: reduce) {')[1].split('\n}\n')[0]
     assert 'animation: none !important;' in reduced and 'transition: none !important;' in reduced
+    assert 'animation: pb-fade 200ms ease backwards !important;' in reduced.split('.ui.segment {')[1]
+    assert css.split('@keyframes pb-fade {')[1].startswith('\n  from { opacity: 0; }\n}')
     for name in ('dailychart.js', 'runtimes.js'):
         assert 'transition: {duration: chartDuration()},' in (JS / name).read_text()
     utils = (JS / 'utils.js').read_text()
     assert '$("[data-count]").countUp()' in utils
+    # a monitoring number is readable after half a second
+    assert 'const k = (now - start) / 500' in utils
     assert '$(".ui.segment").each(function (i) { this.style.setProperty("--i", i) })' in utils
 
 
@@ -138,6 +149,7 @@ const run = reduce => {
 const on = run(false), off = run(true);
 console.log(JSON.stringify({
   duration: [on.chartDuration(), off.chartDuration()],
+  scroll: [on.scrollBehavior(), off.scrollBehavior()],
   values: [0, 0.25, 0.5, 1, 2, -1].map(k => on.countValue(433, k)),
 }));
 """
@@ -148,8 +160,32 @@ def test_chart_duration_and_count_up_values():
     res = subprocess.run([shutil.which('node'), '-e', MOTION, str(JS / 'utils.js')],  # nosec B603
                          capture_output=True, text=True, check=True)
     assert json.loads(res.stdout) == {
-        # billboard draws in 700 ms, at once with reduced motion
-        'duration': [700, 0],
+        # billboard draws in 400 ms, at once with reduced motion
+        'duration': [400, 0],
+        # back to top scrolls smoothly, jumps with reduced motion
+        'scroll': ['smooth', 'auto'],
         # ease-out: fast start, ends exactly on the value, never past it
         'values': [0, 250, 379, 433, 433, 0],
     }
+
+
+def test_scroll_button_animates_only_what_changes():
+    css = _css()
+    assert '--ease-out: cubic-bezier(0.23, 1, 0.32, 1);' in css.split(':root {')[1].split('\n}\n')[0]
+    rule = _rule(css, '#scroll-btn-top')
+    assert 'transition: opacity 200ms var(--ease-out), visibility 200ms, background-color 150ms ease, ' \
+        'transform 160ms var(--ease-out);' in rule
+    assert 'all' not in rule.split('transition:')[1]
+    press = css.split('@media (prefers-reduced-motion: no-preference) {\n  #scroll-btn-top:active {')[1]
+    assert press.startswith('\n    transform: scale(0.97);')
+    js = (JS / 'scroll.top.js').read_text()
+    assert 'window.scrollTo({ top: 0, behavior: scrollBehavior() });' in js
+    assert '.animate(' not in js
+
+
+def test_buttons_give_way_when_pressed():
+    css = _css()
+    assert 'transform 160ms var(--ease-out);' in _rule(css, '.ui.button')
+    assert 'transition: opacity 0.2s ease, transform 160ms var(--ease-out);' in _rule(css, '#theme-toggle')
+    press = css.split('@media (prefers-reduced-motion: no-preference) {\n  .ui.button:active,\n  #theme-toggle:active {')[1]
+    assert press.startswith('\n    transform: scale(0.97);')

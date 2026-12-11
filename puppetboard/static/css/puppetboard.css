@@ -1,5 +1,8 @@
 /* ===== CSS Variables - Light Theme (default) ===== */
 :root {
+  /* a strong ease-out for anything that enters or answers a press */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   /* Status colors */
   --color-failed: #AA4643;
   --color-changed: #4572A7;
@@ -992,11 +995,8 @@ a {
   border-top-right-radius: 10px;
   border-bottom-right-radius: 10px;
   border-bottom-left-radius: 10px;
-  -webkit-transition: all 0.5s ease-in-out;
-  -moz-transition: all 0.5s ease-in-out;
-  -ms-transition: all 0.5s ease-in-out;
-  -o-transition: all 0.5s ease-in-out;
-  transition: all 0.5s ease-in-out;
+  /* only what changes: a 500 ms ease-in-out on "all" made it lag behind the scroll */
+  transition: opacity 200ms var(--ease-out), visibility 200ms, background-color 150ms ease, transform 160ms var(--ease-out);
 }
 
 #scroll-btn-top:hover {
@@ -1007,6 +1007,12 @@ a {
   visibility: visible;
   cursor: pointer;
   opacity: 1.0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #scroll-btn-top:active {
+    transform: scale(0.97);
+  }
 }
 
 #scroll-btn-top i {
@@ -1124,7 +1130,7 @@ td.code {
   color: var(--color-text);
   border-radius: 7px;
   opacity: 0.8;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, transform 160ms var(--ease-out);
 }
 
 #theme-toggle:hover {
@@ -1518,6 +1524,9 @@ td.code {
 
 .ui.button {
   border-radius: 8px;
+  /* Fomantic's colour transitions plus the press */
+  transition: opacity 0.1s ease, background-color 0.1s ease, color 0.1s ease, box-shadow 0.1s ease,
+    background 0.1s ease, transform 160ms var(--ease-out);
 }
 
 /* charts: quiet grid lines, axis text in the muted colour */
@@ -1713,31 +1722,49 @@ a.number:hover {
   }
 }
 
-/* motion: cards slide in one after the other, the run strip pops up; nothing moves with reduced motion */
+/* motion: cards slide in one after the other, the run strip grows in; with reduced motion cards only fade */
 .ui.segment {
   /* backwards, not both: a finished card keeps no transform, so open dropdowns are not clipped */
-  animation: pb-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  /* the eleventh card on waits no longer: /facts has a card per letter */
-  animation-delay: calc(min(var(--i, 0), 10) * 70ms);
+  animation: pb-rise 300ms var(--ease-out) backwards;
+  /* a dashboard opened many times a day: the seventh card on waits no longer, /facts has a card per letter */
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
 }
 
 .run-strip .run {
   transform-origin: bottom;
-  animation: pb-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 25ms + 200ms);
+  /* no overshoot on a status display; 24 runs are in place after about 0.6 s */
+  animation: pb-pop 250ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 12ms + 100ms);
+}
+
+/* a pressed button gives way slightly */
+@media (prefers-reduced-motion: no-preference) {
+  .ui.button:active,
+  #theme-toggle:active {
+    transform: scale(0.97);
+  }
 }
 
 @keyframes pb-rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 
 @keyframes pb-pop {
-  from { opacity: 0; transform: scaleY(0.1); }
+  from { opacity: 0; transform: scaleY(0.5); }
+}
+
+@keyframes pb-fade {
+  from { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* reduced, not none: cards still fade in, all at once and without moving */
+  .ui.segment {
+    animation: pb-fade 200ms ease backwards !important;
   }
 }

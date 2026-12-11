@@ -26,11 +26,15 @@ All notable changes to this project will be documented in this file.
   now with the bar behind the name so the name stays readable, the share in percent on the right, a slim bar on top
   with the environment, the clock and the seconds to the next reload (only with `REFRESH_RATE` above 0), and a
   slowly blinking failed number while nodes fail. It stays dark and fits phones.
-- Motion: cards slide in one after the other on load, the overview numbers count up, charts draw in 700 ms and the
-  run strip pops up. With the system setting for reduced motion nothing moves and charts draw at once.
+- Motion: cards slide in one after the other on load (300 ms each, all in place after about half a second), the
+  overview numbers count up in half a second, charts draw in 400 ms and the run strip grows in without a bounce.
+  Buttons give way slightly when pressed. With the system setting for reduced motion nothing moves: cards only fade
+  in, all at once, and charts draw at once.
 
 **Fixed**
 
+- The back-to-top button fades in 200 ms instead of half a second, scrolls with the browser's own smooth scrolling
+  (an instant jump with reduced motion) and gives way slightly when pressed.
 - Helm chart: `httpRoute.enabled` without `httpRoute.parentRefs` now stops the installation instead of creating a
   route that attaches to no Gateway.
 
