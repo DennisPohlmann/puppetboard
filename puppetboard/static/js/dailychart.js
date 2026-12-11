@@ -30,9 +30,13 @@ jQuery(function ($) {
     return rows;
   }
 
-  // hourly labels are UTC hour starts; show them as local clock time
+  // hourly labels are UTC hour starts; show them as local clock time.
+  // Days: MM-DD on one line where full dates do not fit (about 80px each), as in the run time charts
   function xTick(index, label) {
-    return range === "today" ? formatTime(new Date(label), 2) : label;
+    if (range === "today") {
+      return formatTime(new Date(label), 2);
+    }
+    return $("#dailyReportsChartContainer").width() < days * 80 ? label.slice(5) : label;
   }
 
   // Get chart colors from CSS variables (supports dark mode)
@@ -111,7 +115,7 @@ jQuery(function ($) {
             // every hour gets a label; upright only where 24 flat ones do not fit (about 50px each)
             culling: false,
             rotate: range === "today" && $("#dailyReportsChartContainer").width() < 24 * 50 ? -90 : 0,
-            multiline: range !== "today",
+            multiline: false,
           },
         },
         y: splitMode ? {

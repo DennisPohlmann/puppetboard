@@ -1356,7 +1356,9 @@ td.code {
 
   .node-list > tbody > tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    /* the status column never gets narrower than its label, so the label
+       does not run into the dates */
+    grid-template-columns: minmax(min-content, 1fr) auto auto;
     column-gap: 0.8em;
     row-gap: 0.3em;
     align-items: center;
@@ -1409,6 +1411,12 @@ td.code {
     text-align: right;
   }
 
+  /* a tighter label leaves the dates room for one line on a 390 px phone */
+  .node-list .status-row > .ui.label.status {
+    padding-left: 0.4em;
+    padding-right: 0.4em;
+  }
+
   /* /nodes shows three dates: each one names itself */
   .node-list > tbody > tr > td:nth-child(n+3)[data-label]:not(:last-child)::before {
     content: attr(data-label) " ";
@@ -1419,6 +1427,13 @@ td.code {
   /* the three run time charts stack on phones */
   .ui.grid > #runTimesChartContainer.row > .column {
     width: 100% !important;
+  }
+}
+
+/* narrower phones: the dates of /nodes wrap instead of widening the row */
+@media only screen and (max-width: 380px) {
+  .node-list > tbody > tr > td:nth-child(n+3) {
+    white-space: normal;
   }
 }
 
