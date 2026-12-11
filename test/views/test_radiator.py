@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from bs4 import BeautifulSoup
 
@@ -153,3 +154,66 @@ def test_radiator_view_division_by_zero(client, mocker,
 
     total = soup.find(class_='total')
     assert '0' in total.text
+
+
+def _radiator(client, mocker, **config):
+    dbquery = MockDbQuery({'nodes': [[{'count': 10}]], 'resources': [[{'count': 40}]]})
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+    mocker.patch.dict(app.app.config, config)
+    rv = client.get('/radiator')
+    assert rv.status_code == 200
+    return BeautifulSoup(rv.data, 'html.parser')
+
+
+def test_radiator_keeps_its_rows_with_the_bar_behind_the_name(client, mocker,
+                                                               mock_puppetdb_environments,
+                                                               mock_puppetdb_default_nodes):
+    soup = _radiator(client, mocker, REFRESH_RATE=0)
+    rows = soup.select('table.node_summary tr')
+    assert [r['class'][0] for r in rows] == ['failed', 'unreported', 'noop', 'changed', 'unchanged', 'total']
+    failed = rows[0]
+    # the count stays on the left; the bar comes first so the name is drawn on top of it
+    assert failed.select_one('td.count_column .count').get_text() == '1'
+    cell = failed.select('td')[1].div
+    assert [p['class'] for p in cell.find_all('p')] == [['percent'], ['label']]
+    assert cell.select_one('.percent')['style'] == 'width:10%'
+    assert cell.select_one('.percent').get_text() == ''
+    assert cell.select_one('.label span').get_text() == 'Failed'
+    assert cell.select_one('.label em').get_text() == '10%'
+    # failed nodes make the number blink
+    assert 'alert' in failed['class']
+    assert rows[-1].select_one('.count').get_text() == '10'
+    assert rows[-1].select_one('.percent') is None
+    # top bar: environment and clock, no countdown without a refresh rate
+    bar = soup.select_one('.radiator_bar')
+    assert bar['data-refresh'] == '0'
+    assert bar.select_one('.env').get_text() == 'production'
+    assert bar.select_one('#radiator-clock') is not None
+    assert soup.select_one('.countdown') is None and soup.select_one('.radiator_progress') is None
+    assert soup.find('meta', attrs={'http-equiv': 'refresh'}) is None
+
+
+def test_radiator_counts_down_to_the_reload(client, mocker,
+                                            mock_puppetdb_environments,
+                                            mock_puppetdb_default_nodes):
+    soup = _radiator(client, mocker, REFRESH_RATE=30)
+    assert soup.select_one('.radiator_bar')['data-refresh'] == '30'
+    assert soup.select_one('#radiator-left').get_text() == '30'
+    assert soup.select_one('.radiator_progress i')['style'] == 'animation-duration: 30s'
+    assert soup.find('meta', attrs={'http-equiv': 'refresh'})['content'] == '30'
+
+
+def test_radiator_no_blink_without_failures(client, mocker,
+                                            mock_puppetdb_environments):
+    mocker.patch.object(app.puppetdb, 'nodes', return_value=[])
+    soup = _radiator(client, mocker)
+    assert 'alert' not in soup.select_one('tr.failed')['class']
+
+
+def test_radiator_style_is_dark_and_readable():
+    css = (Path(app.__file__).parent / 'static' / 'css' / 'radiator.css').read_text()
+    assert '--radiator-bg: #000;' in css
+    assert 'background-color:color-mix(in srgb, var(--c) 32%, transparent);border-left:6px solid var(--c);' in css
+    assert 'tr.failed.alert .count {animation:radiator-blink 2s ease-in-out infinite;}' in css
+    reduced = css.split('@media (prefers-reduced-motion: reduce) {')[1].split('}')[0]
+    assert 'tr.failed.alert .count' in reduced and '.radiator_progress i' in reduced

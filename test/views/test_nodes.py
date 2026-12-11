@@ -1,6 +1,15 @@
+import pytest
 from bs4 import BeautifulSoup
 
-from puppetboard.views.nodes import NODE_DETAIL_FACTS, node_details
+from datetime import datetime, timezone
+
+from puppetboard.views.nodes import NODE_DETAIL_FACTS, NODE_RUNS, head_status, node_details, recent_runs
+
+
+@pytest.fixture(autouse=True)
+def no_reports(mocker):
+    # the node page reads the latest runs for its strip; no PuppetDB in tests
+    return mocker.patch('puppetboard.data.node_reports', return_value=[])
 
 
 def test_default_node_view(client, mocker,
@@ -155,3 +164,73 @@ def test_node_view_escapes_fact_values(client, mocker,
     rv = client.get('/node/node-failed')
     assert b'<script>alert(1)</script>' not in rv.data
     assert b'&lt;script&gt;alert(1)&lt;/script&gt;' in rv.data
+
+
+def test_head_status_unreported_when_the_last_run_is_old():
+    runs = [('changed', '2026-12-11T09:00:00.000Z', 'a'), ('failed', '2026-12-11T12:00:00.000Z', 'b')]
+    now = datetime(2026, 12, 11, 13, 0, tzinfo=timezone.utc)
+    assert head_status(runs, 2, now) == 'failed'
+    assert head_status(runs, 2, datetime(2026, 12, 11, 14, 1, tzinfo=timezone.utc)) == 'unreported'
+    # no end time or an odd one: treat as unreported, never crash
+    assert head_status([('changed', None, 'a')], 2, now) == 'unreported'
+    assert head_status([('changed', 'yesterday', 'a')], 2, now) == 'unreported'
+    assert head_status([], 2, now) is None
+
+
+def _report(status, hour, noop=False, noop_pending=False):
+    return {'hash': f'h{hour}', 'status': status, 'noop': noop, 'noop_pending': noop_pending,
+            'end_time': f'2026-12-11T{hour:02d}:00:00.000Z'}
+
+
+def test_recent_runs_oldest_first_with_noop():
+    newest_first = [_report('failed', 12), _report('unchanged', 11, noop=True, noop_pending=True),
+                    _report('unchanged', 10, noop=True), _report('changed', 9)]
+    assert recent_runs(newest_first) == [
+        ('changed', '2026-12-11T09:00:00.000Z', 'h9'),
+        # a noop run without pending changes is just unchanged
+        ('unchanged', '2026-12-11T10:00:00.000Z', 'h10'),
+        ('noop', '2026-12-11T11:00:00.000Z', 'h11'),
+        ('failed', '2026-12-11T12:00:00.000Z', 'h12'),
+    ]
+    assert recent_runs([]) == []
+
+
+def test_node_head_with_status_chips_buttons_and_runs(client, mocker, no_reports,
+                                                      mock_puppetdb_environments,
+                                                      mock_puppetdb_default_nodes):
+    mocker.patch('puppetboard.data.node_facts', return_value=RHEL_FACTS)
+    mocker.patch.dict('puppetboard.app.app.config', {'ENABLE_CATALOG': True})
+    no_reports.return_value = [_report('failed', 12), _report('changed', 11), _report('unchanged', 10)]
+    mocker.patch('puppetboard.views.nodes.head_status', return_value='failed')
+    soup = BeautifulSoup(client.get('/node/node-failed').data, 'html.parser')
+    head = soup.select_one('.ui.segment.node-head')
+    certname = head.select_one('h1.node-name').get_text(strip=True)
+    assert no_reports.call_args.args == (certname, NODE_RUNS)
+    # the status of the latest run, then the certname large
+    assert head.select_one('.ui.label.status')['class'] == ['ui', 'failed', 'label', 'status']
+    assert certname.startswith('node-')
+    # facts as chips, without the name (the head already names the node)
+    chips = [c.get_text(strip=True) for c in head.select('.node-chips .chip')]
+    assert chips == [value for label, value in node_details(RHEL_FACTS) if label != 'Name']
+    assert head.select_one('.node-chips .chip')['title'] == 'IP Address'
+    buttons = [a.get_text(strip=True) for a in head.select('.node-actions a.ui.button')]
+    assert buttons == ['Facts', 'Catalog', 'Latest report']
+    # one bar per run, oldest left, each a link to its report
+    runs = head.select('.node-runs .run-strip a.run')
+    assert [r['class'][-1] for r in runs] == ['unchanged', 'changed', 'failed']
+    assert runs[-1]['href'] == f'/report/{certname}/h12'
+    assert runs[0]['data-localise-title'] == '2026-12-11T10:00:00.000Z'
+    assert head.select_one('.node-runs h4').get_text(strip=True) == 'Last 3 runs'
+
+
+def test_node_head_without_reports_and_catalogs(client, mocker,
+                                                mock_puppetdb_environments,
+                                                mock_puppetdb_default_nodes):
+    mocker.patch('puppetboard.data.node_facts', return_value={})
+    mocker.patch.dict('puppetboard.app.app.config', {'ENABLE_CATALOG': False})
+    soup = BeautifulSoup(client.get('/node/node-failed').data, 'html.parser')
+    head = soup.select_one('.node-head')
+    assert head.select_one('.ui.label.status') is None
+    assert head.select('.node-chips .chip') == []
+    assert head.select_one('.node-runs') is None
+    assert [a.get_text(strip=True) for a in head.select('.node-actions a')] == ['Facts', 'Latest report']

@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from flask import (
     Response, stream_with_context, request, render_template
@@ -55,6 +55,32 @@ def node_details(facts):
             ('Uptime', dig('system_uptime', 'uptime') or dig('uptime')),
             ('Kernel', dig('kernelrelease'))]
     return [(label, value) for label, value in rows if value]
+
+
+# how many of the latest runs the node page shows as a strip
+NODE_RUNS = 24
+
+
+def recent_runs(reports):
+    """Oldest first: (status, end_time, hash) of the given newest-first reports.
+    A noop run with pending changes counts as noop, as everywhere in puppetboard."""
+    return [('noop' if r.get('noop') and r.get('noop_pending') else r['status'],
+             r.get('end_time'), r['hash'])
+            for r in reversed(reports)]
+
+
+def head_status(runs, unresponsive_hours, now=None):
+    """Status for the node head: the newest run's, or unreported when that run is older
+    than UNRESPONSIVE_HOURS (or has no end time), as on the overview."""
+    if not runs:
+        return None
+    status, end_time, _ = runs[-1]
+    try:
+        ended = datetime.fromisoformat(end_time)
+    except (TypeError, ValueError):
+        return 'unreported'
+    now = now or datetime.now(timezone.utc)
+    return 'unreported' if now - ended > timedelta(hours=unresponsive_hours) else status
 
 
 @app.route('/nodes', defaults={'env': app.config['DEFAULT_ENVIRONMENT']})
@@ -138,12 +164,17 @@ def node(env, node_name):
     query.add(EqualsOperator("certname", node_name))
 
     node = get_or_abort(puppetdb.node, node_name)
+    details = node_details(data.node_facts(node.name, NODE_DETAIL_FACTS))
+    runs = recent_runs(data.node_reports(node.name, min(NODE_RUNS, app.config['API_MAX_LIMIT'])))
 
     return render_template(
         'node.html',
         node=node,
-        details=node_details(
-            data.node_facts(node.name, NODE_DETAIL_FACTS)),
+        runs=runs,
+        status=head_status(runs, app.config['UNRESPONSIVE_HOURS']),
+        # the head shows the facts as chips; the name is the certname's job there
+        chips=[(label, value) for label, value in details if label != 'Name'],
+        details=details,
         envs=envs,
         current_env=env,
         columns=REPORTS_COLUMNS[:2])

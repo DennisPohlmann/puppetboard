@@ -12,97 +12,58 @@
 <meta http-equiv="refresh" content="{{config.REFRESH_RATE}}">
 {% endif %}
 <div class="ui vertical grid">
-  <div class="four column row">
+  {# one bar of numbers; the status counts lead to the filtered node list #}
+  <div class="one column row">
     <div class="column">
-      <a href="{{url_for('nodes', env=current_env, status='failed')}}">
-        <h1 class="ui failed header no-margin-bottom">
-          {{stats['failed']}}
-          <small>{% if stats['failed']== 1 %} node {% else %} nodes {% endif %}</small>
-        </h1>
-      </a>
-      <span>with status failed</span>
-    </div>
-    <div class="column">
-      <a href="{{url_for('nodes', env=current_env, status='noop')}}">
-        <h1 class="ui header noop no-margin-bottom">
-          {{stats['noop']}}
-          <small>{% if stats['noop']== 1 %} node {% else %} nodes {% endif %}</small>
-        </h1>
-      </a>
-      <span>with status pending</span>
-    </div>
-    <div class="column">
-      <a href="{{url_for('nodes', env=current_env, status='changed')}}">
-        <h1 class="ui header changed no-margin-bottom">
-          {{stats['changed']}}
-          <small>{% if stats['changed']== 1 %} node {% else %} nodes {% endif %}</small>
-        </h1>
-      </a>
-      <span>with status changed</span>
-    </div>
-    <div class="column">
-      <a href="{{url_for('nodes', env=current_env, status='unchanged')}}">
-        <h1 class="ui header unchanged no-margin-bottom">
-          {{stats['unchanged']}}
-          <small>{% if stats['unchanged'] == 1 %} node {% else %} nodes {% endif %}</small>
-        </h1>
-      </a>
-      <span>with status unchanged</span>
-    </div>
-  </div>
-  <div class="four column row">
-    <div class="column">
-      <a href="{{url_for('nodes', env=current_env, status='unreported')}}">
-        <h1 class="ui header unreported no-margin-bottom">
-          {{ stats['unreported'] }}
-          <small>{% if stats['unreported']== 1 %} node {% else %} nodes {% endif %}</small>
-        </h1>
-      </a>
-      <span>unreported in the last {{ config.UNRESPONSIVE_HOURS }} hours</span>
-    </div>
-    <div class="column">
-      <h1 class="ui header darkblue no-margin-bottom">{{metrics['num_nodes']}}</h1>
-      <span>Population</span>
-    </div>
-    <div class="column">
-      <h1 class="ui header darkblue no-margin-bottom">{{metrics['num_resources']}}</h1>
-      <span>Resources managed</span>
-    </div>
-    <div class="column">
-      <h1 class="ui header darkblue no-margin-bottom">{{metrics['avg_resources_node']}}</h1>
-      <span>Avg. resources/node</span>
+      <div class="ui segment number-bar">
+        {%- for status, label in [('failed', 'failed'), ('noop', 'pending'), ('changed', 'changed'), ('unchanged', 'unchanged'), ('unreported', 'unreported')] %}
+        <a class="number {{ status }}" href="{{url_for('nodes', env=current_env, status=status)}}"
+           title="{% if status == 'unreported' %}unreported in the last {{ config.UNRESPONSIVE_HOURS }} hours{% else %}nodes with status {{ label }}{% endif %}">
+          <b data-count="{{ stats[status] }}">{{ stats[status] }}</b>
+          <span>{{ label }}</span>
+        </a>
+        {%- endfor %}
+        {%- for key, label in [('num_nodes', 'Population'), ('num_resources', 'Resources managed'), ('avg_resources_node', 'Avg. resources/node')] %}
+        <div class="number">
+          <b data-count="{{ metrics[key]|string|trim }}">{{ metrics[key]|string|trim }}</b>
+          <span>{{ label }}</span>
+        </div>
+        {%- endfor %}
+      </div>
     </div>
   </div>
   {% if config.DAILY_REPORTS_CHART_ENABLED %}
-  <div id="dailyReportsChartContainer" class="one column row">
-    <div class="daily-reports-chart-toolbar">
-      <div class="ui tiny buttons daily-reports-chart-range-toggle" aria-label="Daily reports chart range">
-        <button type="button" class="ui button" data-range-value="today">24 hours</button>
-        <button type="button" class="ui button" data-range-value="days">{{ config.DAILY_REPORTS_CHART_DAYS }} days</button>
-      </div>
-      <div class="ui tiny buttons daily-reports-chart-mode-toggle" aria-label="Daily reports chart mode">
-        <button type="button" class="ui button" data-chart-mode-value="stacked">Stacked</button>
-        <button type="button" class="ui button" data-chart-mode-value="split">Split</button>
+  <div class="one column row">
+    <div class="column">
+      <div id="dailyReportsChartContainer" class="ui segment chart-card">
+        <div class="daily-reports-chart-toolbar">
+          <h4 class="ui header">Daily reports</h4>
+          <div class="ui tiny buttons daily-reports-chart-range-toggle" aria-label="Daily reports chart range">
+            <button type="button" class="ui button" data-range-value="today">24 hours</button>
+            <button type="button" class="ui button" data-range-value="days">{{ config.DAILY_REPORTS_CHART_DAYS }} days</button>
+          </div>
+          <div class="ui tiny buttons daily-reports-chart-mode-toggle" aria-label="Daily reports chart mode">
+            <button type="button" class="ui button" data-chart-mode-value="stacked">Stacked</button>
+            <button type="button" class="ui button" data-chart-mode-value="split">Split</button>
+          </div>
+        </div>
+        <div id="dailyReportsChart"
+             data-days="{{ config.DAILY_REPORTS_CHART_DAYS }}"
+             data-chart-mode="{{ config.DAILY_REPORTS_CHART_MODE }}"></div>
       </div>
     </div>
-    <div id="dailyReportsChart"
-         data-days="{{ config.DAILY_REPORTS_CHART_DAYS }}"
-         data-chart-mode="{{ config.DAILY_REPORTS_CHART_MODE }}"></div>
   </div>
   <div id="runTimesChartContainer" class="three column row">
     {# in the order of an agent run #}
+    {%- for metric, title, note in [('fact_generation', 'Fact generation time', ''), ('config_retrieval', 'Catalog retrieval time', 'compile and download'), ('catalog_application', 'Catalog application time', '')] %}
     <div class="column">
-      <h4 class="ui header run-times-title">Fact generation time</h4>
-      <div class="run-times-chart" data-metric="fact_generation"></div>
+      <div class="ui segment chart-card">
+        <h4 class="ui header run-times-title"{% if note %} title="{{ title }} ({{ note }})"{% endif %}>{{ title }}{% if note %} <span class="run-times-note">({{ note }})</span>{% endif %}</h4>
+        <span class="run-times-latest"></span>
+        <div class="run-times-chart" data-metric="{{ metric }}"></div>
+      </div>
     </div>
-    <div class="column">
-      <h4 class="ui header run-times-title" title="Catalog retrieval time (compile and download)">Catalog retrieval time <span class="run-times-note">(compile and download)</span></h4>
-      <div class="run-times-chart" data-metric="config_retrieval"></div>
-    </div>
-    <div class="column">
-      <h4 class="ui header run-times-title">Catalog application time</h4>
-      <div class="run-times-chart" data-metric="catalog_application"></div>
-    </div>
+    {%- endfor %}
   </div>
   {% endif %}
   <div class="one column row">

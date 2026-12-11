@@ -30,6 +30,13 @@ const out = {
   hourMin: ctx.formatTime(p('2026-11-29T12:00:00Z'), 2),
   day: ctx.formatDay(p('2026-11-29')),
   dayLate: ctx.formatDay(p('2026-11-29T23:30:00Z')),
+  latest: ctx.latestRunTimes([
+    {fact_generation: {min: 0.4, avg: 1.6, max: 3.4}},
+    {fact_generation: {min: 0.49, avg: 1.65, max: 3.63}},
+    {fact_generation: {min: null, avg: null, max: null}},
+  ], 'fact_generation'),
+  latestNone: ctx.latestRunTimes([{fact_generation: {min: null, avg: null, max: null}}], 'fact_generation'),
+  latestEmpty: ctx.latestRunTimes([], 'fact_generation'),
 };
 console.log(JSON.stringify(out));
 """
@@ -53,4 +60,8 @@ def test_date_helpers_in_berlin_time():
         'hourMin': '13:00',
         'day': '2026-11-29',
         'dayLate': '2026-11-30',
+        # run time charts: the newest row with values, gaps skipped
+        'latest': 'latest: max 3.63 s, average 1.65 s, min 0.49 s',
+        'latestNone': '',
+        'latestEmpty': '',
     }

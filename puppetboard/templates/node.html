@@ -21,6 +21,44 @@
 {% endblock onload_script %}
 
 {% block content %}
+{# the node at a glance: latest status, certname, key facts, the last runs #}
+<div class="ui segment node-head">
+  <div class="node-head-main">
+    {%- if status %}
+    <span class="ui {{ status }} label status">{{ status|upper }}</span>
+    {%- endif %}
+    <h1 class="node-name">{{ node.name }}</h1>
+    <div class="node-chips">
+      {%- for label, value in chips %}
+      <span class="chip" title="{{ label }}">{{ value }}</span>
+      {%- endfor %}
+    </div>
+  </div>
+  <div class="node-actions">
+    <a class="ui button" href="#facts">Facts</a>
+    {%- if config.ENABLE_CATALOG %}
+    <a class="ui button" href="{{ url_for('catalog_node', env=current_env, node_name=node.name) }}">Catalog</a>
+    {%- endif %}
+    {%- if node.latest_report_hash %}
+    <a class="ui button" href="{{ url_for('report', env=current_env, node_name=node.name, report_id=node.latest_report_hash) }}">Latest report</a>
+    {%- endif %}
+  </div>
+  {%- if runs %}
+  <div class="node-runs">
+    <h4 class="ui header">Last {{ runs|length }} runs</h4>
+    <div class="run-strip">
+      {%- for status, end_time, report_hash in runs %}
+      <a class="run {{ status }}" style="--i: {{ loop.index0 }}" href="{{ url_for('report', env=current_env, node_name=node.name, report_id=report_hash) }}"
+         title="{{ status }}" data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}" data-localise-title="{{ end_time }}"></a>
+      {%- endfor %}
+    </div>
+    <div class="run-legend">
+      <span data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}">{{ runs[0][1] }}</span>
+      <span>latest: {{ runs[-1][0] }}</span>
+    </div>
+  </div>
+  {%- endif %}
+</div>
 <div class='ui two column stackable grid'>
   {# Details next to the graphs, the report list next to the facts #}
   <div class='row'>
@@ -100,7 +138,7 @@
       </table>
       <a href="{{url_for('reports', env=current_env, node_name=node.name)}}">Show All</a>
     </div>
-    <div class='column'>
+    <div class='column' id="facts">
       <h1>Facts</h1>
       <table id="facts_table" class='ui fixed very basic very compact very-compact table stackable'>
         <thead>

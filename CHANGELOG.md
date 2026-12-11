@@ -9,6 +9,26 @@ All notable changes to this project will be documented in this file.
 - Helm chart: documented the optional Gateway API `HTTPRoute` (`httpRoute.*`, off by default) with an example; `helm
   install` prints its host names. The Ingress is unchanged.
 
+**Changed**
+
+- New look: system font (Lato stays the fallback and the offline font), white panels on a light grey page (black
+  and dark grey in dark mode), a translucent top bar with the Puppetboard logo instead of the navy band, the
+  environment as a grey pill, segmented chart switches and status labels as tinted capsules. The status colours
+  are unchanged.
+- Overview: the eight numbers form one bar (failed, pending, changed, unchanged, unreported, population, resources
+  managed, average resources per node); the status counts still lead to the filtered node list. The daily reports
+  and run time charts sit in cards; each run time chart keeps its Max, Average and Min lines and shows the latest
+  values above it. Bars have slightly rounded tops, grid lines are quiet.
+- Node page: a head shows the status of the latest run (unreported when it is older than `UNRESPONSIVE_HOURS`), the certname large, the key facts as chips, buttons for
+  Facts, Catalog and the latest report, and the last 24 runs as a strip in status colours (each a link to its
+  report; phones show the newest twelve).
+- Radiator: same rows as before (Failed, Unreported, Noop, Changed, Unchanged, Total with the number on the left),
+  now with the bar behind the name so the name stays readable, the share in percent on the right, a slim bar on top
+  with the environment, the clock and the seconds to the next reload (only with `REFRESH_RATE` above 0), and a
+  slowly blinking failed number while nodes fail. It stays dark and fits phones.
+- Motion: cards slide in one after the other on load, the overview numbers count up, charts draw in 700 ms and the
+  run strip pops up. With the system setting for reduced motion nothing moves and charts draw at once.
+
 **Fixed**
 
 - Helm chart: `httpRoute.enabled` without `httpRoute.parentRefs` now stops the installation instead of creating a

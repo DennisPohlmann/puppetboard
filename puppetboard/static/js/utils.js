@@ -118,8 +118,62 @@ $.fn.factList = function () {
   return this
 }
 
+// "latest: max 28 s, average 12.2 s, min 2.9 s" from the newest row that has values of this metric
+function latestRunTimes(rows, metric) {
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const value = rows[i][metric]
+    if (value && value.max !== null && value.max !== undefined) {
+      return "latest: max " + value.max + " s, average " + value.avg + " s, min " + value.min + " s"
+    }
+  }
+  return ""
+}
+
+// motion: off when the system asks for reduced motion
+function reducedMotion() {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+// billboard.js transition length in ms
+function chartDuration() {
+  return reducedMotion() ? 0 : 700
+}
+
+// value shown at progress 0..1 while a number counts up (ease-out cubic)
+function countValue(to, progress) {
+  const k = Math.min(Math.max(progress, 0), 1)
+  return Math.round(to * (1 - Math.pow(1 - k, 3)))
+}
+
+// numbers with data-count count up from 0 in 900 ms; anything not a whole number stays as it is
+$.fn.countUp = function () {
+  if (reducedMotion()) return this
+  this.each(function () {
+    const el = this
+    const text = el.textContent
+    const to = Number(el.dataset.count)
+    if (!Number.isInteger(to) || to <= 0) return
+    const start = performance.now()
+    const step = function (now) {
+      const k = (now - start) / 900
+      el.textContent = k >= 1 ? text : String(countValue(to, k))
+      if (k < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
+  return this
+}
+
 $(document).ready(function () {
   $("[data-localise]").transformDatetime()
+  // cards slide in one after the other
+  $(".ui.segment").each(function (i) { this.style.setProperty("--i", i) })
+  $("[data-count]").countUp()
+  // run strip: the time of each run goes into its tooltip
+  $("[data-localise-title]").each(function () {
+    const dt = parseDate(String($(this).data("localise-title")))
+    if (dt) this.title += ", " + formatDatetime(dt, !$(this).data("localise"))
+  })
 
   let dataTable = $("#main-table").DataTable()
   $("#main-table-search").on("input", function () {

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{config.PAGE_TITLE}}</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico')}}" sizes="any"/>
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg')}}" type="image/svg+xml"/>
@@ -16,82 +17,38 @@
     <script src="{{ url_for('static', filename='js/radiator.js')}}" type="text/javascript"></script>
 </head>
 <body class='radiator_controller radiator_index_action no-sidebar'>
+    {# a slim bar: environment, clock and the time to the next reload #}
+    <div class='radiator_bar' data-refresh='{{ config.REFRESH_RATE }}'>
+        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="">
+        <b>Radiator</b>
+        <span class='env'>{{ 'All Environments' if current_env == '*' else current_env }}</span>
+        <span class='spacer'></span>
+        {%- if config.REFRESH_RATE > 0 %}
+        <span class='countdown'>refresh in <span id='radiator-left'>{{ config.REFRESH_RATE }}</span> s</span>
+        {%- endif %}
+        <span class='clock' id='radiator-clock'></span>
+    </div>
+    {%- if config.REFRESH_RATE > 0 %}
+    <div class='radiator_progress'><i style='animation-duration: {{ config.REFRESH_RATE }}s'></i></div>
+    {%- endif %}
     <table class='node_summary'>
-        <tr class='failed'>
+        {%- for status, label in [('failed', 'Failed'), ('unreported', 'Unreported'), ('noop', 'Noop'), ('changed', 'Changed'), ('unchanged', 'Unchanged')] %}
+        <tr class='{{ status }}{% if status == 'failed' and stats['failed'] > 0 %} alert{% endif %}'>
             <td class='count_column'>
-                <span class='count'>{{stats['failed']}}</span>
+                <span class='count'>{{ stats[status] }}</span>
             </td>
             <td>
                 <div>
+                    {# the bar lies behind the name, so the name stays readable at any share #}
+                    <p class='percent' style='width:{{ stats[status ~ '_percent'] }}%'></p>
                     <p class='label'>
-                        <span>Failed</span>
-                    </p>
-                    <p class='percent' style='width:{{stats['failed_percent']}}%'>
-                        <span>Failed</span>
+                        <span>{{ label }}</span>
+                        <em>{{ stats[status ~ '_percent'] }}%</em>
                     </p>
                 </div>
             </td>
         </tr>
-        <tr class='unreported'>
-            <td class='count_column'>
-                <span class='count'>{{stats['unreported']}}</span>
-            </td>
-            <td>
-                <div>
-                    <p class='label'>
-                        <span>Unreported</span>
-                    </p>
-                    <p class='percent' style='width:{{stats['unreported_percent']}}%'>
-                        <span>Unreported</span>
-                    </p>
-                </div>
-            </td>
-        </tr>
-        <tr class='noop'>
-            <td class='count_column'>
-                <span class='count'>{{stats['noop']}}</span>
-            </td>
-            <td>
-                <div>
-                    <p class='label'>
-                        <span>Noop</span>
-                    </p>
-                    <p class='percent' style='width:{{stats['noop_percent']}}%'>
-                        <span>Noop</span>
-                    </p>
-                </div>
-            </td>
-        </tr>
-        <tr class='changed'>
-            <td class='count_column'>
-                <span class='count'>{{stats['changed']}}</span>
-            </td>
-            <td>
-                <div>
-                    <p class='label'>
-                        <span>Changed</span>
-                    </p>
-                    <p class='percent' style='width:{{stats['changed_percent']}}%'>
-                        <span>Changed</span>
-                    </p>
-                </div>
-            </td>
-        </tr>
-        <tr class='unchanged'>
-            <td class='count_column'>
-                <span class='count'>{{stats['unchanged']}}</span>
-            </td>
-            <td>
-                <div>
-                    <p class='label'>
-                        <span>Unchanged</span>
-                    </p>
-                    <p class='percent' style='width:{{stats['unchanged_percent']}}%'>
-                        <span>Unchanged</span>
-                    </p>
-                </div>
-            </td>
-        </tr>
+        {%- endfor %}
         <tr class='total'>
             <td class='count_column'>
                 <span class='count'>{{total}}</span>
