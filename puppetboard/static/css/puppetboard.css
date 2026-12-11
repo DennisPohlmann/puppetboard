@@ -1729,8 +1729,9 @@ a.number:hover {
 
 .run-strip .run {
   transform-origin: bottom;
-  animation: pb-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 25ms + 200ms);
+  /* no overshoot on a status display; 24 runs are in place after about 0.6 s */
+  animation: pb-pop 250ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 12ms + 100ms);
 }
 
 @keyframes pb-rise {
@@ -1738,7 +1739,7 @@ a.number:hover {
 }
 
 @keyframes pb-pop {
-  from { opacity: 0; transform: scaleY(0.1); }
+  from { opacity: 0; transform: scaleY(0.5); }
 }
 
 @media (prefers-reduced-motion: reduce) {

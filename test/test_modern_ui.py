@@ -118,6 +118,11 @@ def test_motion_css_and_reduced_motion():
     # the last card is in place after 0.54 s instead of 1.3 s
     assert 'animation-delay: calc(min(var(--i, 0), 6) * 40ms);' in segment
     assert 'from { opacity: 0; transform: translateY(8px); }' in segment
+    assert 'animation: pb-pop 250ms var(--ease-out) backwards;' in segment
+    assert 'animation-delay: calc(var(--i, 0) * 12ms + 100ms);' in segment
+    # grows from half its height, never out of nothing and without a bounce
+    assert 'from { opacity: 0; transform: scaleY(0.5); }' in segment
+    assert 'cubic-bezier(0.3, 1.4' not in segment
     reduced = css.split('@media (prefers-reduced-motion: reduce) {')[1].split('\n}\n')[0]
     assert 'animation: none !important;' in reduced and 'transition: none !important;' in reduced
     for name in ('dailychart.js', 'runtimes.js'):
