@@ -605,7 +605,7 @@ body {
 
 /* Fomantic sets Lato on almost every component; the system font wins,
    Lato stays the fallback (and the offline font). Icons and code keep theirs. */
-body :not(i, .icon, pre, pre *, code, code *, kbd, samp, textarea, .code) {
+body :not(i, .icon, pre, pre *, code, code *, kbd, samp, textarea, .code, .error_message, .error_message *) {
   font-family: var(--font-ui) !important;
 }
 

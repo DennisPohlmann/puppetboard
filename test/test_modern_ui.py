@@ -24,7 +24,10 @@ def test_system_font_with_lato_fallback():
     stack = '--font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Lato,'
     assert stack in css
     # icons and code keep their own fonts
-    assert 'body :not(i, .icon, pre, pre *, code, code *, kbd, samp, textarea, .code) {' in css
+    assert ('body :not(i, .icon, pre, pre *, code, code *, kbd, samp, textarea, .code, '
+            '.error_message, .error_message *) {') in css
+    # error messages on /failures stay monospace
+    assert 'td.error_message,\ntd.code {\n  font-family: "Cousine", monospace;' in css
 
 
 def test_grouped_surface_colours():
