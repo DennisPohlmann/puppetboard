@@ -1621,3 +1621,94 @@ a.number:hover {
     border-top: 0.5px solid var(--color-border);
   }
 }
+
+/* node page head: status, certname, facts as chips, the last runs as a strip */
+.ui.segment.node-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1em;
+  align-items: start;
+}
+
+.node-head h1.node-name {
+  margin: 0.3em 0 0;
+  font-size: 1.6em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.node-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin-top: 0.6em;
+}
+
+.node-chips .chip {
+  padding: 0.25em 0.7em;
+  border-radius: 6px;
+  background: var(--color-fill);
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.node-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.node-actions .ui.button {
+  margin: 0;
+  background: color-mix(in srgb, var(--color-link) 14%, transparent);
+  color: var(--color-link);
+}
+
+.node-runs {
+  grid-column: 1 / -1;
+}
+
+.node-runs h4.ui.header {
+  margin: 0 0 0.4em;
+}
+
+.run-strip {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+}
+
+.run-strip .run {
+  height: 1.4em;
+  border-radius: 3px;
+  background: var(--color-total);
+}
+
+.run-strip .run.failed { background: var(--color-failed); }
+.run-strip .run.changed { background: var(--color-changed); }
+.run-strip .run.unchanged { background: var(--color-unchanged); }
+.run-strip .run.noop { background: var(--color-noop); }
+
+.run-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3em;
+  font-size: 0.75em;
+  color: var(--color-text-muted);
+}
+
+@media only screen and (max-width: 767px) {
+  .ui.segment.node-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* a phone shows the newest twelve runs */
+  .run-strip .run:nth-last-child(n + 13) {
+    display: none;
+  }
+
+  .run-legend span:first-child {
+    visibility: hidden;
+  }
+}

@@ -131,6 +131,11 @@ function latestRunTimes(rows, metric) {
 
 $(document).ready(function () {
   $("[data-localise]").transformDatetime()
+  // run strip: the time of each run goes into its tooltip
+  $("[data-localise-title]").each(function () {
+    const dt = parseDate(String($(this).data("localise-title")))
+    if (dt) this.title += ", " + formatDatetime(dt, !$(this).data("localise"))
+  })
 
   let dataTable = $("#main-table").DataTable()
   $("#main-table-search").on("input", function () {
