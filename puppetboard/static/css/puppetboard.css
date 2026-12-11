@@ -1722,7 +1722,7 @@ a.number:hover {
   }
 }
 
-/* motion: cards slide in one after the other, the run strip pops up; nothing moves with reduced motion */
+/* motion: cards slide in one after the other, the run strip grows in; with reduced motion cards only fade */
 .ui.segment {
   /* backwards, not both: a finished card keeps no transform, so open dropdowns are not clipped */
   animation: pb-rise 300ms var(--ease-out) backwards;
