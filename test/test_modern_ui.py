@@ -1,4 +1,4 @@
-"""The modern look: system font, grouped surfaces, material top bar, tinted status pills."""
+"""The modern look: system font, grouped surfaces, material top bar, solid status pills."""
 import json
 import shutil
 import subprocess  # nosec B404
@@ -64,15 +64,22 @@ def test_top_bar_is_a_material_not_a_coloured_band(client, mock_puppetdb_environ
         _css(), '#main-menu .ui.select-environment.selection.dropdown > .text::before')
 
 
-def test_status_pills_are_tinted_capsules():
+def test_status_pills_are_solid_capsules():
+    """Pills and non-zero counts keep the solid status colours from before the modern look."""
     css = _css()
     pill = _rule(css, '.status-row > .ui.label,\n.ui.label.status')
     assert 'border-radius: 999px;' in pill
-    assert 'background-color: color-mix(in srgb, var(--c) 16%, transparent) !important;' in pill
-    assert 'color: color-mix(in srgb, var(--c) 72%, #000) !important;' in pill
-    dark = _rule(css, '[data-theme="dark"] .status-row > .ui.label,\n[data-theme="dark"] .ui.label.status')
-    assert 'color: color-mix(in srgb, var(--c) 70%, #fff) !important;' in dark
-    assert '.ui.label.failed, .ui.label.failure, .ui.label.events.failure { --c: var(--color-failed); }' in css
+    assert 'background' not in pill and 'color:' not in pill
+    assert 'color-mix(in srgb, var(--c)' not in css
+    for selector, colour in [
+        ('.ui.label.failed, .ui.label.failure, .ui.label.events.failure', 'failed'),
+        ('.ui.label.changed, .ui.label.success, .ui.label.events.success', 'changed'),
+        ('.ui.label.unreported', 'unreported'),
+        ('.ui.label.noop, .ui.label.events.noop', 'noop'),
+        ('.ui.label.unchanged', 'unchanged'),
+    ]:
+        assert f'background-color: var(--color-{colour});' in _rule(css, selector)
+    assert 'color: #fff;' in css.split('[data-theme="dark"] .ui.label.skipped {\n')[1].split('}')[0]
 
 
 def test_cards_and_chart_switches():

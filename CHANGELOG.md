@@ -13,7 +13,7 @@ All notable changes to this project will be documented in this file.
 
 - New look: system font (Lato stays the fallback and the offline font), white panels on a light grey page (black
   and dark grey in dark mode), a translucent top bar with the Puppetboard logo instead of the navy band, the
-  environment as a grey pill, segmented chart switches and status labels as tinted capsules. The status colours
+  environment as a grey pill, segmented chart switches and status labels as capsules. The status colours
   are unchanged.
 - Overview: the eight numbers form one bar (failed, pending, changed, unchanged, unreported, population, resources
   managed, average resources per node); the status counts still lead to the filtered node list. The daily reports
