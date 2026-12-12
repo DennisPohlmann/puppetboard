@@ -1437,7 +1437,7 @@ td.code {
   }
 }
 
-/* ===== Modern look: grouped surfaces, tinted status pills, segmented controls ===== */
+/* ===== Modern look: grouped surfaces, status pills, segmented controls ===== */
 .ui.segment,
 .ui.message,
 .ui.cards > .card,
@@ -1480,37 +1480,15 @@ td.code {
   padding-right: 0.8em !important;
 }
 
-/* status pills and counts: a tint of the status colour, darker text */
-.ui.label { --c: var(--color-total); }
-.ui.label.failed, .ui.label.failure, .ui.label.events.failure { --c: var(--color-failed); }
-.ui.label.changed, .ui.label.success, .ui.label.events.success { --c: var(--color-changed); }
-.ui.label.unreported { --c: var(--color-unreported); }
-.ui.label.noop, .ui.label.events.noop { --c: var(--color-noop); }
-.ui.label.unchanged { --c: var(--color-unchanged); }
-.ui.label.skipped, .ui.label.resources.skipped { --c: var(--color-skipped); }
-
+/* status pills and counts: capsule shape; the solid status colours stay from above */
 .status-row > .ui.label,
 .ui.label.status {
   border-radius: 999px;
   font-weight: 600;
-  background-color: color-mix(in srgb, var(--c) 16%, transparent) !important;
-  color: color-mix(in srgb, var(--c) 72%, #000) !important;
 }
 
 .status-row > .ui.count.label {
   border-radius: 6px;
-}
-
-/* a zero count has no status class: plain grey */
-.status-row > .ui.count.label:not([class*=" events"]):not([class*=" resources"]) {
-  background-color: var(--color-fill) !important;
-  color: var(--color-text-muted) !important;
-}
-
-[data-theme="dark"] .status-row > .ui.label,
-[data-theme="dark"] .ui.label.status {
-  background-color: color-mix(in srgb, var(--c) 28%, transparent) !important;
-  color: color-mix(in srgb, var(--c) 70%, #fff) !important;
 }
 
 /* segmented control: grey track, the chosen segment lifted */
