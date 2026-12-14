@@ -81,6 +81,12 @@ def classes_ajax(env):
     cached_empty = cache.get(f'classes_empty_{env_cache_key}') or set()
     new_empty = set()
 
+    # report hash -> its cached classes: one lookup per node instead of a scan of every cached class
+    cached_reports = {}
+    for class_name, cached_last_reports in cached_classes.items():
+        for report_hash, entry in cached_last_reports.items():
+            cached_reports.setdefault(report_hash, []).append((class_name, entry))
+
     classes = {}
     for node in yield_or_stop(nodelist):
         last_report = node.latest_report_hash
@@ -89,23 +95,20 @@ def classes_ajax(env):
         if last_report in cached_empty:
             new_empty.add(last_report)
             continue
-        is_new_report = True
-        for class_name, cached_last_reports in cached_classes.items():
+        is_new_report = last_report not in cached_reports
+        for class_name, entry in cached_reports.get(last_report, ()):
             if class_name in new_cache and last_report in new_cache[class_name]:
-                is_new_report = False
                 continue
-            if last_report in cached_last_reports:
-                is_new_report = False
-                new_cache[class_name] = new_cache.get(class_name, {})
-                new_cache[class_name][last_report] = cached_last_reports[last_report]
+            new_cache[class_name] = new_cache.get(class_name, {})
+            new_cache[class_name][last_report] = entry
 
-                classes[class_name] = classes.get(class_name, {})
-                classes[class_name]['nb_events_per_status'] = classes[class_name].get('nb_events_per_status', {col[0]: 0 for col in columns})
+            classes[class_name] = classes.get(class_name, {})
+            classes[class_name]['nb_events_per_status'] = classes[class_name].get('nb_events_per_status', {col[0]: 0 for col in columns})
 
-                nb_events_per_status = cached_last_reports[last_report]['nb_events_per_status']
-                for status in nb_events_per_status:
-                    if status in classes[class_name]['nb_events_per_status']:
-                        classes[class_name]['nb_events_per_status'][status] += nb_events_per_status[status]
+            nb_events_per_status = entry['nb_events_per_status']
+            for status in nb_events_per_status:
+                if status in classes[class_name]['nb_events_per_status']:
+                    classes[class_name]['nb_events_per_status'][status] += nb_events_per_status[status]
         if is_new_report:
             new_empty.add(last_report)
             events = get_events(last_report, env)

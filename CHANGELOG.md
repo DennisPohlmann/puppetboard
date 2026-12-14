@@ -18,6 +18,8 @@ All notable changes to this project will be documented in this file.
   before.
 - Class view: the nodes of a class whose latest report has no events in it are remembered, so a request no longer
   asks PuppetDB twice per such node every time. A failed read is asked again on the next request.
+- Classes list: a request finds each node's cached report with one lookup instead of a pass over every cached
+  class, so the work grows with nodes plus classes, not nodes times classes.
 
 ## [9.6.0](https://github.com/DennisPohlmann/puppetboard/tree/9.6.0) (2026-12-14)
 

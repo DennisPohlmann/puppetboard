@@ -86,6 +86,44 @@ def test_class_resource_json_does_not_cache_unknown_classes(client, mocker, mock
     assert not get_cache().get('class_resource_empty_production')
 
 
+def test_classes_json_warm_request_reads_each_cached_class_once(client, mocker, mock_puppetdb_environments):
+    # the warm path looked up every node in every cached class: nodes x classes steps per request
+    from types import SimpleNamespace
+    from puppetboard.core import get_cache
+    from puppetboard.views import classes
+    get_cache().clear()
+    n_nodes, n_classes = 50, 40
+    nodes = [SimpleNamespace(name=f'n{i}', latest_report_hash=f'h{i}', status='unchanged') for i in range(n_nodes)]
+    mocker.patch.object(app.puppetdb, 'nodes', side_effect=lambda **kw: iter(nodes))
+    # node i has one event in class C(i mod n_classes)
+    mocker.patch.object(classes, 'get_events', side_effect=lambda h, env: iter(
+        [SimpleNamespace(item={'class': f'C{int(h[1:]) % n_classes}'}, status='success')]))
+    app.app.config['ENABLE_CLASS'] = True
+    try:
+        assert json.loads(client.get('/classes/json?draw=1').data)['recordsTotal'] == n_classes
+
+        class CountingDict(dict):
+            reads = 0
+
+            def items(self):
+                CountingDict.reads += 1
+                return super().items()
+
+            def __contains__(self, key):
+                CountingDict.reads += 1
+                return super().__contains__(key)
+
+        cache_get = classes.cache.get
+        warm = {name: CountingDict(entries) for name, entries in cache_get('classes_resource_production').items()}
+        mocker.patch.object(classes.cache, 'get',
+                            side_effect=lambda key: warm if key == 'classes_resource_production' else cache_get(key))
+        data = json.loads(client.get('/classes/json?draw=1').data)
+    finally:
+        app.app.config['ENABLE_CLASS'] = False
+    assert data['recordsTotal'] == n_classes
+    assert CountingDict.reads == n_classes
+
+
 def test_class_resource_json_caches_reports_without_events(client, mocker, mock_puppetdb_environments):
     # reports without events in the class were never cached: two PuppetDB queries per node on every request
     from types import SimpleNamespace
