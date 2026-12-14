@@ -39,11 +39,12 @@ def out():
     return json.loads(res.stdout)
 
 
-def test_three_lines_and_a_band(out):
+def test_three_lines_and_a_band_under_each(out):
     assert out['cols'] == [
         ['day', '12-07', '12-08', '12-09', '12-10'],
-        # max, average, min; a day without max or min has no band
-        ['band', [700, 14, 3.5], None, None, None],
+        # max down to average, average down to min; a day without one of them has no band there
+        ['maxBand', [700, 14, 14], None, None, None],
+        ['avgBand', [14, 3.5, 3.5], None, None, None],
         ['max', 700, None, 0.4, None],
         # zero has no place on a log axis: a gap, not a line down to the floor
         ['avg', 14, None, None, None],

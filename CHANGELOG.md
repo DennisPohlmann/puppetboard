@@ -42,6 +42,8 @@ All notable changes to this project will be documented in this file.
 - Facts page: the letters get a soft shadow under their label.
 - Tables: the pager is a segmented control like the chart toggles, in both themes (no white frame in dark
   mode); a table with one page shows no pager.
+- Run time charts: the area under each line has its colour (max to average orange, average to min blue, under
+  min green); the daily bars are only slightly transparent.
 
 **Fixed**
 

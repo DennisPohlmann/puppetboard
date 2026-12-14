@@ -1681,7 +1681,7 @@ td.code {
 
 /* the daily bars let the grid show through, so their parts read as one surface, not a block */
 #dailyReportsChart .bb-bar {
-  fill-opacity: 0.6 !important;
+  fill-opacity: 0.85 !important;
   stroke: none !important;
 }
 

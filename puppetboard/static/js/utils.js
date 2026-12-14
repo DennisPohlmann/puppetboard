@@ -166,11 +166,13 @@ function logTicks(values) {
   return ticks
 }
 
-// run time columns for a log axis: max, average and min as lines, min to max as a band;
-// a missing or zero time has no place on a log axis and leaves a gap
+// run time columns for a log axis: max, average and min as lines; each line's colour fills down to the next line
+// (max to average, average to min), min fills down to the axis.
+// A missing or zero time has no place on a log axis and leaves a gap
 function runTimeColumns(rows, metric) {
   const val = function (v) { return typeof v === "number" && v > 0 ? v : null }
-  const cols = {day: [], band: [], max: [], avg: [], min: []}
+  const band = function (high, low) { return high !== null && low !== null ? [high, low, low] : null }
+  const cols = {day: [], maxBand: [], avgBand: [], max: [], avg: [], min: []}
   rows.forEach(function (row) {
     const m = row[metric] || {}
     const max = val(m.max), avg = val(m.avg), min = val(m.min)
@@ -178,9 +180,10 @@ function runTimeColumns(rows, metric) {
     cols.max.push(max)
     cols.avg.push(avg)
     cols.min.push(min)
-    cols.band.push(max !== null && min !== null ? [max, avg === null ? min : avg, min] : null)
+    cols.maxBand.push(band(max, avg))
+    cols.avgBand.push(band(avg, min))
   })
-  return ["day", "band", "max", "avg", "min"].map(function (k) { return [k].concat(cols[k]) })
+  return ["day", "maxBand", "avgBand", "max", "avg", "min"].map(function (k) { return [k].concat(cols[k]) })
 }
 
 function chartDuration() {

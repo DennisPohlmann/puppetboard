@@ -29,7 +29,7 @@ jQuery(function ($) {
     const metric = $(element).data("metric");
     const columns = runTimeColumns(rows, metric);
     // a log axis keeps Max, Average and Min apart even when one slow run is 50 times the average
-    const ticks = logTicks([].concat(columns[2].slice(1), columns[4].slice(1)));
+    const ticks = logTicks([].concat(columns[3].slice(1), columns[5].slice(1)));
     const colors = getColors();
     $(element).prev(".run-times-latest").text(latestRunTimes(rows, metric));
     bb.generate({
@@ -37,14 +37,14 @@ jQuery(function ($) {
       data: {
         x: "day",
         columns: columns,
-        types: {band: "area-line-range", max: "line", avg: "line", min: "line"},
-        names: {band: "Min to max", max: "Max", avg: "Average", min: "Min"},
-        colors: {band: colors.max, max: colors.max, avg: colors.avg, min: colors.min},
+        types: {maxBand: "area-line-range", avgBand: "area-line-range", max: "line", avg: "line", min: "area"},
+        names: {maxBand: "Max to average", avgBand: "Average to min", max: "Max", avg: "Average", min: "Min"},
+        colors: {maxBand: colors.max, avgBand: colors.avg, max: colors.max, avg: colors.avg, min: colors.min},
       },
       size: {height: 150},
       line: {connectNull: false},
-      area: {opacity: 0.12},
-      legend: {show: true, hide: ["band"]},
+      area: {opacity: 0.15},
+      legend: {show: true, hide: ["maxBand", "avgBand"]},
       axis: {
         // MM-DD keeps the labels on one line on phones; hours are UTC, shown in local time
         // hours as "HH" stay flat down to about 20px each
@@ -63,7 +63,7 @@ jQuery(function ($) {
       grid: {y: {show: true}},
       tooltip: {
         format: {
-          // the band repeats the three lines; its row is left out
+          // the bands repeat the three lines; their rows are left out
           value: function (value) {
             return Array.isArray(value) ? undefined : value + " s";
           },
@@ -71,8 +71,8 @@ jQuery(function ($) {
       },
       transition: {duration: chartDuration()},
       onrendered: function () {
-        // the band is a surface only: its own line and points would cover the Average line
-        this.$.chart.selectAll(".bb-target-band .bb-line, .bb-target-band .bb-circle").style("display", "none");
+        // the bands are surfaces only: their own lines and points would cover the Average and Min lines
+        this.$.chart.selectAll(".bb-target-maxBand .bb-line, .bb-target-maxBand .bb-circle, .bb-target-avgBand .bb-line, .bb-target-avgBand .bb-circle").style("display", "none");
       },
     });
   }
