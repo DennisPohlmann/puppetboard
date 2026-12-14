@@ -62,10 +62,13 @@ jQuery(function ($) {
       },
       grid: {y: {show: true}},
       tooltip: {
+        // the bands repeat the three lines: show only Max, Average and Min, as before 9.7.0
+        contents: function (d, title, value, color) {
+          return this.internal.getTooltipContent(d.filter(function (row) { return !/Band$/.test(row.id) }), title, value, color);
+        },
         format: {
-          // the bands repeat the three lines; their rows are left out
           value: function (value) {
-            return Array.isArray(value) ? undefined : value + " s";
+            return value + " s";
           },
         },
       },

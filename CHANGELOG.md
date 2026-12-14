@@ -15,6 +15,10 @@ All notable changes to this project will be documented in this file.
 - Fact chart: a donut by default (`GRAPH_TYPE = 'pie'` keeps the full pie) with small gaps between the slices, a soft
   shadow, the node count in the middle and white percentages that stay readable on every slice colour.
 
+**Fixed**
+
+- Run time charts: the tooltip shows only Max, Average and Min again, not the coloured areas (since 9.7.0).
+
 ## [9.7.0](https://github.com/DennisPohlmann/puppetboard/tree/9.7.0) (2026-12-14)
 
 **Changed**
