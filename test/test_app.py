@@ -331,3 +331,12 @@ def test_long_table_values_wrap_instead_of_widening_the_page():
 def test_run_time_charts_stack_on_phones():
     # three side by side on desktop would be too narrow on a phone
     assert '#runTimesChartContainer.row > .column {\n    width: 100% !important;' in _phone_css()
+
+
+def test_every_detail_page_marks_a_menu_entry():
+    menu_parents = app.menu_parents
+    # each parent is a list page of the menu, each child a real endpoint
+    lists = {'index', 'failures', 'nodes', 'facts', 'reports', 'metrics', 'inventory',
+             'catalogs', 'classes', 'radiator', 'query'}
+    assert set(menu_parents.values()) <= lists
+    assert set(menu_parents) <= set(app.app.view_functions)

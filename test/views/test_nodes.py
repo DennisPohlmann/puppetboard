@@ -60,6 +60,8 @@ def test_node_view(client, mocker,
     assert node_facts.call_args.args[1] == NODE_DETAIL_FACTS
 
     soup = BeautifulSoup(rv.data, 'html.parser')
+    # a node page marks Nodes in the menu
+    assert [a.get_text() for a in soup.select('#main-menu > a.active.item')] == ['Nodes']
     assert soup.title.contents[0] == 'Puppetboard'
 
     vals = soup.find_all('table', {"id": "facts_table"})

@@ -46,7 +46,18 @@ if not app.config.get('ENABLE_CATALOG'):
 if not app.config.get('ENABLE_CLASS'):
     menu_entries.remove(('classes', 'Classes'))
 
-app.jinja_env.globals.update(menu_entries=menu_entries)
+# a detail page marks its list in the menu: a node marks Nodes, a report Reports
+menu_parents = {
+    'node': 'nodes',
+    'report': 'reports',
+    'fact': 'facts',
+    'metric': 'metrics',
+    'catalog_node': 'catalogs',
+    'catalog_compare': 'catalogs',
+    'class_resource': 'classes',
+}
+
+app.jinja_env.globals.update(menu_entries=menu_entries, menu_parents=menu_parents)
 
 
 @app.context_processor

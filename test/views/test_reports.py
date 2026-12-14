@@ -85,6 +85,8 @@ def test_reports__a_report(client, mocker,
 
     soup = BeautifulSoup(rv.data, 'html.parser')
     assert soup.title.contents[0] == 'Puppetboard'
+    # a single report marks Reports in the menu
+    assert [a.get_text() for a in soup.select('#main-menu > a.active.item')] == ['Reports']
 
     vals = soup.find_all('table', {"id": "logs_table"})
     assert len(vals) == 1
