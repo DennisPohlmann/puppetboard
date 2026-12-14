@@ -140,3 +140,11 @@ def test_reports_filter_change_starts_on_page_one(client, mock_puppetdb_environm
     html = client.get('/reports').data.decode()
     assert "table.column(1).search(status_filter()).draw();" in html
     assert "table.column(0).search(date_filter()).draw();" in html
+
+
+def test_reports_list_pager_with_page_jump(client, mock_puppetdb_environments):
+    html = client.get('/reports').data.decode()
+    # phones get five page buttons without first/last (the numbers 1 and N stay), so the pager fits
+    assert "var phone = window.matchMedia('(max-width: 767px)').matches;" in html
+    assert ('"layout": {"bottomEnd": [{"paging": {"buttons": phone ? 5 : 7, "firstLast": !phone}}, '
+            'tablePageJump]},') in html

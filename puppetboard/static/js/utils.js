@@ -193,6 +193,13 @@ function tablePageUrl(href, page, length, defaultLength) {
   return url.href
 }
 
+// page (from 0) typed into the jump box, kept between the first and the last page
+function tableJumpTarget(text, pages) {
+  const page = Math.round(Number(text))
+  if (!Number.isFinite(page) || pages < 1) return 0
+  return Math.min(Math.max(page, 1), pages) - 1
+}
+
 // keeps a paged DataTable and the URL in step: each page change is a history entry, Back/Forward redraws
 function tableUrlSync(table, lengths, defaultLength) {
   if (table.init().paging === false) return
@@ -216,6 +223,29 @@ function tableUrlSync(table, lengths, defaultLength) {
     if (state.length !== info.length) table.page.len(state.length)
     if (state.length !== info.length || state.page !== info.page) table.page(state.page).draw("page")
   })
+}
+
+// layout item for DataTables: "Page [n] of N" next to the pager, Enter or Go jumps there
+function tablePageJump(settings) {
+  const table = new DataTable.Api(settings)
+  if (table.init().paging === false) return null
+  const form = $('<form class="dt-page-jump ui form" autocomplete="off" novalidate>' +
+    '<label>Page <input type="number" min="1" inputmode="numeric" aria-label="Page number"></label>' +
+    '<span class="dt-page-total"></span> <button type="submit" class="ui button">Go</button></form>')
+  const input = form.find("input")
+  form.on("submit", function (e) {
+    e.preventDefault()
+    const page = tableJumpTarget(input.val(), table.page.info().pages)
+    if (page !== table.page.info().page) table.page(page).draw("page")
+    else input.val(page + 1)
+  })
+  table.on("draw.dt", function () {
+    const info = table.page.info()
+    form.toggle(info.pages > 1)
+    input.val(info.page + 1).attr("max", info.pages)
+    form.find(".dt-page-total").text("of " + info.pages.toLocaleString("en"))
+  })
+  return form[0]
 }
 
 $(document).ready(function () {

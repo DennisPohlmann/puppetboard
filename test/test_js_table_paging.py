@@ -1,4 +1,4 @@
-"""Table paging in the URL (static/js/utils.js), run in Node."""
+"""Table paging in the URL and the page jump box (static/js/utils.js), run in Node."""
 import json
 import shutil
 import subprocess  # nosec B404
@@ -60,6 +60,8 @@ console.log(JSON.stringify({
   bad: [from('?page=0'), from('?page=-3'), from('?page=abc'), from('?page=2.5'), from('?length=7'), from('?length=-1')],
   urls: [url(0, 100), url(370, 100), url(1, 50)],
   keeps: ctx.tablePageUrl('https://pb.example/reports?page=4&length=50&q=a', 0, 100, 100),
+  jump: ['250', '1', '0', '-4', '99999', '12.6', '', 'abc'].map(v => ctx.tableJumpTarget(v, 371)),
+  jumpNoPages: ctx.tableJumpTarget('5', 0),
   calls, back, past, pastDrawn: t.drawn.slice(-1)[0], offHandlers: Object.keys(off.handlers),
 }));
 """
@@ -112,3 +114,9 @@ def test_page_past_the_end_goes_to_the_last_page(out):
 
 def test_tables_without_paging_leave_the_url_alone(out):
     assert out['offHandlers'] == []
+
+
+def test_jump_box_page_stays_within_the_table(out):
+    # pages from 0; too small goes to the first, too large to the last, nonsense to the first
+    assert out['jump'] == [249, 0, 0, 0, 370, 12, 0, 0]
+    assert out['jumpNoPages'] == 0

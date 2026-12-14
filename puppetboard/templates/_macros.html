@@ -61,6 +61,7 @@
   {% if not data %}
   // page and page size from the URL (?page=, ?length=), so a page can be linked
   var pageState = tablePageFromUrl(location.search, {{ length_selector }}, {{ default_length }});
+  var phone = window.matchMedia('(max-width: 767px)').matches;
   {% endif %}
   var table = $('#{{ table_html_id }}').DataTable({
     {% if table_html_id == 'query_table' -%}
@@ -99,6 +100,8 @@
     "lengthMenu": {{ length_selector }},
     "pageLength": pageState.length,
     "displayStart": pageState.page * pageState.length,
+    // fewer page buttons on phones so the pager fits; "Page [n] of N" jumps anywhere
+    "layout": {"bottomEnd": [{"paging": {"buttons": phone ? 5 : 7, "firstLast": !phone}}, tablePageJump]},
     // Search as regex (does not apply if serverSide)
     "search": {"regex": true},
     {% if table_html_id == 'facts_table' -%}

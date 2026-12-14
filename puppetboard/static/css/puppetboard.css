@@ -1117,6 +1117,65 @@ td.code {
   margin-right: 1em;
 }
 
+/* "Page [n] of N Go" next to the pager; phones put it below, centred */
+.dt-container .dt-layout-end:has(> .dt-page-jump) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5em 1em;
+}
+
+.dt-page-jump.ui.form {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.dt-page-jump.ui.form label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: normal;
+  color: var(--color-text);
+}
+
+.dt-page-jump.ui.form input[type="number"] {
+  width: 5.5em;
+  padding: 0.5em 0.6em;
+  font-size: 1rem;
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.dt-page-jump .dt-page-total {
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.dt-page-jump .ui.button {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+@media only screen and (max-width: 767px) {
+  /* centred; room below, so the scroll-to-top button does not cover Go */
+  .dt-container .dt-layout-end:has(> .dt-page-jump) {
+    justify-content: center;
+    padding-bottom: 4rem;
+  }
+
+  /* 16 px keeps iOS from zooming into the field */
+  .dt-page-jump.ui.form input[type="number"] {
+    font-size: 16px;
+  }
+}
+
 #facts_table td {
   vertical-align: top;
 }
