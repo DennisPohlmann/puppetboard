@@ -42,6 +42,7 @@ All notable changes to this project will be documented in this file.
 
 **Fixed**
 
+- Facts page: the letter groups are cards in dark mode again instead of melting into the black page.
 - Node page: the facts table was empty since the page jump box came in (9.6.0); a table without paging broke
   DataTables. Tables without paging now get an empty place for the jump box.
 - API reference: the "Test Request" button is back. It sends the request only to this Puppetboard (same origin,

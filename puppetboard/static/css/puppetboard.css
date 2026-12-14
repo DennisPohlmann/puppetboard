@@ -132,12 +132,6 @@
   border-color: var(--color-border);
 }
 
-/* Facts page letter-group segments — blend with body background */
-[data-theme="dark"] .factlist .ui.segment {
-  background-color: var(--color-bg);
-  border-color: var(--color-border);
-}
-
 /* Facts page ribbon labels — explicitly match the toolbar colour */
 [data-theme="dark"] .ui.darkblue.label,
 [data-theme="dark"] .ui.darkblue.ribbon.label {

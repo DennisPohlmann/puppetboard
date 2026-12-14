@@ -288,3 +288,8 @@ def test_breadcrumb_cuts_long_names():
     with_crumbs = sorted(p.name for p in templates.glob('*.html') if p.name != 'layout.html' and '{% block breadcrumb %}' in p.read_text())
     assert with_crumbs == ['catalog.html', 'catalog_compare.html', 'class.html', 'fact.html', 'metric.html',
                            'node.html', 'report.html', 'reports.html']
+
+
+def test_facts_letter_groups_are_cards_in_dark_mode_too():
+    # no page-coloured override: the groups keep the card surface like every other segment
+    assert '.factlist .ui.segment' not in _css()
