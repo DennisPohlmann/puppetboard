@@ -29,6 +29,9 @@ key must be registered on GitHub as a signing key) and that the tag matches the 
   followed by the "Full Changelog" link; without that section the workflow
   stops before publishing.
 - `publish-docker.yml` builds the image for amd64 and arm64 and pushes
-  `ghcr.io/dennispohlmann/puppetboard:<version>` and `:latest`.
+  `ghcr.io/dennispohlmann/puppetboard:<version>` and `:latest`. Outside of
+  releases it builds every push to `main` whose commit carries a verified
+  signature of the repository owner as `:edge` and `:sha-<commit>`; `:latest`
+  stays the last release.
 - `chart.yml` checks the Helm chart and pushes it with the tag as chart and
   app version to `oci://ghcr.io/dennispohlmann/charts/puppetboard`.

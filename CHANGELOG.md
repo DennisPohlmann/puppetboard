@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Added**
+
+- Container image `ghcr.io/dennispohlmann/puppetboard:edge` (and `:sha-<commit>`), built for amd64 and arm64 on
+  every push to `main` whose commit GitHub verified as signed by the repository owner. `:latest` and the version
+  tags stay with the signed releases.
+
 **Changed**
 
 - Fact chart: a donut by default (`GRAPH_TYPE = 'pie'` keeps the full pie) with small gaps between the slices, a soft

@@ -2,8 +2,12 @@ name: publish 🐳 Docker image
 
 # Builds the container image for amd64 and arm64 and pushes it to the
 # GitHub Container Registry only: ghcr.io/dennispohlmann/puppetboard.
+# A signed release tag gets :<version> and :latest, every push to main
+# :edge and :sha-<commit> (job edge). latest stays the last release.
 on:
   push:
+    branches:
+      - main
     tags:
       # release tags are plain versions without a v, e.g. 8.2.0
       - "[0-9]+.[0-9]+.[0-9]+"
@@ -13,6 +17,7 @@ permissions:
 
 jobs:
   build-and-push-container:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -49,3 +54,36 @@ jobs:
           tags: |
             ghcr.io/dennispohlmann/puppetboard:${{ github.ref_name }}
             ghcr.io/dennispohlmann/puppetboard:latest
+
+  # Every push to main: the newest commit as :edge, plus :sha-<commit> to pin it.
+  edge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # a newer push replaces a running build, so :edge never goes back in time
+    concurrency:
+      group: edge
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: the commit must be signed by the repository owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/verify_signed_commit.sh
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/dennispohlmann/puppetboard:edge
+            ghcr.io/dennispohlmann/puppetboard:sha-${{ github.sha }}

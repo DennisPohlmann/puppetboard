@@ -31,7 +31,8 @@ Compose examples.
 - **One package, one entry point:** `pip install puppetboard-dp` brings gunicorn and the MCP dependencies;
   `gunicorn -k asgi puppetboard.asgi:app` serves web interface, API and MCP. WSGI is gone.
 - **Hardened container image** `ghcr.io/dennispohlmann/puppetboard`: official `python:3.15-alpine` pinned by
-  digest, no compiler and no pip, unprivileged user (uid 10001), port 8080.
+  digest, no compiler and no pip, unprivileged user (uid 10001), port 8080. `:latest` is the last release,
+  `:edge` the newest commit on `main`.
 - **Kubernetes and Compose:** a [Helm chart](https://github.com/DennisPohlmann/puppetboard/tree/main/charts/puppetboard) released as
   `oci://ghcr.io/dennispohlmann/charts/puppetboard`, and [docker-compose examples](https://github.com/DennisPohlmann/puppetboard/tree/main/docker-compose) for
   Puppetboard alone or behind nginx with TLS and Basic-Auth.

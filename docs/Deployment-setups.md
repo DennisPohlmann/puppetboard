@@ -108,6 +108,10 @@ docker::run { 'puppetboard':
 In an air-gapped network add `'OFFLINE_MODE=true'` to `env`, so the browser
 loads the JavaScript and fonts from Puppetboard instead of a CDN.
 
+The image without a tag is `:latest`, the last release. `:edge` follows every
+commit on `main`, `:sha-<commit>` pins one of them; both are builds between releases,
+for trying out what comes next.
+
 To build the image yourself from a checkout: `docker build -t puppetboard .`
 
 ## Python package with gunicorn and systemd
