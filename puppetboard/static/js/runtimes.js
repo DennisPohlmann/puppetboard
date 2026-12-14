@@ -27,21 +27,24 @@ jQuery(function ($) {
 
   function render(element, rows) {
     const metric = $(element).data("metric");
-    const json = rows.map(function (row) {
-      return {day: row.day, min: row[metric].min, avg: row[metric].avg, max: row[metric].max};
-    });
+    const columns = runTimeColumns(rows, metric);
+    // a log axis keeps Max, Average and Min apart even when one slow run is 50 times the average
+    const ticks = logTicks([].concat(columns[2].slice(1), columns[4].slice(1)));
+    const colors = getColors();
     $(element).prev(".run-times-latest").text(latestRunTimes(rows, metric));
     bb.generate({
       bindto: element,
       data: {
-        json: json,
-        keys: {x: "day", value: ["max", "avg", "min"]},
-        names: {max: "Max", avg: "Average", min: "Min"},
-        type: "line",
-        colors: getColors(),
+        x: "day",
+        columns: columns,
+        types: {band: "area-line-range", max: "line", avg: "line", min: "line"},
+        names: {band: "Min to max", max: "Max", avg: "Average", min: "Min"},
+        colors: {band: colors.max, max: colors.max, avg: colors.avg, min: colors.min},
       },
-      size: {height: 120},
+      size: {height: 150},
       line: {connectNull: false},
+      area: {opacity: 0.12},
+      legend: {show: true, hide: ["band"]},
       axis: {
         // MM-DD keeps the labels on one line on phones; hours are UTC, shown in local time
         // hours as "HH" stay flat down to about 20px each
@@ -49,22 +52,28 @@ jQuery(function ($) {
           return range === "today" ? formatTime(new Date(label), 1) : label.slice(5);
         }, culling: false, rotate: range === "today" && $(element).width() < 24 * 20 ? -90 : 0, multiline: false}},
         y: {
-          min: 0,
-          padding: {bottom: 0},
-          tick: {culling: {max: 4}},
+          type: "log",
+          min: ticks[0],
+          max: ticks[ticks.length - 1],
+          padding: {top: 0, bottom: 0},
+          tick: {values: ticks},
           label: {text: "Seconds", position: "outer-middle"},
         },
       },
       grid: {y: {show: true}},
       tooltip: {
         format: {
+          // the band repeats the three lines; its row is left out
           value: function (value) {
-            return value + " s";
+            return Array.isArray(value) ? undefined : value + " s";
           },
         },
       },
       transition: {duration: chartDuration()},
-      legend: {show: true},
+      onrendered: function () {
+        // the band is a surface only: its own line and points would cover the Average line
+        this.$.chart.selectAll(".bb-target-band .bb-line, .bb-target-band .bb-circle").style("display", "none");
+      },
     });
   }
 

@@ -140,6 +140,49 @@ function scrollBehavior() {
 }
 
 // billboard.js transition length in ms
+// 3 to 5 round grid values from 0 to at least max (0, 20k, 40k, 60k), so the grid stays quiet
+function niceTicks(max) {
+  if (!(max > 0)) return [0, 1]
+  const e = Math.pow(10, Math.floor(Math.log10(max / 3)))
+  const step = [1, 2, 5, 10].map(function (m) { return m * e }).find(function (s) { return max / s <= 4 })
+  const ticks = [0]
+  while (ticks[ticks.length - 1] < max) ticks.push(Number((ticks[ticks.length - 1] + step).toPrecision(12)))
+  return ticks
+}
+
+// 1200 as 1.2k, 40000 as 40k
+function shortCount(value) {
+  return value >= 1000 ? Number((value / 1000).toPrecision(3)) + "k" : value
+}
+
+// powers of ten from below the smallest to above the largest positive value, for a log axis
+function logTicks(values) {
+  const positive = values.filter(function (v) { return typeof v === "number" && v > 0 })
+  if (!positive.length) return [1, 10, 100]
+  const lo = Math.floor(Math.log10(Math.min.apply(null, positive)))
+  const hi = Math.max(lo + 1, Math.ceil(Math.log10(Math.max.apply(null, positive))))
+  const ticks = []
+  for (let e = lo; e <= hi; e++) ticks.push(Number(Math.pow(10, e).toPrecision(1)))
+  return ticks
+}
+
+// run time columns for a log axis: max, average and min as lines, min to max as a band;
+// a missing or zero time has no place on a log axis and leaves a gap
+function runTimeColumns(rows, metric) {
+  const val = function (v) { return typeof v === "number" && v > 0 ? v : null }
+  const cols = {day: [], band: [], max: [], avg: [], min: []}
+  rows.forEach(function (row) {
+    const m = row[metric] || {}
+    const max = val(m.max), avg = val(m.avg), min = val(m.min)
+    cols.day.push(row.day)
+    cols.max.push(max)
+    cols.avg.push(avg)
+    cols.min.push(min)
+    cols.band.push(max !== null && min !== null ? [max, avg === null ? min : avg, min] : null)
+  })
+  return ["day", "band", "max", "avg", "min"].map(function (k) { return [k].concat(cols[k]) })
+}
+
 function chartDuration() {
   return reducedMotion() ? 0 : 400
 }

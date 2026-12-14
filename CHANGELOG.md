@@ -34,6 +34,8 @@ All notable changes to this project will be documented in this file.
 - Menu: a detail page marks its list, so a node page marks "Nodes" and a single report "Reports" (also facts,
   metrics, catalogs and classes).
 - Environment list: even rows, one thin line between All, the favourites and the rest, an orange favourite star.
+- Charts: the run time charts show Max, Average and Min on a log axis over a pale min to max band, so all three
+  stay readable next to one slow run; the daily bars are slightly transparent over a grid of a few round values.
 
 **Fixed**
 

@@ -1686,6 +1686,12 @@ td.code {
   stroke-dasharray: none;
 }
 
+/* the daily bars let the grid show through, so their parts read as one surface, not a block */
+#dailyReportsChart .bb-bar {
+  fill-opacity: 0.6 !important;
+  stroke: none !important;
+}
+
 .bb text {
   fill: var(--color-text-muted);
 }
@@ -1960,3 +1966,4 @@ td.code {
     animation: pb-fade 200ms ease backwards !important;
   }
 }
+

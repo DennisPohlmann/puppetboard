@@ -54,8 +54,12 @@ jQuery(function ($) {
     return Number.isInteger(value) ? value : "";
   }
 
-  function getChartConfig(mode) {
+  function getChartConfig(mode, data) {
     let splitMode = mode === "split";
+    // the stacked total of the busiest day decides the round grid values
+    let ticks = niceTicks(Math.max.apply(null, (data || []).map(function (row) {
+      return (row.failed || 0) + (row.changed || 0) + (row.unchanged || 0);
+    }).concat([0])));
 
     return {
       bindto: "#dailyReportsChart",
@@ -126,8 +130,11 @@ jQuery(function ($) {
             format: integerTick,
           },
         } : {
+          max: ticks[ticks.length - 1],
+          padding: {top: 0},
           tick: {
-            culling: {max: 6},
+            values: ticks,
+            format: shortCount,
           },
         },
         y2: splitMode ? {
@@ -162,7 +169,7 @@ jQuery(function ($) {
       chart.destroy();
     }
 
-    chart = bb.generate(getChartConfig(mode));
+    chart = bb.generate(getChartConfig(mode, data));
     chart.load({json: data || defaultJSON});
     updateModeButtons(mode);
   }

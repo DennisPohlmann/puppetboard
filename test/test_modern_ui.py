@@ -134,10 +134,14 @@ def test_charts_square_bars_and_quiet_grid():
     daily = (JS / 'dailychart.js').read_text()
     assert 'y: {show: true},' in daily
     runtimes = (JS / 'runtimes.js').read_text()
-    # still three lines per chart: Max, Average, Min
-    assert 'names: {max: "Max", avg: "Average", min: "Min"},' in runtimes
-    assert 'type: "line",' in runtimes
+    # three lines per chart, Max, Average and Min, over a pale band from min to max, on a log axis
+    assert 'names: {band: "Min to max", max: "Max", avg: "Average", min: "Min"},' in runtimes
+    assert 'types: {band: "area-line-range", max: "line", avg: "line", min: "line"},' in runtimes
+    assert 'type: "log",' in runtimes and 'tick: {values: ticks},' in runtimes
     assert 'grid: {y: {show: true}},' in runtimes
+    # round grid values under the bars, and bars the grid shows through
+    assert 'values: ticks,' in daily and 'format: shortCount,' in daily
+    assert 'fill-opacity: 0.6 !important;' in _rule(_css(), '#dailyReportsChart .bb-bar')
     assert '$(element).prev(".run-times-latest").text(latestRunTimes(rows, metric));' in runtimes
     assert 'stroke-dasharray: none;' in _rule(_css(), '.bb-grid line')
 
