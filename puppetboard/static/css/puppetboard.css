@@ -4,6 +4,9 @@
   --radius: 4px;
   /* one gap between cards, across and down */
   --gap: 1rem;
+  /* boxes lift off the page just barely, a little more under the pointer */
+  --shadow-box: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-box-hover: 0 4px 12px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.1);
   /* a strong ease-out for anything that enters or answers a press */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -81,6 +84,8 @@
   --color-link:       #6ba3c8;
   --color-bg:               #000000;  /* level 0 — page */
   --color-surface:          #1C1C1E;  /* level 1 — panels, tables, cards */
+  --shadow-box:             0 1px 2px rgba(0, 0, 0, 0.5), 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-box-hover:       0 3px 10px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 255, 255, 0.1);
   --color-fill:             #7676803d;
   --color-segment-active:   #636366;
   --color-bg-secondary:     #2e2e32;  /* level 3 — hover, alt rows, code boxes */
@@ -1521,7 +1526,31 @@ td.code {
 .ui.card {
   border: 0;
   border-radius: var(--radius);
-  box-shadow: none;
+  box-shadow: var(--shadow-box);
+}
+
+.ui.segment,
+.ui.cards > .card,
+.ui.card,
+.ui.table.table {
+  transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.ui.segment:hover,
+.ui.cards > .card:hover,
+.ui.card:hover,
+.ui.table.table:hover {
+  box-shadow: var(--shadow-box-hover);
+}
+
+/* cards rise a pixel under the pointer; tables stay put, they are read line by line */
+@media (prefers-reduced-motion: no-preference) {
+  .ui.segment.chart-card:hover,
+  .ui.segment.number-bar:hover,
+  .ui.cards > .card:hover,
+  .ui.card:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .ui.segment,
@@ -1535,6 +1564,7 @@ td.code {
   background: var(--color-table-bg);
   border: 0;
   border-radius: var(--radius);
+  box-shadow: var(--shadow-box);
 }
 
 .ui.table > thead > tr > th {

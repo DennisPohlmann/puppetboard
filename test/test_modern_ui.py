@@ -86,7 +86,12 @@ def test_status_pills_are_solid_capsules():
 def test_cards_and_chart_switches():
     css = _css()
     card = _rule(css, '.ui.segment,\n.ui.message,\n.ui.cards > .card,\n.ui.card')
-    assert 'border-radius: var(--radius);' in card and 'box-shadow: none;' in card
+    assert 'border-radius: var(--radius);' in card and 'box-shadow: var(--shadow-box);' in card
+    # a barely visible shadow, a little more under the pointer; cards rise only without reduced motion
+    assert '--shadow-box: 0 1px 3px rgba(0, 0, 0, 0.12)' in _rule(css, ':root')
+    assert 'box-shadow: var(--shadow-box-hover);' in css
+    lift = css.split('@media (prefers-reduced-motion: no-preference) {\n  .ui.segment.chart-card:hover')[1]
+    assert lift.split('}')[0].strip().endswith('transform: translateY(-1px);')
     seg = _rule(css, '.ui.buttons.daily-reports-chart-range-toggle,\n.ui.buttons.daily-reports-chart-mode-toggle')
     assert 'background: var(--color-fill);' in seg
     # no shine anywhere
