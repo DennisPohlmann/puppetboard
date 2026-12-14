@@ -1,13 +1,14 @@
 import logging
 import re
 import socket
+import threading
 import time
+from importlib import import_module
 from importlib.metadata import version
 
 from flask import Flask
 from markupsafe import escape
 from flask_caching import Cache
-from flask_apscheduler import APScheduler
 from werkzeug.middleware.proxy_fix import ProxyFix
 from pypuppetdb import connect
 
@@ -36,6 +37,7 @@ APP = None
 PUPPETDB = None
 CACHE = None
 SCHEDULER = None
+SCHEDULER_STOP = threading.Event()
 
 
 def get_app():
@@ -110,6 +112,28 @@ def get_cache():
     return CACHE
 
 
+def job_func(job):
+    """Resolve a SCHEDULER_JOBS entry's 'module:function' to the function."""
+    if job.get('trigger', 'interval') != 'interval':
+        raise ValueError(f"scheduler job {job.get('id')}: only the 'interval' trigger is supported")
+    module, _, name = job['func'].partition(':')
+    return getattr(import_module(module), name)
+
+
+def run_job(app, func, seconds, stop):
+    """Run func every seconds until stop is set.
+
+    The first run comes after one interval, as with APScheduler's interval
+    trigger. A failing run is logged and the next one still happens.
+    """
+    while not stop.wait(seconds):
+        try:
+            with app.app_context():
+                func()
+        except Exception:  # pylint: disable=broad-exception-caught
+            logging.exception('scheduler job %s failed', func.__name__)
+
+
 def get_scheduler():
     global SCHEDULER
 
@@ -126,11 +150,16 @@ def get_scheduler():
             return SCHEDULER
         else:
             print('scheduler enabled')
-            scheduler = APScheduler()
-            scheduler.init_app(app)
-            scheduler.start()
-
-            SCHEDULER = scheduler
+            # resolve all jobs first, so a bad entry fails the start and not a thread
+            jobs = [(job, job_func(job)) for job in app.config['SCHEDULER_JOBS']]
+            # the bound socket stays open as the lock: keep a reference to it
+            SCHEDULER = {'lock': sock, 'threads': []}
+            for job, func in jobs:
+                thread = threading.Thread(target=run_job,
+                                          args=(app, func, job['seconds'], SCHEDULER_STOP),
+                                          name=f"scheduler-{job.get('id')}", daemon=True)
+                thread.start()
+                SCHEDULER['threads'].append(thread)
 
     return SCHEDULER
 

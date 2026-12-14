@@ -64,3 +64,72 @@ def test_version_from_fork_distribution():
     import importlib.metadata
     from puppetboard.version import __version__
     assert __version__ == importlib.metadata.version('puppetboard-dp')
+
+
+class _StopAfter:
+    """Stand-in for threading.Event: wait() lets n runs through, then stops."""
+
+    def __init__(self, runs):
+        self.runs = runs
+        self.waits = []
+
+    def wait(self, seconds):
+        self.waits.append(seconds)
+        self.runs -= 1
+        return self.runs < 0
+
+
+def test_job_func_resolves_module_and_function():
+    from puppetboard.core import job_func, get_friendly_error as expected
+    assert job_func({'func': 'puppetboard.core:get_friendly_error', 'trigger': 'interval'}) is expected
+
+
+def test_job_func_rejects_other_triggers():
+    from puppetboard.core import job_func
+    with pytest.raises(ValueError, match='interval'):
+        job_func({'id': 'x', 'func': 'puppetboard.core:get_app', 'trigger': 'cron'})
+
+
+def test_run_job_waits_first_and_survives_a_failing_run(caplog):
+    from puppetboard.core import get_app, run_job
+    calls = []
+
+    def job():
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError('boom')
+
+    stop = _StopAfter(2)
+    run_job(get_app(), job, 300, stop)
+    assert calls == [1, 1]
+    assert stop.waits == [300, 300, 300]
+    assert 'scheduler job job failed' in caplog.text
+
+
+def test_get_scheduler_starts_one_thread_per_job_and_holds_the_lock(monkeypatch):
+    import socket
+    from puppetboard import core
+    app = core.get_app()
+    monkeypatch.setattr(core, 'SCHEDULER', None)
+    monkeypatch.setattr(core, 'SCHEDULER_STOP', __import__('threading').Event())
+    monkeypatch.setitem(app.config, 'SCHEDULER_ENABLED', True)
+    monkeypatch.setitem(app.config, 'SCHEDULER_LOCK_BIND_PORT', 0)
+    monkeypatch.setitem(app.config, 'SCHEDULER_JOBS', [
+        {'id': 'a', 'func': 'puppetboard.core:get_app', 'trigger': 'interval', 'seconds': 300}])
+    try:
+        scheduler = core.get_scheduler()
+        assert [t.name for t in scheduler['threads']] == ['scheduler-a']
+        assert scheduler['threads'][0].is_alive()
+        assert scheduler['lock'].family == socket.AF_INET
+        assert core.get_scheduler() is scheduler
+    finally:
+        core.SCHEDULER_STOP.set()
+        scheduler['threads'][0].join(5)
+        scheduler['lock'].close()
+
+
+def test_get_scheduler_is_off_by_default(monkeypatch):
+    from puppetboard import core
+    monkeypatch.setattr(core, 'SCHEDULER', None)
+    monkeypatch.setitem(core.get_app().config, 'SCHEDULER_ENABLED', False)
+    assert core.get_scheduler() is None

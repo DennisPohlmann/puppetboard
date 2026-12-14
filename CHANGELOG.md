@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Changed**
+
+- Dropped the unmaintained Flask-APScheduler (last release November 2023). The background jobs of `SCHEDULER_JOBS`
+  (the classes cache) now run in a plain thread per job; the settings and their meaning are unchanged, only the
+  `interval` trigger was ever documented and stays the one supported. The `SCHEDULER_LOCK_BIND_PORT` lock now holds
+  for the life of the worker, so with several workers really only one runs the jobs.
+
 ## [9.6.0](https://github.com/DennisPohlmann/puppetboard/tree/9.6.0) (2026-12-14)
 
 **Added**
