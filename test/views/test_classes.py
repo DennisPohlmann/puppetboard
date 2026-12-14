@@ -83,6 +83,38 @@ def test_class_resource_json_does_not_cache_unknown_classes(client, mocker, mock
     finally:
         app.app.config['ENABLE_CLASS'] = False
     assert not get_cache().get('classes_resource_production')
+    assert not get_cache().get('class_resource_empty_production')
+
+
+def test_class_resource_json_caches_reports_without_events(client, mocker, mock_puppetdb_environments):
+    # reports without events in the class were never cached: two PuppetDB queries per node on every request
+    from types import SimpleNamespace
+    from requests.exceptions import ConnectionError as RequestsConnectionError
+    from puppetboard.core import get_cache
+    from puppetboard.views import classes
+    get_cache().clear()
+    nodes = [SimpleNamespace(name=f'n{i}', latest_report_hash=f'h{i}', status='unchanged', deactivated=None)
+             for i in range(3)]
+    mocker.patch.object(app.puppetdb, 'nodes', side_effect=lambda **kw: iter(nodes))
+    event = SimpleNamespace(item={'class': 'Foo'}, status='success')
+    calls = []
+
+    def events(report_hash, env):
+        calls.append(report_hash)
+        if report_hash == 'h2' and calls.count('h2') == 1:
+            raise RequestsConnectionError('PuppetDB down')
+        yield from ([event] if report_hash == 'h0' else [])
+
+    mocker.patch.object(classes, 'get_events', side_effect=events)
+    app.app.config['ENABLE_CLASS'] = True
+    try:
+        for _ in range(3):
+            rv = client.get('/class_resource/Foo/json?draw=1')
+            assert json.loads(rv.data)['recordsTotal'] == 1
+    finally:
+        app.app.config['ENABLE_CLASS'] = False
+    # h1 had no events and is asked once; the failed read of h2 is asked again once
+    assert sorted(calls) == ['h0', 'h1', 'h2', 'h2']
 
 
 def test_classes_json_does_not_remember_reports_on_puppetdb_errors(client, mocker, mock_puppetdb_environments):

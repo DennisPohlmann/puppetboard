@@ -253,6 +253,10 @@ def class_resource_ajax(env, class_name):
         cached_classes = {}
 
     cached_class = cached_classes.get(class_name, {})
+    # reports without events in this class: remembered too, or every request queries them again
+    cached_empty = cache.get(f'class_resource_empty_{env_cache_key}') or {}
+    class_empty = cached_empty.get(class_name, set())
+    new_empty = set()
     reports = {}
     for node in yield_or_stop(nodelist):
         node_name = node.name
@@ -260,13 +264,22 @@ def class_resource_ajax(env, class_name):
 
         if last_report is None or node.deactivated:
             continue
-        if last_report in reports:
+        if last_report in reports or last_report in new_empty:
             continue
         if last_report in cached_class:
             reports[last_report] = cached_class[last_report]
             continue
+        if last_report in class_empty:
+            new_empty.add(last_report)
+            continue
 
-        for event in yield_or_stop(get_events(last_report, env)):
+        try:
+            events = list(get_events(last_report, env))
+        except (ConnectionError, HTTPError):
+            # unknown, not empty: ask PuppetDB again on the next request
+            log.warning('Could not read the events of report %s', last_report)
+            continue
+        for event in events:
             if class_name != event.item['class']:
                 continue
             reports[last_report] = reports.get(last_report, {
@@ -280,10 +293,16 @@ def class_resource_ajax(env, class_name):
                 reports[last_report]['nb_events_per_status'][event.status] += 1
         if last_report in reports:
             reports[last_report]['class_status'] = get_status_from_events(reports[last_report]['nb_events_per_status'])
+        else:
+            new_empty.add(last_report)
 
-    if reports:  # unknown names must not grow the shared cache value
+    # only names that matched nodes get here: unknown names must not grow the shared cache values
+    if reports:
         cached_classes[class_name] = reports
         cache.set(f'classes_resource_{env_cache_key}', cached_classes)
+    if new_empty or class_name in cached_empty:
+        cached_empty[class_name] = new_empty
+        cache.set(f'class_resource_empty_{env_cache_key}', cached_empty)
 
     total = len(reports)
 

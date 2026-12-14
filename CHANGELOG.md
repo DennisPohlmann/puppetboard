@@ -16,6 +16,8 @@ All notable changes to this project will be documented in this file.
 - The API reference is also reachable under `/doc`, which leads to `/api/v1/docs` when `ENABLE_API` and `API_DOCS`
   are on. A Puppet environment named `doc` keeps its overview there, and without the reference `/doc` answers as
   before.
+- Class view: the nodes of a class whose latest report has no events in it are remembered, so a request no longer
+  asks PuppetDB twice per such node every time. A failed read is asked again on the next request.
 
 ## [9.6.0](https://github.com/DennisPohlmann/puppetboard/tree/9.6.0) (2026-12-14)
 
