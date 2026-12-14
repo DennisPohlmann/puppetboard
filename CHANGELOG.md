@@ -38,6 +38,7 @@ All notable changes to this project will be documented in this file.
   in, all at once, and charts draw at once.
 - Updated DataTables to 3.1.8.
 - Updated the Scalar API reference on `/api/v1/docs` from 1.87.1 to 1.88.0.
+- Updated idna to 3.22 and sse-starlette to 3.8.0.
 
 **Fixed**
 
