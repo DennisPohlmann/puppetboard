@@ -11,6 +11,12 @@ All notable changes to this project will be documented in this file.
   `interval` trigger was ever documented and stays the one supported. The `SCHEDULER_LOCK_BIND_PORT` lock now holds
   for the life of the worker, so with several workers really only one runs the jobs.
 
+**Fixed**
+
+- The API reference is also reachable under `/doc`, which leads to `/api/v1/docs` when `ENABLE_API` and `API_DOCS`
+  are on. A Puppet environment named `doc` keeps its overview there, and without the reference `/doc` answers as
+  before.
+
 ## [9.6.0](https://github.com/DennisPohlmann/puppetboard/tree/9.6.0) (2026-12-14)
 
 **Added**

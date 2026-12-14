@@ -213,3 +213,27 @@ def test_docs_can_be_turned_off(api_client):
 
 def test_docs_need_the_api(client):
     assert client.get('/api/v1/docs').status_code == 404
+
+
+def test_doc_leads_to_docs(api_client, mock_puppetdb_environments):
+    assert api_client.get('/doc').headers['Location'].endswith('/doc/')
+    rv = api_client.get('/doc/')
+    assert rv.status_code == 302
+    assert rv.headers['Location'] == '/api/v1/docs'
+    assert api_client.get('/doc', follow_redirects=True).status_code == 200
+
+
+@pytest.mark.parametrize('config', [{'ENABLE_API': False}, {'API_DOCS': False}])
+def test_doc_without_docs_answers_as_before(api_client, mock_puppetdb_environments, config):
+    app.app.config.update(config)
+    try:
+        assert api_client.get('/doc/').status_code == 404
+    finally:
+        app.app.config.update(ENABLE_API=True, API_DOCS=True)
+
+
+def test_environment_named_doc_keeps_its_overview(api_client, mocker):
+    mocker.patch.object(api, 'environment_names', return_value=['doc', 'production'])
+    index = mocker.patch.object(api.overview, 'index', return_value='overview of doc')
+    assert api_client.get('/doc/').get_data(as_text=True) == 'overview of doc'
+    index.assert_called_once_with('doc')

@@ -8,14 +8,15 @@ import os
 import time
 from datetime import datetime, timezone
 
-from flask import (Blueprint, abort, g, jsonify, render_template, request,
-                   send_from_directory)
+from flask import (Blueprint, abort, g, jsonify, redirect, render_template, request,
+                   send_from_directory, url_for)
 from requests.exceptions import ConnectionError, HTTPError, Timeout
 from werkzeug.exceptions import HTTPException
 
 from puppetboard import data
-from puppetboard.core import get_app
+from puppetboard.core import environment_names, get_app
 from puppetboard.ratelimit import RateLimiter
+from puppetboard.views import index as overview
 
 app = get_app()
 api = Blueprint('api', __name__, url_prefix='/api/v1')
@@ -171,6 +172,19 @@ def report(report_hash):
 def query():
     rows, truncated = data.pql(request.args.get('pql'))
     return jsonify({'data': rows, 'meta': {'count': len(rows), 'truncated': truncated}})
+
+
+
+@app.route('/doc/')
+def doc():
+    """/doc/ (and /doc via Flask's slash redirect) leads to the API reference.
+
+    /<env>/ owned this URL before: a Puppet environment named "doc" keeps its
+    overview, and with the reference off the answer stays the old one.
+    """
+    if app.config['ENABLE_API'] and app.config['API_DOCS'] and 'doc' not in environment_names():
+        return redirect(url_for('api.docs'))
+    return overview.index('doc')
 
 
 app.register_blueprint(api)
