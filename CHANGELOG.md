@@ -14,6 +14,8 @@ All notable changes to this project will be documented in this file.
 
 - Fact chart: a donut by default (`GRAPH_TYPE = 'pie'` keeps the full pie) with small gaps between the slices, a soft
   shadow, the node count in the middle and white percentages that stay readable on every slice colour.
+- Node page: the status label sits right of the certname and the fact chips below it are gone (the Details table
+  lists them). Reports follow Details on the left next to the graphs, the facts take the full width at the bottom.
 
 **Fixed**
 

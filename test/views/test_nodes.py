@@ -90,9 +90,11 @@ def test_node_view(client, mocker,
     assert all('chart-card' in c.parent['class'] for c in charts)
     assert soup.select_one('.node-graphs #dailyReportsChartContainer')
     assert 'chart-card' in soup.select_one('#dailyReportsChartContainer')['class']
-    # Details next to Graphs, Reports next to Facts
-    rows = [[h.get_text() for h in row.select('h1')] for row in soup.select('.ui.grid > .row')]
-    assert rows == [['Details', 'Graphs'], ['Reports', 'Facts']]
+    # Details with the reports below them next to Graphs, then Facts over the full width
+    rows = [[[h.get_text() for h in col.select('h1')] for col in row.select(':scope > .column')]
+            for row in soup.select('.ui.grid > .row')]
+    assert rows == [[['Details', 'Reports'], ['Graphs']], [['Facts']]]
+    assert 'one' in soup.select('.ui.grid > .row')[1]['class']
 
 
 RHEL_FACTS = {
@@ -206,7 +208,7 @@ def test_recent_runs_oldest_first_with_noop():
     assert recent_runs([]) == []
 
 
-def test_node_head_with_status_chips_buttons_and_runs(client, mocker, no_reports,
+def test_node_head_with_status_buttons_and_runs(client, mocker, no_reports,
                                                       mock_puppetdb_environments,
                                                       mock_puppetdb_default_nodes):
     mocker.patch('puppetboard.data.node_facts', return_value=RHEL_FACTS)
@@ -217,13 +219,13 @@ def test_node_head_with_status_chips_buttons_and_runs(client, mocker, no_reports
     head = soup.select_one('.ui.segment.node-head')
     certname = head.select_one('h1.node-name').get_text(strip=True)
     assert no_reports.call_args.args == (certname, NODE_RUNS)
-    # the status of the latest run, then the certname large
-    assert head.select_one('.ui.label.status')['class'] == ['ui', 'failed', 'label', 'status']
+    # the certname large, the status of the latest run right of it
+    main = head.select_one('.node-head-main')
+    assert [t.name for t in main.find_all(recursive=False)] == ['h1', 'span']
+    assert main.select_one('.ui.label.status')['class'] == ['ui', 'failed', 'label', 'status']
     assert certname.startswith('node-')
-    # facts as chips, without the name (the head already names the node)
-    chips = [c.get_text(strip=True) for c in head.select('.node-chips .chip')]
-    assert chips == [value for label, value in node_details(RHEL_FACTS) if label != 'Name']
-    assert head.select_one('.node-chips .chip')['title'] == 'IP Address'
+    # no fact chips: the Details table already lists them
+    assert head.select('.chip') == []
     buttons = [a.get_text(strip=True) for a in head.select('.node-actions a.ui.button')]
     assert buttons == ['Facts', 'Catalog', 'Latest report']
     # one bar per run, oldest left, each a link to its report
@@ -242,6 +244,5 @@ def test_node_head_without_reports_and_catalogs(client, mocker,
     soup = BeautifulSoup(client.get('/node/node-failed').data, 'html.parser')
     head = soup.select_one('.node-head')
     assert head.select_one('.ui.label.status') is None
-    assert head.select('.node-chips .chip') == []
     assert head.select_one('.node-runs') is None
     assert [a.get_text(strip=True) for a in head.select('.node-actions a')] == ['Facts', 'Latest report']

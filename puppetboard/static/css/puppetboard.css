@@ -1830,7 +1830,7 @@ td.code {
   }
 }
 
-/* node page head: status, certname, facts as chips, the last runs as a strip */
+/* node page head: certname with its status, the last runs as a strip */
 .ui.segment.node-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1838,26 +1838,18 @@ td.code {
   align-items: start;
 }
 
+.node-head-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em 0.8em;
+}
+
 .node-head h1.node-name {
-  margin: 0.3em 0 0;
+  margin: 0;
   font-size: 1.6em;
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-
-.node-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4em;
-  margin-top: 0.6em;
-}
-
-.node-chips .chip {
-  padding: 0.25em 0.7em;
-  border-radius: var(--radius);
-  background: var(--color-fill);
-  font-size: 0.8em;
-  white-space: nowrap;
 }
 
 .node-actions {

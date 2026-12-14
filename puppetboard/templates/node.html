@@ -22,18 +22,13 @@
 {% endblock onload_script %}
 
 {% block content %}
-{# the node at a glance: latest status, certname, key facts, the last runs #}
+{# the node at a glance: certname with the latest status, the last runs #}
 <div class="ui segment node-head">
   <div class="node-head-main">
+    <h1 class="node-name">{{ node.name }}</h1>
     {%- if status %}
     <span class="ui {{ status }} label status">{{ status|upper }}</span>
     {%- endif %}
-    <h1 class="node-name">{{ node.name }}</h1>
-    <div class="node-chips">
-      {%- for label, value in chips %}
-      <span class="chip" title="{{ label }}">{{ value }}</span>
-      {%- endfor %}
-    </div>
   </div>
   <div class="node-actions">
     <a class="ui button" href="#facts">Facts</a>
@@ -61,7 +56,7 @@
   {%- endif %}
 </div>
 <div class='ui two column stackable grid'>
-  {# Details next to the graphs, the report list next to the facts #}
+  {# Details and the report list next to the graphs, the facts below over the full width #}
   <div class='row'>
     <div class='column'>
       <h1>Details</h1>
@@ -91,6 +86,19 @@
           </tr>
         </tbody>
       </table>
+      <h1>Reports</h1>
+      <table id="reports_table" class='ui very basic very compact very-compact table stackable'>
+        <thead>
+          <tr>
+            {% for column in columns %}
+            <th>{{ column.name }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+      <a href="{{url_for('reports', env=current_env, node_name=node.name)}}">Show All</a>
     </div>
     {% if config.DAILY_REPORTS_CHART_ENABLED %}
     <div class='column node-graphs'>
@@ -125,22 +133,7 @@
     </div>
     {% endif %}
   </div>
-  <div class='row'>
-    <div class='column'>
-      <h1>Reports</h1>
-      <table id="reports_table" class='ui very basic very compact very-compact table stackable'>
-        <thead>
-          <tr>
-            {% for column in columns %}
-            <th>{{ column.name }}</th>
-            {% endfor %}
-          </tr>
-        </thead>
-        <tbody>
-        </tbody>
-      </table>
-      <a href="{{url_for('reports', env=current_env, node_name=node.name)}}">Show All</a>
-    </div>
+  <div class='one column row'>
     <div class='column' id="facts">
       <h1>Facts</h1>
       <table id="facts_table" class='ui fixed very basic very compact very-compact table stackable'>

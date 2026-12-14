@@ -172,8 +172,6 @@ def node(env, node_name):
         node=node,
         runs=runs,
         status=head_status(runs, app.config['UNRESPONSIVE_HOURS']),
-        # the head shows the facts as chips; the name is the certname's job there
-        chips=[(label, value) for label, value in details if label != 'Name'],
         details=details,
         envs=envs,
         current_env=env,
