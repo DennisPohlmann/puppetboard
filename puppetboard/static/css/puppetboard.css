@@ -1967,3 +1967,40 @@ td.code {
   }
 }
 
+/* breadcrumb above a detail page: Overview › Nodes › node01; long names are cut, their full text is the title */
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em 0;
+  margin: 0 0 1em;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+}
+
+.breadcrumb li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.breadcrumb li + li::before {
+  content: "›";
+  margin: 0 0.5em;
+  color: var(--color-text-muted);
+}
+
+.breadcrumb a,
+.breadcrumb span {
+  overflow: hidden;
+  max-width: 40ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumb [aria-current] {
+  color: var(--color-text);
+  font-weight: 600;
+}

@@ -37,6 +37,8 @@ All notable changes to this project will be documented in this file.
 - Charts: the run time charts show Max, Average and Min on a log axis over a pale min to max band, so all three
   stay readable next to one slow run; the daily bars are slightly transparent over a grid of a few round values.
 - Radiator: the environment can be picked in its top bar, from the same list as on the other pages.
+- Detail pages (node, report, fact, catalog, class, metric) show a breadcrumb such as Overview › Nodes › node01,
+  to get back to the list.
 
 **Fixed**
 

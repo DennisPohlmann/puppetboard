@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% import '_macros.html' as macros %}
+{% block breadcrumb %}{{ macros.breadcrumb([("Nodes", url_for('nodes', env=current_env)), (node.name, None)]) }}{% endblock breadcrumb %}
 {% block script %}
 {% if config.DAILY_REPORTS_CHART_ENABLED %}
 <script src="{{url_for('static', filename='js/dailychart.js')}}"></script>

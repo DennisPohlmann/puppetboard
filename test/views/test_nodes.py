@@ -62,6 +62,11 @@ def test_node_view(client, mocker,
     soup = BeautifulSoup(rv.data, 'html.parser')
     # a node page marks Nodes in the menu
     assert [a.get_text() for a in soup.select('#main-menu > a.active.item')] == ['Nodes']
+    # breadcrumb back to the node list
+    crumbs = soup.select('nav.breadcrumb li')
+    assert [c.get_text() for c in crumbs[:2]] == ['Overview', 'Nodes'] and len(crumbs) == 3
+    assert [c.a['href'] for c in crumbs[:2]] == ['/', '/nodes']
+    assert crumbs[-1].span['aria-current'] == 'page'
     assert soup.title.contents[0] == 'Puppetboard'
 
     vals = soup.find_all('table', {"id": "facts_table"})

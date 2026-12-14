@@ -1,4 +1,6 @@
 {% extends 'layout.html' %}
+{% import '_macros.html' as macros %}
+{% block breadcrumb %}{{ macros.breadcrumb([("Catalogs", url_for('catalogs', env=current_env)), (compare.node ~ ' vs ' ~ against.node, None)]) }}{% endblock breadcrumb %}
 {% block content %}
 <div class="ui fluid icon input hide" style="margin-bottom:20px">
   <input autofocus="autofocus" class="filter-table" placeholder="Type here to filter...">

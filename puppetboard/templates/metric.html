@@ -1,4 +1,6 @@
 {% extends 'layout.html' %}
+{% import '_macros.html' as macros %}
+{% block breadcrumb %}{{ macros.breadcrumb([("Metrics", url_for('metrics', env=current_env)), (name, None)]) }}{% endblock breadcrumb %}
 {% block content %}
 <div class="page-header">
   <h1>Metric

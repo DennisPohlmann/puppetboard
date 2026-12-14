@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% import '_macros.html' as macros %}
+{% block breadcrumb %}{% if node_name %}{{ macros.breadcrumb([("Nodes", url_for('nodes', env=current_env)), (node_name, url_for('node', env=current_env, node_name=node_name)), ('Reports', None)]) }}{% endif %}{% endblock breadcrumb %}
 {% block content %}
 <div class="ui wide grid">
   <div class="wide row">

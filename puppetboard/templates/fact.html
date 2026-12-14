@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% import '_macros.html' as macros %}
+{% block breadcrumb %}{{ macros.breadcrumb([("Facts", url_for('facts', env=current_env))] + ([(fact, url_for('fact', env=current_env, fact=fact)), (value, None)] if value else [(fact, None)])) }}{% endblock breadcrumb %}
 {% block head %}
     <script src="{{ url_for('static', filename='custom-natural-time-delta/natural-time-delta.js') }}"></script>
     <script src="{{ url_for('static', filename='custom-natural/natural.js') }}"></script>

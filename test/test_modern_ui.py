@@ -276,3 +276,15 @@ def test_environment_list_is_a_tidy_card():
     # names start in one column, favourites wear an orange star
     assert 'width: 1.25em;' in _rule(css, '.ui.select-environment.selection.dropdown .menu > .item > i.icon')
     assert 'color: var(--color-noop);' in _rule(css, '.ui.select-environment.selection.dropdown .menu > .item > i.star.icon')
+
+
+def test_breadcrumb_cuts_long_names():
+    css = _css()
+    assert 'content: "›";' in _rule(css, '.breadcrumb li + li::before')
+    link = _rule(css, '.breadcrumb a,\n.breadcrumb span')
+    assert 'text-overflow: ellipsis;' in link and 'max-width: 40ch;' in link
+    # only detail pages: the list pages have the menu
+    templates = Path(__file__).parent.parent / 'puppetboard' / 'templates'
+    with_crumbs = sorted(p.name for p in templates.glob('*.html') if p.name != 'layout.html' and '{% block breadcrumb %}' in p.read_text())
+    assert with_crumbs == ['catalog.html', 'catalog_compare.html', 'class.html', 'fact.html', 'metric.html',
+                           'node.html', 'report.html', 'reports.html']

@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% import '_macros.html' as macros %}
+{% block breadcrumb %}{{ macros.breadcrumb([("Classes", url_for('classes', env=current_env)), (class_name, None)]) }}{% endblock breadcrumb %}
 {% block content %}
 <h1 id="class_name">{{ class_name }}</h1>
 <table id="class_table" class='ui fixed compact very basic sortable table'>
