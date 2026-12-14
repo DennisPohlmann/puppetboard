@@ -198,6 +198,8 @@ def test_docs_assets_are_shipped(client):
     for option in ('hideTestRequestButton: true', 'hideClientButton: true', 'telemetry: false',
                    'withDefaultFonts: false', 'agent: { disabled: true }'):
         assert option in js
+    # content instead of url: Scalar shows "Open in ChatGPT/Claude/..." only for a document loaded by url
+    assert 'content: doc' in js and 'url:' not in js
 
 
 def test_docs_can_be_turned_off(api_client):

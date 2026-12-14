@@ -48,6 +48,9 @@ All notable changes to this project will be documented in this file.
   (an instant jump with reduced motion) and gives way slightly when pressed.
 - Helm chart: `httpRoute.enabled` without `httpRoute.parentRefs` now stops the installation instead of creating a
   route that attaches to no Gateway.
+- API reference: the page hands the OpenAPI document to Scalar instead of its address, so Scalar 1.88 does not offer
+  "Open in ChatGPT, Claude, Perplexity, Grok or Cursor" links that would pass the address of Puppetboard to those
+  services.
 
 ## [9.5.0](https://github.com/DennisPohlmann/puppetboard/tree/9.5.0) (2026-12-09)
 
