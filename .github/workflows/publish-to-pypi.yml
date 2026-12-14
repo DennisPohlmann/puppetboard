@@ -7,17 +7,12 @@ on:
       - "[0-9]+.[0-9]+.[0-9]+"
 
 jobs:
-  build-n-publish:
-
+  # Tests and build run without publish rights: the packages they install
+  # come only from the hashed lock, and they never see the OIDC token.
+  build:
     runs-on: ubuntu-latest
-    # must match the environment of the trusted publisher on PyPI
-    environment:
-      name: pypi
-      url: https://pypi.org/project/puppetboard-dp/
     permissions:
-      contents: write   # create the GitHub release
-      id-token: write   # PyPI Trusted Publishing (OIDC), no API token
-
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,14 +31,38 @@ jobs:
           [ "$version" = "$GITHUB_REF_NAME" ] ||
             { echo "::error::tag $GITHUB_REF_NAME does not match the version in pyproject.toml"; exit 1; }
           # fails before publishing if CHANGELOG.md has no section for this version
-          python .github/scripts/release_notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
-          pip install -r requirements-test.txt -e .
+          python .github/scripts/release_notes.py "$GITHUB_REF_NAME" > release-notes.md
+          pip install --require-hashes --no-deps -r requirements-release.txt
+          pip install --no-deps --no-build-isolation -e .
+          pip check
           pytest -q
-          python -m build
+          python -m build --no-isolation
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            dist/
+            release-notes.md
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # must match the environment of the trusted publisher on PyPI
+    environment:
+      name: pypi
+      url: https://pypi.org/project/puppetboard-dp/
+    permissions:
+      contents: write   # create the GitHub release
+      id-token: write   # PyPI Trusted Publishing (OIDC), no API token
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
       - name: Publish distribution 📦 to PyPI
         uses: pypa/gh-action-pypi-publish@v1.14.3
       - name: Create release in GitHub
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # CHANGELOG section first, then GitHub's generated "Full Changelog" link
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file release-notes.md --generate-notes

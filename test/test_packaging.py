@@ -134,5 +134,25 @@ def test_every_requirement_is_pinned():
     for req in PYPROJECT.parent.glob('requirements*.txt'):
         for line in req.read_text().splitlines():
             line = line.split('#')[0].strip()
-            if line and not line.startswith('-r'):
+            if line and not line.startswith(('-r', '--hash')):
                 assert '==' in line, f'{req.name}: {line}'
+
+
+def test_release_lock_matches_the_pins():
+    # the publish job installs only the hashed lock: a pin bumped without 'pip-compile' would release untested versions
+    from packaging.utils import canonicalize_name
+
+    def pins(name):
+        for line in (PYPROJECT.parent / name).read_text().splitlines():
+            line = line.split('#')[0].strip().rstrip('\\').strip()
+            if '==' in line:
+                pkg, _, version = line.partition('==')
+                yield canonicalize_name(pkg), version
+
+    lock = dict(pins('requirements-release.txt'))
+    for name in ('requirements.txt', 'requirements-docker.txt', 'requirements-test.txt'):
+        for pkg, version in pins(name):
+            assert lock.get(pkg) == version, f'{name}: {pkg}=={version}, requirements-release.txt: {lock.get(pkg)}'
+    assert {'build', 'poetry-core'} <= set(lock)
+    # the Docker build and source installs build with the backend from pyproject: the same pinned version
+    assert tomllib.loads(PYPROJECT.read_text())['build-system']['requires'] == [f"poetry-core=={lock['poetry-core']}"]

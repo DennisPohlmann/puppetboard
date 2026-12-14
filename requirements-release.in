@@ -1,0 +1,6 @@
+# Release build (publish-to-pypi.yml): the test requirements plus the build tools,
+# locked with hashes. Regenerate after any change of the requirements files:
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url requirements-release.in  (Python 3.12)
+-r requirements-test.txt
+build
+poetry-core

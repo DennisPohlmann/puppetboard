@@ -18,6 +18,16 @@ pip install -r requirements-test.txt -e .
 ```
 
 Dependency versions are pinned only in the `requirements*.txt` files.
+The release build installs `requirements-release.txt`, which locks them and
+everything they pull in with hashes. After changing a pin, regenerate it with
+Python 3.12 (a test fails while it lags behind):
+
+```bash
+pip install pip-tools
+pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url requirements-release.in
+```
+
+The `poetry-core` version in `pyproject.toml` must match the one in the lock.
 
 ## Run
 

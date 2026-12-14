@@ -14,6 +14,9 @@ All notable changes to this project will be documented in this file.
   `networkPolicy.ingressFrom` that names the ingress controller or gateway. Without it, any pod in the cluster
   reached Puppetboard directly and got past the Basic-Auth at the ingress; `helm upgrade` now stops with a message
   until it is set.
+- Release: the PyPI workflow tests and builds in a job without publish rights and installs only
+  `requirements-release.txt`, a lock with hashes of every package including the build backend; a second job
+  uploads that build. `poetry-core` is pinned in `pyproject.toml`.
 
 **Fixed**
 

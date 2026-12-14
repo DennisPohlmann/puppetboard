@@ -20,9 +20,10 @@ on `main` and that the tag matches the version in `pyproject.toml`, and stops
 otherwise:
 
 - `publish-to-pypi.yml` checks that the tag matches the version in
-  `pyproject.toml`, runs the unit tests, builds the package and uploads it to PyPI with
-  Trusted Publishing (environment `pypi`, no API token), then creates the
-  GitHub release. Its notes are the version's section of `CHANGELOG.md`
+  `pyproject.toml`, runs the unit tests and builds the package in a job
+  without publish rights, installing only the hashed `requirements-release.txt`.
+  A second job uploads that build to PyPI with Trusted Publishing
+  (environment `pypi`, no API token) and creates the GitHub release. Its notes are the version's section of `CHANGELOG.md`
   followed by the "Full Changelog" link; without that section the workflow
   stops before publishing.
 - `publish-docker.yml` builds the image for amd64 and arm64 and pushes
