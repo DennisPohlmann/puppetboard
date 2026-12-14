@@ -215,3 +215,16 @@ def test_daily_chart_short_day_labels_where_full_dates_do_not_fit():
     assert 'return $("#dailyReportsChartContainer").width() < days * 80 ? label.slice(5) : label;' in daily
     assert 'multiline: false,' in daily
     assert 'multiline: range !== "today",' not in daily
+
+
+def test_page_jump_sits_next_to_the_pager_and_clear_of_the_scroll_button():
+    css = _css()
+    cell = _rule(css, '.dt-container .dt-layout-end:has(> .dt-page-jump)')
+    assert 'display: flex;' in cell and 'flex-wrap: wrap;' in cell
+    assert 'display: inline-flex;' in _rule(css, '.dt-page-jump.ui.form')
+    phone = css.split('@media only screen and (max-width: 767px) {\n  /* centred; room below')[1].split('\n}\n')[0]
+    assert 'justify-content: center;' in phone
+    # the scroll-to-top button sits 85 px + 48 px above the bottom
+    assert 'padding-bottom: 4rem;' in phone
+    # 16 px keeps iOS from zooming into the field
+    assert 'font-size: 16px;' in phone

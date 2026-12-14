@@ -6,6 +6,12 @@ All notable changes to this project will be documented in this file.
 
 **Added**
 
+- Tables: the page and the page size are part of the URL (`?page=371&length=50`), so a page of the reports,
+  node reports, facts, classes, inventory or catalogs lists can be linked and opened again; Back and Forward walk
+  through the pages. A page past the end opens the last page. Page 1 and the default page size keep the URL clean.
+- Tables: "Page [n] of N" with a Go button next to the pager jumps straight to any page (Enter works too; numbers
+  outside the table go to the first or last page). Phones show five page buttons without « and », so the pager
+  fits the screen, and the scroll-to-top button no longer covers it.
 - Helm chart: documented the optional Gateway API `HTTPRoute` (`httpRoute.*`, off by default) with an example; `helm
   install` prints its host names. The Ingress is unchanged.
 
@@ -33,6 +39,7 @@ All notable changes to this project will be documented in this file.
 
 **Fixed**
 
+- Reports list: a page past the end now reports the real total instead of 0, so the table can go to the last page.
 - The back-to-top button fades in 200 ms instead of half a second, scrolls with the browser's own smooth scrolling
   (an instant jump with reduced motion) and gives way slightly when pressed.
 - Helm chart: `httpRoute.enabled` without `httpRoute.parentRefs` now stops the installation instead of creating a

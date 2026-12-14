@@ -121,3 +121,41 @@ def test_json_report_rejects_unbounded_paging(client, mocker, mock_puppetdb_envi
     for args in ('length=1000000000', 'length=0', 'length=-1', 'start=-5', 'length=abc', 'start=x'):
         assert client.get('/reports/json?draw=1&' + args).status_code == 400, args
     query.assert_not_called()
+
+
+def test_reports_list_takes_page_and_length_from_the_url(client, mock_puppetdb_environments):
+    html = client.get('/reports?page=3&length=50').data.decode()
+    # read in the browser, so a linked page opens there; the server page is the same for every page
+    assert 'var pageState = tablePageFromUrl(location.search, [10, 20, 50, 100, 500], 100);' in html
+    assert '"pageLength": pageState.length,' in html
+    assert '"displayStart": pageState.page * pageState.length,' in html
+    assert 'tableUrlSync(table, [10, 20, 50, 100, 500], 100);' in html
+    # the filters go into the first load instead of a second draw that would reset the page
+    assert '"searchCols": [{"search": date_filter()}, {"search": status_filter()}],' in html
+    assert 'deferLoading' not in html
+    assert 'table.draw(' not in html
+
+
+def test_reports_filter_change_starts_on_page_one(client, mock_puppetdb_environments):
+    html = client.get('/reports').data.decode()
+    assert "table.column(1).search(status_filter()).draw();" in html
+    assert "table.column(0).search(date_filter()).draw();" in html
+
+
+def test_reports_list_pager_with_page_jump(client, mock_puppetdb_environments):
+    html = client.get('/reports').data.decode()
+    # phones get five page buttons without first/last (the numbers 1 and N stay), so the pager fits
+    assert "var phone = window.matchMedia('(max-width: 767px)').matches;" in html
+    assert ('"layout": {"bottomEnd": [{"paging": {"buttons": phone ? 5 : 7, "firstLast": !phone}}, '
+            'tablePageJump]},') in html
+
+
+def test_json_report_page_past_the_end_keeps_the_total(client, mocker, mock_puppetdb_environments,
+                                                       mock_puppetdb_default_nodes):
+    # a linked page past the end: no rows, but the total lets the table go to the last page
+    dbquery = MockDbQuery({'reports': [[]]})
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+    app.puppetdb.last_total = 499
+    result = json.loads(client.get('/reports/json?draw=1&start=99900&length=100').data)
+    assert result['recordsTotal'] == 499
+    assert result['data'] == []

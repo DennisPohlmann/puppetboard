@@ -41,11 +41,12 @@
 {% endblock content %}
 {% block onload_script %}
 {% macro extra_options(caller) %}
-  // No initial loading
-  "deferLoading": true,
+  // first load with the filters as the browser restored them
+  "searchCols": [{"search": date_filter()}, {"search": status_filter()}],
 {% endmacro %}
   {{ macros.datatable_init(table_html_id="reports_table", ajax_url=url_for('reports_ajax', env=current_env, node_name=node_name), data=None, default_length=config.NORMAL_TABLE_COUNT, length_selector=config.TABLE_COUNT_SELECTOR, extra_options=extra_options) }}
-  function date_filter_change(){
+  // search values of the date (column 0) and status (column 1) filters
+  function date_filter(){
     var minDate = $('#min').prop('value');
     var maxDate = $('#max').prop('value');
 
@@ -59,11 +60,10 @@
         data['max'] = maxDate;
     }
 
-    table.column(0).search(JSON.stringify(data)).draw();
+    return JSON.stringify(data);
   }
 
-  // Event listener for status filters
-  function status_filter_change(){
+  function status_filter(){
     var sum = '';
     var failed = $('#failed').prop('checked');
     var changed = $('#changed').prop('checked');
@@ -77,11 +77,10 @@
       if (unchanged) { sum += 'unchanged|'; }
       if (noop) { sum += 'noop|'; }
     }
-    table.column(1).search(sum).draw();
+    return sum;
   }
-    $('#failed, #changed, #unchanged, #noop').change(status_filter_change);
-    $('#min, #max').change(date_filter_change);
-  // Call at init - fix page reload behavior
-  status_filter_change();
-  date_filter_change();
+
+  // a changed filter starts again on page 1
+  $('#failed, #changed, #unchanged, #noop').change(function(){ table.column(1).search(status_filter()).draw(); });
+  $('#min, #max').change(function(){ table.column(0).search(date_filter()).draw(); });
 {% endblock onload_script %}

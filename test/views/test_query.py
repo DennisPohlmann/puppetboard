@@ -56,6 +56,8 @@ def test_query__some_response__table(client, mocker,
     vals = soup.find_all('table', {"id": "query_table"})
     assert len(vals) == 1
     # we can't test more here as the content of this table is generated with JavaScript...
+    # results come from a POST, so the page of this table stays out of the URL
+    assert 'tableUrlSync' not in rv.data.decode()
 
 
 def test_query__some_response__json(client, mocker,
