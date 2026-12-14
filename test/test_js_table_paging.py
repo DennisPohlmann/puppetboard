@@ -21,7 +21,9 @@ const history = {
   pushState(s, t, href) { calls.push(['push', href]); location.href = href; location.search = new URL(href).search; },
 };
 const window = {addEventListener(name, fn) { listeners[name] = fn; }};
-const ctx = vm.createContext({$, jQuery: $, document: {}, Date, String, Number, Math, isNaN,
+const DataTable = {Api: function (settings) { return settings; }};
+const document = {createElement: tag => ({tag})};
+const ctx = vm.createContext({$, jQuery: $, document, DataTable, Date, String, Number, Math, isNaN,
                               URL, URLSearchParams, location, history, window});
 vm.runInContext(require('fs').readFileSync(process.argv[1], 'utf8'), ctx);
 
@@ -63,6 +65,7 @@ console.log(JSON.stringify({
   jump: ['250', '1', '0', '-4', '99999', '12.6', '', 'abc'].map(v => ctx.tableJumpTarget(v, 371)),
   jumpNoPages: ctx.tableJumpTarget('5', 0),
   calls, back, past, pastDrawn: t.drawn.slice(-1)[0], offHandlers: Object.keys(off.handlers),
+  jumpOff: ctx.tablePageJump(fakeTable(false)),
 }));
 """
 
@@ -120,3 +123,8 @@ def test_jump_box_page_stays_within_the_table(out):
     # pages from 0; too small goes to the first, too large to the last, nonsense to the first
     assert out['jump'] == [249, 0, 0, 0, 370, 12, 0, 0]
     assert out['jumpNoPages'] == 0
+
+
+def test_jump_box_of_a_table_without_paging_is_an_empty_node(out):
+    # null in the DataTables layout broke the facts table of the node page (paging off)
+    assert out['jumpOff'] == {'tag': 'span'}

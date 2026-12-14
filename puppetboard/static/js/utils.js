@@ -228,7 +228,8 @@ function tableUrlSync(table, lengths, defaultLength) {
 // layout item for DataTables: "Page [n] of N" next to the pager, Enter or Go jumps there
 function tablePageJump(settings) {
   const table = new DataTable.Api(settings)
-  if (table.init().paging === false) return null
+  // DataTables needs a node for every layout entry: null breaks the whole table (the node page's facts)
+  if (table.init().paging === false) return document.createElement("span")
   const form = $('<form class="dt-page-jump ui form" autocomplete="off" novalidate>' +
     '<label>Page <input type="number" min="1" inputmode="numeric" aria-label="Page number"></label>' +
     '<span class="dt-page-total"></span> <button type="submit" class="ui button">Go</button></form>')

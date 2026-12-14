@@ -24,6 +24,8 @@ All notable changes to this project will be documented in this file.
 
 **Fixed**
 
+- Node page: the facts table was empty since the page jump box came in (9.6.0); a table without paging broke
+  DataTables. Tables without paging now get an empty place for the jump box.
 - API reference: the "Test Request" button is back. It sends the request only to this Puppetboard (same origin,
   with the proxy's Basic-Auth), never through Scalar's request proxy.
 - The API reference is also reachable under `/doc`, which leads to `/api/v1/docs` when `ENABLE_API` and `API_DOCS`
