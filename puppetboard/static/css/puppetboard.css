@@ -922,6 +922,14 @@ a {
   font-weight: 700;
 }
 
+/* logo and name lead to the overview but stay still under the mouse; the keyboard focus ring stays */
+#main-menu > .title.item:hover,
+#main-menu > .title.item:active {
+  background: transparent !important;
+  color: inherit !important;
+  transform: none !important;
+}
+
 /* the pixel fox: 37 art pixels at 37 px stay sharp; a 1 px outline keeps its white face visible on light bars */
 #main-menu > .title.item img {
   width: 37px;

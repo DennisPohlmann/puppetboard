@@ -319,3 +319,8 @@ def test_fact_chart_is_a_donut_with_depth_and_readable_labels():
     css = _css()
     assert 'filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));' in _rule(css, '#factChart .bb-chart-arcs')
     assert 'fill: #fff !important;' in _rule(css, '#factChart .bb-chart-arc text')
+
+
+def test_logo_link_has_no_hover_effect():
+    rule = _rule(_css(), '#main-menu > .title.item:hover,\n#main-menu > .title.item:active')
+    assert 'background: transparent !important;' in rule and 'transform: none !important;' in rule
