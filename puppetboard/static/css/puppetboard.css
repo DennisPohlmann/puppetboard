@@ -2,6 +2,8 @@
 :root {
   /* one corner radius for menus, cards, tables, buttons and labels: square-ish, as before the modern look */
   --radius: 4px;
+  /* one gap between cards, across and down */
+  --gap: 1rem;
   /* a strong ease-out for anything that enters or answers a press */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -1041,9 +1043,17 @@ a {
   padding-bottom: 0;
 }
 
-#runTimesChartContainer {
-  padding-top: 0.5rem;
-  padding-bottom: 0;
+/* overview: the same gap between all cards, across and down (Fomantic's grid gives 2rem across, 2rem or 1.5rem down) */
+.ui.vertical.grid {
+  margin: calc(var(--gap) / -2);
+}
+
+.ui.vertical.grid > .row {
+  padding: calc(var(--gap) / 2) 0;
+}
+
+.ui.vertical.grid > .row > .column {
+  padding: 0 calc(var(--gap) / 2);
 }
 
 .ui.header.run-times-title {
@@ -1257,6 +1267,11 @@ td.code {
   /* the full-width reports page has room for the date on one line too */
   #reports_table.nowrap-date > tbody > tr > td:first-child {
     white-space: nowrap;
+  }
+
+  /* the environment selector keeps off the right edge */
+  #main-menu > .right.menu {
+    padding-right: calc(var(--gap) / 2);
   }
 }
 
@@ -1485,6 +1500,10 @@ td.code {
   /* the three run time charts stack on phones */
   .ui.grid > #runTimesChartContainer.row > .column {
     width: 100% !important;
+  }
+
+  .ui.grid > #runTimesChartContainer.row > .column + .column {
+    padding-top: var(--gap);
   }
 }
 
