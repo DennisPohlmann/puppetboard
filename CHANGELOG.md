@@ -30,6 +30,7 @@ All notable changes to this project will be documented in this file.
   first on Windows.
 - Top bar: the pixel fox at its own 37 px, sharp, with a 1 px outline so its white face shows on a light bar.
 - Overview: the status counts get a stripe and a faint wash in their colour; a zero count steps back.
+- Top bar: the logo and the name "Puppetboard" lead to the overview of the current environment.
 
 **Fixed**
 

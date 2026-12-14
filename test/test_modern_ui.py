@@ -58,6 +58,9 @@ def test_top_bar_is_a_material_not_a_coloured_band(client, mock_puppetdb_environ
     # the Vox Pupuli puppet stays the logo
     logo = menu.select_one('.title.item img')
     assert logo['src'] == '/static/favicon.svg' and logo['alt'] == ''
+    # logo and name lead to the overview of the current environment
+    title = menu.select_one('a.title.item')
+    assert title['href'] == '/' and title.img is logo
     rule = _rule(_css(), '#main-menu')
     assert 'position: sticky;' in rule
     assert 'backdrop-filter: saturate(180%) blur(20px);' in rule

@@ -61,10 +61,10 @@
 
   <body>
     <div class="ui large menu" id="main-menu">
-      <div class="title item">
+      <a class="title item" href="{{ url_for('index', env=current_env) }}" title="Overview">
         <img src="{{ url_for('static', filename='favicon.svg') }}" alt="">
         Puppetboard
-      </div>
+      </a>
       <button type="button" id="menu-toggle" class="item" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="main-menu">
         <i class="bars icon"></i>
       </button>
