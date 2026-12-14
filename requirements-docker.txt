@@ -26,4 +26,4 @@ sse-starlette==3.8.0
 starlette==1.10.0
 truststore==0.10.5
 typing-inspection==0.4.5
-uvicorn==0.56.0
+uvicorn==0.57.0
