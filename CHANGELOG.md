@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 **Added**
 
+- Tables: the page and the page size are part of the URL (`?page=371&length=50`), so a page of the reports,
+  node reports, facts, classes, inventory or catalogs lists can be linked and opened again; Back and Forward walk
+  through the pages. A page past the end opens the last page. Page 1 and the default page size keep the URL clean.
 - Helm chart: documented the optional Gateway API `HTTPRoute` (`httpRoute.*`, off by default) with an example; `helm
   install` prints its host names. The Ingress is unchanged.
 

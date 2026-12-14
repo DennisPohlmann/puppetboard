@@ -169,6 +169,55 @@ $.fn.countUp = function () {
   return this
 }
 
+/**
+ * Table paging in the URL: ?page=N (from 1) and ?length=M, so a table page can be linked
+ * and Back/Forward walks through the pages. Values that make no sense fall back to page 1
+ * and the default length.
+ */
+function tablePageFromUrl(search, lengths, defaultLength) {
+  const params = new URLSearchParams(search)
+  let length = Number(params.get("length"))
+  if (!lengths.includes(length)) length = defaultLength
+  let page = Number(params.get("page"))
+  if (!Number.isInteger(page) || page < 1) page = 1
+  return {page: page - 1, length: length}
+}
+
+// href with page (from 0) and length set; page 1 and the default length stay out of the URL
+function tablePageUrl(href, page, length, defaultLength) {
+  const url = new URL(href)
+  if (page > 0) url.searchParams.set("page", page + 1)
+  else url.searchParams.delete("page")
+  if (length !== defaultLength) url.searchParams.set("length", length)
+  else url.searchParams.delete("length")
+  return url.href
+}
+
+// keeps a paged DataTable and the URL in step: each page change is a history entry, Back/Forward redraws
+function tableUrlSync(table, lengths, defaultLength) {
+  if (table.init().paging === false) return
+  // the first draw and the fix of a page past the end change the entry in place, the rest add one
+  let replace = true
+  table.on("draw.dt", function () {
+    const info = table.page.info()
+    // a linked page past the end (fewer rows by now) goes to the last page, or the first if nothing came back
+    if (info.page > 0 && info.page >= info.pages) {
+      replace = true
+      table.page("last").draw("page")
+      return
+    }
+    const href = tablePageUrl(location.href, info.page, info.length, defaultLength)
+    if (href !== location.href) history[replace ? "replaceState" : "pushState"](null, "", href)
+    replace = false
+  })
+  window.addEventListener("popstate", function () {
+    const state = tablePageFromUrl(location.search, lengths, defaultLength)
+    const info = table.page.info()
+    if (state.length !== info.length) table.page.len(state.length)
+    if (state.length !== info.length || state.page !== info.page) table.page(state.page).draw("page")
+  })
+}
+
 $(document).ready(function () {
   $("[data-localise]").transformDatetime()
   // cards slide in one after the other

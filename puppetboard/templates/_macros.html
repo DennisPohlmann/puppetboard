@@ -58,6 +58,10 @@
   var data = {{ data }};
   {% endif %}
 
+  {% if not data %}
+  // page and page size from the URL (?page=, ?length=), so a page can be linked
+  var pageState = tablePageFromUrl(location.search, {{ length_selector }}, {{ default_length }});
+  {% endif %}
   var table = $('#{{ table_html_id }}').DataTable({
     {% if table_html_id == 'query_table' -%}
     "buttons": [
@@ -93,7 +97,8 @@
     "deferRender": true,
     // Paging options
     "lengthMenu": {{ length_selector }},
-    "pageLength": {{ default_length }},
+    "pageLength": pageState.length,
+    "displayStart": pageState.page * pageState.length,
     // Search as regex (does not apply if serverSide)
     "search": {"regex": true},
     {% if table_html_id == 'facts_table' -%}
@@ -139,6 +144,10 @@
 
   {% if table_html_id == 'query_table' -%}
   table.buttons().container().appendTo( $('div.dt-length', table.table().container()) );
+  {% endif %}
+
+  {% if not data %}
+  tableUrlSync(table, {{ length_selector }}, {{ default_length }});
   {% endif %}
 
   table.on('dt-error', function ( e, settings, json ) {
