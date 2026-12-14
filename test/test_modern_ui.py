@@ -324,3 +324,9 @@ def test_fact_chart_is_a_donut_with_depth_and_readable_labels():
 def test_logo_link_has_no_hover_effect():
     rule = _rule(_css(), '#main-menu > .title.item:hover,\n#main-menu > .title.item:active')
     assert 'background: transparent !important;' in rule and 'transform: none !important;' in rule
+
+
+def test_hovered_card_lies_above_its_neighbours():
+    # chart tooltips and menus inside a card must never slide under the next card
+    rule = _rule(_css(), '.ui.segment:hover,\n.ui.segment:focus-within')
+    assert 'position: relative;' in rule and 'z-index: 20;' in rule

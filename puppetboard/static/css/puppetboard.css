@@ -2031,3 +2031,10 @@ td.code {
   fill: #fff !important;
   font-weight: 600;
 }
+
+/* a card under the mouse or the keyboard lies above its neighbours, so its chart tooltip or menu is never covered */
+.ui.segment:hover,
+.ui.segment:focus-within {
+  position: relative;
+  z-index: 20;
+}
