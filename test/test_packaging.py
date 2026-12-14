@@ -154,5 +154,11 @@ def test_release_lock_matches_the_pins():
         for pkg, version in pins(name):
             assert lock.get(pkg) == version, f'{name}: {pkg}=={version}, requirements-release.txt: {lock.get(pkg)}'
     assert {'build', 'poetry-core'} <= set(lock)
+    # the image lock (Dockerfile) holds the runtime pins in the same versions
+    image = dict(pins('requirements-image.txt'))
+    for name in ('requirements.txt', 'requirements-docker.txt'):
+        for pkg, version in pins(name):
+            assert image.get(pkg) == version, f'{name}: {pkg}=={version}, requirements-image.txt: {image.get(pkg)}'
+    assert image['poetry-core'] == lock['poetry-core']
     # the Docker build and source installs build with the backend from pyproject: the same pinned version
     assert tomllib.loads(PYPROJECT.read_text())['build-system']['requires'] == [f"poetry-core=={lock['poetry-core']}"]

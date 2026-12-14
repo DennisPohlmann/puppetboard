@@ -1,0 +1,5 @@
+# Container image (Dockerfile): the runtime requirements plus the build backend,
+# locked with hashes. Regenerate after any change of the requirements files:
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url requirements-image.in  (Python of the image)
+-r requirements-docker.txt
+poetry-core

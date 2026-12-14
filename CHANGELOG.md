@@ -17,6 +17,8 @@ All notable changes to this project will be documented in this file.
 - Release: the PyPI workflow tests and builds in a job without publish rights and installs only
   `requirements-release.txt`, a lock with hashes of every package including the build backend; a second job
   uploads that build. `poetry-core` is pinned in `pyproject.toml`.
+- Container image: installs only `requirements-image.txt`, a lock with hashes of every runtime package and the
+  build backend, and checks it with `pip check`.
 
 **Fixed**
 

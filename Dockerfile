@@ -7,15 +7,18 @@
 # Base image (official Python on Alpine) written out in both FROM lines,
 # pinned by digest, so Dependabot can update it (a new digest behind the same
 # tag is an Alpine or Python patch). All compiled dependencies come as musl
-# wheels, so no compiler is installed.
+# wheels, so no compiler is installed. Packages come only from the hashed
+# requirements-image.txt, the build backend included.
 FROM python:3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732 AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_ROOT_USER_ACTION=ignore
 WORKDIR /src
 COPY . .
 RUN python -m venv /opt/puppetboard \
- && /opt/puppetboard/bin/pip install --no-cache-dir --prefer-binary -r requirements-docker.txt . \
- && /opt/puppetboard/bin/pip uninstall -y pip
+ && /opt/puppetboard/bin/pip install --no-cache-dir --prefer-binary --require-hashes --no-deps -r requirements-image.txt \
+ && /opt/puppetboard/bin/pip install --no-cache-dir --no-deps --no-build-isolation . \
+ && /opt/puppetboard/bin/pip check \
+ && /opt/puppetboard/bin/pip uninstall -y poetry-core pip
 
 FROM python:3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732
 

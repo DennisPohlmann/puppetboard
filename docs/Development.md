@@ -27,7 +27,15 @@ pip install pip-tools
 pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url requirements-release.in
 ```
 
-The `poetry-core` version in `pyproject.toml` must match the one in the lock.
+The container image installs `requirements-image.txt` the same way; regenerate
+it with the Python of the image:
+
+```bash
+podman run --rm -v "$PWD":/src:Z -w /src python:3.15-alpine sh -c \
+  'pip install pip-tools && pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url requirements-image.in'
+```
+
+The `poetry-core` version in `pyproject.toml` must match the one in both locks.
 
 ## Run
 
