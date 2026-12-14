@@ -8,7 +8,7 @@
 # pinned by digest, so Dependabot can update it (a new digest behind the same
 # tag is an Alpine or Python patch). All compiled dependencies come as musl
 # wheels, so no compiler is installed.
-FROM python:3.15-alpine@sha256:bbd1ee7fbacaa4773bb3043ab007801c98685f4b0098083e75e85b5a155e49cb AS build
+FROM python:3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732 AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_ROOT_USER_ACTION=ignore
 WORKDIR /src
@@ -17,7 +17,7 @@ RUN python -m venv /opt/puppetboard \
  && /opt/puppetboard/bin/pip install --no-cache-dir --prefer-binary -r requirements-docker.txt . \
  && /opt/puppetboard/bin/pip uninstall -y pip
 
-FROM python:3.15-alpine@sha256:bbd1ee7fbacaa4773bb3043ab007801c98685f4b0098083e75e85b5a155e49cb
+FROM python:3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732
 
 LABEL org.opencontainers.image.title="puppetboard" \
       org.opencontainers.image.description="Puppetboard - web frontend, read-only JSON API and MCP server for PuppetDB" \

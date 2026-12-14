@@ -39,6 +39,7 @@ All notable changes to this project will be documented in this file.
 - Updated DataTables to 3.1.8.
 - Updated the Scalar API reference on `/api/v1/docs` from 1.87.1 to 1.88.0.
 - Updated idna to 3.22 and sse-starlette to 3.8.0.
+- Container: updated the base image `python:3.15-alpine` to the rebuild of 2026-12-12 (still Python 3.15.3 on Alpine 3.25).
 
 **Fixed**
 
