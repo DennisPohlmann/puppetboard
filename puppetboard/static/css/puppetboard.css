@@ -930,9 +930,17 @@ a {
   font-weight: 700;
 }
 
+/* the pixel fox: 37 art pixels at 37 px stay sharp; a 1 px outline keeps its white face visible on light bars */
 #main-menu > .title.item img {
-  width: 1.6em;
-  height: 1.6em;
+  width: 37px;
+  height: 37px;
+  --outline: #3a3a3c;
+  filter: drop-shadow(1px 0 0 var(--outline)) drop-shadow(-1px 0 0 var(--outline))
+    drop-shadow(0 1px 0 var(--outline)) drop-shadow(0 -1px 0 var(--outline));
+}
+
+[data-theme="dark"] #main-menu > .title.item img {
+  --outline: #8e8e93;
 }
 
 /* environment as a grey pill with a green dot */

@@ -247,3 +247,11 @@ def test_page_jump_sits_next_to_the_pager_and_clear_of_the_scroll_button():
     # 16 px keeps iOS from zooming into the field
     assert 'font-size: 16px;' in phone
 
+
+def test_logo_is_sharp_with_an_outline():
+    # the pixel fox at its own 37 px, outlined so its white face shows on a light bar
+    css = _css()
+    logo = _rule(css, '#main-menu > .title.item img')
+    assert 'width: 37px;' in logo and 'height: 37px;' in logo
+    assert logo.count('drop-shadow(') == 4
+    assert '--outline: #8e8e93;' in _rule(css, '[data-theme="dark"] #main-menu > .title.item img')
