@@ -116,6 +116,7 @@ def test_get_scheduler_starts_one_thread_per_job_and_holds_the_lock(monkeypatch)
     monkeypatch.setitem(app.config, 'SCHEDULER_LOCK_BIND_PORT', 0)
     monkeypatch.setitem(app.config, 'SCHEDULER_JOBS', [
         {'id': 'a', 'func': 'puppetboard.core:get_app', 'trigger': 'interval', 'seconds': 300}])
+    scheduler = None
     try:
         scheduler = core.get_scheduler()
         assert [t.name for t in scheduler['threads']] == ['scheduler-a']
@@ -124,8 +125,9 @@ def test_get_scheduler_starts_one_thread_per_job_and_holds_the_lock(monkeypatch)
         assert core.get_scheduler() is scheduler
     finally:
         core.SCHEDULER_STOP.set()
-        scheduler['threads'][0].join(5)
-        scheduler['lock'].close()
+        if scheduler:
+            scheduler['threads'][0].join(5)
+            scheduler['lock'].close()
 
 
 def test_get_scheduler_is_off_by_default(monkeypatch):
