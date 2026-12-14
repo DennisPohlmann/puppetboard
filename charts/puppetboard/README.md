@@ -58,7 +58,19 @@ ingress:
   tls:
     - secretName: puppetboard-tls
       hosts: [puppetboard.example.com]
+networkPolicy:
+  enabled: true
+  ingressFrom:           # only the ingress controller may connect
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
 ```
+
+The authentication sits at the ingress or gateway, so any other pod that
+reaches the service directly would get past it. With `ingress.enabled` or
+`httpRoute.enabled` the chart therefore refuses to install without
+`networkPolicy.enabled` and an `ingressFrom` that names the ingress controller
+or gateway.
 
 ```bash
 htpasswd -cB auth admin
@@ -82,7 +94,8 @@ httpRoute:
   hostnames: [puppetboard.example.com]
 ```
 
-The route sends all paths to the Puppetboard service. With `mcp.enabled` the
+The route sends all paths to the Puppetboard service. As with the ingress,
+`networkPolicy.ingressFrom` must name the gateway's pods or namespace. With `mcp.enabled` the
 `hostnames` become MCP's allowed hosts unless `mcp.allowedHosts` is set.
 
 Details on the endpoints and the CIS mapping: [docs/API.md](../../docs/API.md), on the MCP tools: [docs/MCP.md](../../docs/MCP.md).
@@ -109,7 +122,8 @@ Details on the endpoints and the CIS mapping: [docs/API.md](../../docs/API.md), 
 | `service.type` / `.port` | `ClusterIP` / `80` | Service. |
 | `ingress.*` | disabled | Ingress with hosts, TLS and annotations. |
 | `httpRoute.enabled` / `.parentRefs` / `.hostnames` / `.annotations` | `false` / – / – / – | Gateway API HTTPRoute; `parentRefs` is required when enabled. |
-| `networkPolicy.enabled` | `false` | Ingress only on the HTTP port, egress only DNS and PuppetDB. |
+| `networkPolicy.enabled` | `false` | Ingress only on the HTTP port, egress only DNS and PuppetDB. Required with `ingress.enabled` or `httpRoute.enabled`. |
+| `networkPolicy.ingressFrom` / `.puppetdbTo` | – / – | Who may connect (required with ingress or HTTPRoute: the ingress controller or gateway); where PuppetDB is. |
 | `podDisruptionBudget.enabled` | `false` | PodDisruptionBudget (with `replicaCount` > 1). |
 | `podSecurityContext` / `securityContext` | non-root 10001, read-only root, no capabilities | Security contexts. |
 | `resources`, `livenessProbe`, `readinessProbe`, `nodeSelector`, `tolerations`, `affinity` | see values.yaml | Scheduling and health. |

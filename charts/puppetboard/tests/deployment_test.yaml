@@ -79,6 +79,8 @@ tests:
       httpRoute.enabled: true
       httpRoute.parentRefs: [{name: gw}]
       httpRoute.hostnames: [pb.internal.example.com]
+      networkPolicy.enabled: true
+      networkPolicy.ingressFrom: [{podSelector: {}}]
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env

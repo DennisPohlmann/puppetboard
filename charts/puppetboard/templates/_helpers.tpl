@@ -111,4 +111,8 @@ metadata:
 {{- if and .Values.httpRoute.enabled (not .Values.httpRoute.parentRefs) -}}
 {{- fail "puppetboard: httpRoute.enabled needs httpRoute.parentRefs (the Gateway to attach to)" -}}
 {{- end -}}
+{{- /* The Basic-Auth sits at the ingress or gateway: without a policy every pod in the cluster gets past it. */ -}}
+{{- if and (or .Values.ingress.enabled .Values.httpRoute.enabled) (not (and .Values.networkPolicy.enabled .Values.networkPolicy.ingressFrom)) -}}
+{{- fail "puppetboard: ingress and httpRoute need networkPolicy.enabled with networkPolicy.ingressFrom (the ingress controller or gateway), or other pods get past their authentication" -}}
+{{- end -}}
 {{- end -}}

@@ -173,9 +173,10 @@ httpRoute:
 
 networkPolicy:
   # -- Create a NetworkPolicy: ingress only on the HTTP port, egress only to
-  # DNS and PuppetDB's port.
+  # DNS and PuppetDB's port. Needed with ingress or httpRoute.
   enabled: false
   # -- Who may connect (list of NetworkPolicyPeer); empty: anyone in the cluster.
+  # Needed with ingress or httpRoute: only the ingress controller or gateway.
   ingressFrom: []
   # -- Where PuppetDB is (list of NetworkPolicyPeer); empty: anywhere on its port.
   puppetdbTo: []

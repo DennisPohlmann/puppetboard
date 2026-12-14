@@ -30,3 +30,30 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "puppetboard: httpRoute.enabled needs httpRoute.parentRefs (the Gateway to attach to)"
+  - it: refuses an ingress without a NetworkPolicy
+    set:
+      secretKey: x
+      puppetdb.tls.enabled: false
+      ingress.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "puppetboard: ingress and httpRoute need networkPolicy.enabled with networkPolicy.ingressFrom (the ingress controller or gateway), or other pods get past their authentication"
+  - it: refuses an HTTPRoute whose NetworkPolicy lets everyone in
+    set:
+      secretKey: x
+      puppetdb.tls.enabled: false
+      httpRoute.enabled: true
+      httpRoute.parentRefs: [{name: gw}]
+      networkPolicy.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "puppetboard: ingress and httpRoute need networkPolicy.enabled with networkPolicy.ingressFrom (the ingress controller or gateway), or other pods get past their authentication"
+  - it: accepts an ingress behind a NetworkPolicy
+    set:
+      secretKey: x
+      puppetdb.tls.enabled: false
+      ingress.enabled: true
+      networkPolicy.enabled: true
+      networkPolicy.ingressFrom: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}}]
+    asserts:
+      - notFailedTemplate: {}

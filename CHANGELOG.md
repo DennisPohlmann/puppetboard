@@ -10,6 +10,10 @@ All notable changes to this project will be documented in this file.
   (the classes cache) now run in a plain thread per job; the settings and their meaning are unchanged, only the
   `interval` trigger was ever documented and stays the one supported. The `SCHEDULER_LOCK_BIND_PORT` lock now holds
   for the life of the worker, so with several workers really only one runs the jobs.
+- Helm chart: with `ingress.enabled` or `httpRoute.enabled` the chart needs `networkPolicy.enabled` and a
+  `networkPolicy.ingressFrom` that names the ingress controller or gateway. Without it, any pod in the cluster
+  reached Puppetboard directly and got past the Basic-Auth at the ingress; `helm upgrade` now stops with a message
+  until it is set.
 
 **Fixed**
 
