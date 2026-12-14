@@ -261,3 +261,14 @@ def test_logo_is_sharp_with_an_outline():
     assert 'width: 37px;' in logo and 'height: 37px;' in logo
     assert logo.count('drop-shadow(') == 4
     assert '--outline: #8e8e93;' in _rule(css, '[data-theme="dark"] #main-menu > .title.item img')
+
+
+def test_environment_list_is_a_tidy_card():
+    # one thin line between the groups (All, favourites, the rest), none under every row
+    css = _css()
+    item = _rule(css, '.ui.select-environment.selection.dropdown .menu > .item')
+    assert 'border: 0 !important;' in item
+    assert 'border-top: 0.5px solid var(--color-border) !important;' in _rule(css, '.ui.select-environment.selection.dropdown .menu > .divider')
+    # names start in one column, favourites wear an orange star
+    assert 'width: 1.25em;' in _rule(css, '.ui.select-environment.selection.dropdown .menu > .item > i.icon')
+    assert 'color: var(--color-noop);' in _rule(css, '.ui.select-environment.selection.dropdown .menu > .item > i.star.icon')

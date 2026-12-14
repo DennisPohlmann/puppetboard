@@ -33,6 +33,7 @@ All notable changes to this project will be documented in this file.
 - Top bar: the logo and the name "Puppetboard" lead to the overview of the current environment.
 - Menu: a detail page marks its list, so a node page marks "Nodes" and a single report "Reports" (also facts,
   metrics, catalogs and classes).
+- Environment list: even rows, one thin line between All, the favourites and the rest, an orange favourite star.
 
 **Fixed**
 
