@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
   build backend, and checks it with `pip check`.
 - Release: the PyPI, image and chart workflows stop unless GitHub verified the signatures of the release tag and
   of the tagged commit as the repository owner's; a lightweight, unsigned or foreign-signed tag no longer publishes.
+- Look: square corners again (one 4 px radius for cards, tables, buttons and labels), square chart bars.
 
 **Fixed**
 

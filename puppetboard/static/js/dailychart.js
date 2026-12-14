@@ -91,10 +91,7 @@ jQuery(function ($) {
       size: {
         height: splitMode ? 200 : 130,
       },
-      // slightly rounded bar tops; quiet horizontal grid lines
-      bar: {
-        radius: {ratio: 0.1},
-      },
+      // square bar tops; quiet horizontal grid lines
       grid: {
         y: {show: true},
       },

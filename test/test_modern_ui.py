@@ -1,5 +1,6 @@
 """The modern look: system font, grouped surfaces, material top bar, solid status pills."""
 import json
+import re
 import shutil
 import subprocess  # nosec B404
 from pathlib import Path
@@ -68,7 +69,7 @@ def test_status_pills_are_solid_capsules():
     """Pills and non-zero counts keep the solid status colours from before the modern look."""
     css = _css()
     pill = _rule(css, '.status-row > .ui.label,\n.ui.label.status')
-    assert 'border-radius: 999px;' in pill
+    assert 'border-radius: var(--radius);' in pill
     assert 'background' not in pill and 'color:' not in pill
     assert 'color-mix(in srgb, var(--c)' not in css
     for selector, colour in [
@@ -85,7 +86,7 @@ def test_status_pills_are_solid_capsules():
 def test_cards_and_chart_switches():
     css = _css()
     card = _rule(css, '.ui.segment,\n.ui.message,\n.ui.cards > .card,\n.ui.card')
-    assert 'border-radius: 12px;' in card and 'box-shadow: none;' in card
+    assert 'border-radius: var(--radius);' in card and 'box-shadow: none;' in card
     seg = _rule(css, '.ui.buttons.daily-reports-chart-range-toggle,\n.ui.buttons.daily-reports-chart-mode-toggle')
     assert 'background: var(--color-fill);' in seg
     # no shine anywhere
@@ -105,9 +106,18 @@ def test_overview_number_bar_wraps_on_smaller_screens():
     assert '.number-bar > .failed b { color: var(--color-failed); }' in css
 
 
-def test_charts_rounded_bars_and_quiet_grid():
+def test_corners_are_square_ish():
+    # "wieder eckiger": one small radius everywhere, no pills, no rounded chart bars
+    css = _css()
+    assert '  --radius: 4px;' in _rule(css, ':root')
+    radii = re.findall(r'border-(?:\w+-)*radius: ([^;]+);', css)
+    assert set(radii) <= {'var(--radius)', 'var(--radius) !important', '0 0 var(--radius) var(--radius) !important',
+                          '0 !important', '50%', '3px'}, radii
+    assert 'radius' not in (JS / 'dailychart.js').read_text()
+
+
+def test_charts_square_bars_and_quiet_grid():
     daily = (JS / 'dailychart.js').read_text()
-    assert 'radius: {ratio: 0.1},' in daily
     assert 'y: {show: true},' in daily
     runtimes = (JS / 'runtimes.js').read_text()
     # still three lines per chart: Max, Average, Min
@@ -228,3 +238,4 @@ def test_page_jump_sits_next_to_the_pager_and_clear_of_the_scroll_button():
     assert 'padding-bottom: 4rem;' in phone
     # 16 px keeps iOS from zooming into the field
     assert 'font-size: 16px;' in phone
+

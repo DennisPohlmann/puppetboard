@@ -1,5 +1,7 @@
 /* ===== CSS Variables - Light Theme (default) ===== */
 :root {
+  /* one corner radius for menus, cards, tables, buttons and labels: square-ish, as before the modern look */
+  --radius: 4px;
   /* a strong ease-out for anything that enters or answers a press */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -667,7 +669,7 @@ a {
 .ui.select-environment.selection.dropdown .menu {
   background-color: var(--color-dropdown-bg) !important;
   border-color: var(--color-border) !important;
-  border-radius: 0 0 10px 10px !important;
+  border-radius: 0 0 var(--radius) var(--radius) !important;
 }
 
 .ui.select-environment.selection.dropdown .menu .item {
@@ -897,7 +899,7 @@ a {
 
 #main-menu > a.item {
   margin: 0.35em 0.1em;
-  border-radius: 7px;
+  border-radius: var(--radius);
   opacity: 0.85;
 }
 
@@ -924,7 +926,7 @@ a {
 
 /* environment as a grey pill with a green dot */
 #main-menu .ui.select-environment.selection.dropdown {
-  border-radius: 7px;
+  border-radius: var(--radius);
   box-shadow: none;
 }
 
@@ -991,10 +993,7 @@ a {
   background-color: var(--color-scroll-btn);
   text-align: center;
   color: var(--color-scroll-btn-text);
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
-  border-bottom-right-radius: 10px;
-  border-bottom-left-radius: 10px;
+  border-radius: var(--radius);
   /* only what changes: a 500 ms ease-in-out on "all" made it lag behind the scroll */
   transition: opacity 200ms var(--ease-out), visibility 200ms, background-color 150ms ease, transform 160ms var(--ease-out);
 }
@@ -1187,7 +1186,7 @@ td.code {
   padding: 0.5em;
   cursor: pointer;
   color: var(--color-text);
-  border-radius: 7px;
+  border-radius: var(--radius);
   opacity: 0.8;
   transition: opacity 0.2s ease, transform 160ms var(--ease-out);
 }
@@ -1502,7 +1501,7 @@ td.code {
 .ui.cards > .card,
 .ui.card {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius);
   box-shadow: none;
 }
 
@@ -1516,7 +1515,7 @@ td.code {
 .ui.table.table {
   background: var(--color-table-bg);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 
 .ui.table > thead > tr > th {
@@ -1542,26 +1541,26 @@ td.code {
 /* status pills and counts: capsule shape; the solid status colours stay from above */
 .status-row > .ui.label,
 .ui.label.status {
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-weight: 600;
 }
 
 .status-row > .ui.count.label {
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 
 /* segmented control: grey track, the chosen segment lifted */
 .ui.buttons.daily-reports-chart-range-toggle,
 .ui.buttons.daily-reports-chart-mode-toggle {
   padding: 2px;
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: var(--color-fill);
 }
 
 .ui.buttons.daily-reports-chart-range-toggle .button,
 .ui.buttons.daily-reports-chart-mode-toggle .button {
   border: 0;
-  border-radius: 7px !important;
+  border-radius: var(--radius) !important;
   background: transparent;
   color: var(--color-text);
   font-weight: 600;
@@ -1575,7 +1574,7 @@ td.code {
 }
 
 .ui.button {
-  border-radius: 8px;
+  border-radius: var(--radius);
   /* Fomantic's colour transitions plus the press */
   transition: opacity 0.1s ease, background-color 0.1s ease, color 0.1s ease, box-shadow 0.1s ease,
     background 0.1s ease, transform 160ms var(--ease-out);
@@ -1707,7 +1706,7 @@ a.number:hover {
 
 .node-chips .chip {
   padding: 0.25em 0.7em;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--color-fill);
   font-size: 0.8em;
   white-space: nowrap;
