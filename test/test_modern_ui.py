@@ -293,3 +293,4 @@ def test_breadcrumb_cuts_long_names():
 def test_facts_letter_groups_are_cards_in_dark_mode_too():
     # no page-coloured override: the groups keep the card surface like every other segment
     assert '.factlist .ui.segment' not in _css()
+    assert 'box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);' in _rule(_css(), '.ui.ribbon.label')

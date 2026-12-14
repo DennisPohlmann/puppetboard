@@ -39,6 +39,7 @@ All notable changes to this project will be documented in this file.
 - Radiator: the environment can be picked in its top bar, from the same list as on the other pages.
 - Detail pages (node, report, fact, catalog, class, metric) show a breadcrumb such as Overview › Nodes › node01,
   to get back to the list.
+- Facts page: the letters get a soft shadow under their label.
 
 **Fixed**
 
