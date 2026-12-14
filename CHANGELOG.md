@@ -39,6 +39,7 @@ All notable changes to this project will be documented in this file.
 
 **Fixed**
 
+- Reports list: a page past the end now reports the real total instead of 0, so the table can go to the last page.
 - The back-to-top button fades in 200 ms instead of half a second, scrolls with the browser's own smooth scrolling
   (an instant jump with reduced motion) and gives way slightly when pressed.
 - Helm chart: `httpRoute.enabled` without `httpRoute.parentRefs` now stops the installation instead of creating a

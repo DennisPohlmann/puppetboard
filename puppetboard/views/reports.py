@@ -121,9 +121,6 @@ def reports_ajax(env, node_name):
     # Convert metrics to relational dict
     metrics = {}
     for report in reports_events:
-        if total is None:
-            total = puppetdb.total
-
         metrics[report.hash_] = {}
         for m in report.metrics:
             if m['category'] not in metrics[report.hash_]:
@@ -131,7 +128,8 @@ def reports_ajax(env, node_name):
             metrics[report.hash_][m['category']][m['name']] = m['value']
 
     if total is None:
-        total = 0
+        # the query has run once the loop is through, also for a page past the end
+        total = puppetdb.total or 0
 
     return render_json(
         'reports.json.tpl',

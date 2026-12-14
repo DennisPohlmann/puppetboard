@@ -148,3 +148,14 @@ def test_reports_list_pager_with_page_jump(client, mock_puppetdb_environments):
     assert "var phone = window.matchMedia('(max-width: 767px)').matches;" in html
     assert ('"layout": {"bottomEnd": [{"paging": {"buttons": phone ? 5 : 7, "firstLast": !phone}}, '
             'tablePageJump]},') in html
+
+
+def test_json_report_page_past_the_end_keeps_the_total(client, mocker, mock_puppetdb_environments,
+                                                       mock_puppetdb_default_nodes):
+    # a linked page past the end: no rows, but the total lets the table go to the last page
+    dbquery = MockDbQuery({'reports': [[]]})
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+    app.puppetdb.last_total = 499
+    result = json.loads(client.get('/reports/json?draw=1&start=99900&length=100').data)
+    assert result['recordsTotal'] == 499
+    assert result['data'] == []
