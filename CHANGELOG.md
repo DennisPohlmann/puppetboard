@@ -26,6 +26,8 @@ All notable changes to this project will be documented in this file.
 - Node page: each graph sits in its own card, as on the overview; the daily chart has its title.
 - Look: a faint shadow under cards and tables, a little deeper under the pointer; cards rise 1 px on hover
   (not with reduced motion).
+- Look: text uses the platform's own font rendering (ClearType, subpixel) instead of grey antialiasing; Segoe UI
+  first on Windows.
 
 **Fixed**
 

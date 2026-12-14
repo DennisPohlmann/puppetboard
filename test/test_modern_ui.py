@@ -22,8 +22,11 @@ def _rule(css, selector):
 
 def test_system_font_with_lato_fallback():
     css = _css()
-    stack = '--font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Lato,'
+    stack = '--font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Text", "Helvetica Neue", Lato,'
     assert stack in css
+    # the platform's own text rendering (ClearType, subpixel), not Fomantic's grey antialiasing
+    body = _rule(css, 'body')
+    assert '-webkit-font-smoothing: auto;' in body and '-moz-osx-font-smoothing: auto;' in body
     # icons and code keep their own fonts
     assert ('body :not(i, .icon, pre, pre *, code, code *, kbd, samp, textarea, .code, '
             '.error_message, .error_message *) {') in css
