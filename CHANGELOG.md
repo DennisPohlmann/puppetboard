@@ -36,6 +36,7 @@ All notable changes to this project will be documented in this file.
   overview numbers count up in half a second, charts draw in 400 ms and the run strip grows in without a bounce.
   Buttons give way slightly when pressed. With the system setting for reduced motion nothing moves: cards only fade
   in, all at once, and charts draw at once.
+- Updated DataTables to 3.1.8.
 
 **Fixed**
 
