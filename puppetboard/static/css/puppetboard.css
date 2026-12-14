@@ -1658,6 +1658,12 @@ a.number:hover {
   padding: 1em;
 }
 
+/* node page: the graph cards stack in their column, as tall as their chart */
+.node-graphs .ui.segment.chart-card {
+  height: auto;
+  margin: 0 0 var(--gap);
+}
+
 .daily-reports-chart-toolbar > .ui.header {
   margin: 0 auto 0 0;
 }

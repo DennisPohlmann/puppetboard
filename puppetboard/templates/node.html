@@ -92,32 +92,34 @@
       </table>
     </div>
     {% if config.DAILY_REPORTS_CHART_ENABLED %}
-    <div class='column'>
+    <div class='column node-graphs'>
       <h1>Graphs</h1>
-      <div id="dailyReportsChartContainer" class="one column row">
-      <div class="daily-reports-chart-toolbar">
-        <div class="ui tiny buttons daily-reports-chart-range-toggle" aria-label="Daily reports chart range">
-          <button type="button" class="ui button" data-range-value="today">24 hours</button>
-          <button type="button" class="ui button" data-range-value="days">{{ config.DAILY_REPORTS_CHART_DAYS }} days</button>
+      {# cards as on the overview #}
+      <div id="dailyReportsChartContainer" class="ui segment chart-card">
+        <div class="daily-reports-chart-toolbar">
+          <h4 class="ui header">Daily reports</h4>
+          <div class="ui tiny buttons daily-reports-chart-range-toggle" aria-label="Daily reports chart range">
+            <button type="button" class="ui button" data-range-value="today">24 hours</button>
+            <button type="button" class="ui button" data-range-value="days">{{ config.DAILY_REPORTS_CHART_DAYS }} days</button>
+          </div>
+          <div class="ui tiny buttons daily-reports-chart-mode-toggle" aria-label="Daily reports chart mode">
+            <button type="button" class="ui button" data-chart-mode-value="stacked">Stacked</button>
+            <button type="button" class="ui button" data-chart-mode-value="split">Split</button>
+          </div>
         </div>
-        <div class="ui tiny buttons daily-reports-chart-mode-toggle" aria-label="Daily reports chart mode">
-          <button type="button" class="ui button" data-chart-mode-value="stacked">Stacked</button>
-          <button type="button" class="ui button" data-chart-mode-value="split">Split</button>
-        </div>
-      </div>
-      <div id="dailyReportsChart"
-           data-certname="{{node.name}}"
-           data-days="{{ config.DAILY_REPORTS_CHART_DAYS }}"
-           data-chart-mode="{{ config.DAILY_REPORTS_CHART_MODE }}"></div>
+        <div id="dailyReportsChart"
+             data-certname="{{node.name}}"
+             data-days="{{ config.DAILY_REPORTS_CHART_DAYS }}"
+             data-chart-mode="{{ config.DAILY_REPORTS_CHART_MODE }}"></div>
       </div>
       {# in the order of an agent run #}
       <div id="runTimesChartContainer">
-        <h4 class="ui header run-times-title">Fact generation time</h4>
-        <div class="run-times-chart" data-metric="fact_generation" data-certname="{{node.name}}"></div>
-        <h4 class="ui header run-times-title" title="Catalog retrieval time (compile and download)">Catalog retrieval time <span class="run-times-note">(compile and download)</span></h4>
-        <div class="run-times-chart" data-metric="config_retrieval" data-certname="{{node.name}}"></div>
-        <h4 class="ui header run-times-title">Catalog application time</h4>
-        <div class="run-times-chart" data-metric="catalog_application" data-certname="{{node.name}}"></div>
+        {%- for metric, title, note in [('fact_generation', 'Fact generation time', ''), ('config_retrieval', 'Catalog retrieval time', 'compile and download'), ('catalog_application', 'Catalog application time', '')] %}
+        <div class="ui segment chart-card">
+          <h4 class="ui header run-times-title"{% if note %} title="{{ title }} ({{ note }})"{% endif %}>{{ title }}{% if note %} <span class="run-times-note">({{ note }})</span>{% endif %}</h4>
+          <div class="run-times-chart" data-metric="{{ metric }}" data-certname="{{node.name}}"></div>
+        </div>
+        {%- endfor %}
       </div>
     </div>
     {% endif %}

@@ -79,6 +79,10 @@ def test_node_view(client, mocker,
     # in the order of an agent run, all for this node
     assert [c['data-metric'] for c in charts] == ['fact_generation', 'config_retrieval', 'catalog_application']
     assert all(c['data-certname'] for c in charts)
+    # every graph sits in a card, as on the overview
+    assert all('chart-card' in c.parent['class'] for c in charts)
+    assert soup.select_one('.node-graphs #dailyReportsChartContainer')
+    assert 'chart-card' in soup.select_one('#dailyReportsChartContainer')['class']
     # Details next to Graphs, Reports next to Facts
     rows = [[h.get_text() for h in row.select('h1')] for row in soup.select('.ui.grid > .row')]
     assert rows == [['Details', 'Graphs'], ['Reports', 'Facts']]

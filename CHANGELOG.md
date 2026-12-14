@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
   of the tagged commit as the repository owner's; a lightweight, unsigned or foreign-signed tag no longer publishes.
 - Look: square corners again (one 4 px radius for cards, tables, buttons and labels), square chart bars.
 - Overview: the same gap between all cards, across and down; the environment selector no longer touches the edge.
+- Node page: each graph sits in its own card, as on the overview; the daily chart has its title.
 
 **Fixed**
 
