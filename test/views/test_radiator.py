@@ -29,6 +29,10 @@ def test_radiator_view(client, mocker,
     total = soup.find(class_='total')
 
     assert '10' in total.text
+    # the environment can be picked here as on the other pages; the current one is selected
+    options = soup.select('.radiator_bar select.env option')
+    assert options[0].get_text() == 'All Environments' and options[0]['value'] == '/*/radiator'
+    assert [o.get_text() for o in options if o.has_attr('selected')] == ['production']
 
 
 def test_radiator_view_all(client, mocker,
@@ -187,7 +191,7 @@ def test_radiator_keeps_its_rows_with_the_bar_behind_the_name(client, mocker,
     # top bar: environment and clock, no countdown without a refresh rate
     bar = soup.select_one('.radiator_bar')
     assert bar['data-refresh'] == '0'
-    assert bar.select_one('.env').get_text() == 'production'
+    assert bar.select_one('.env option[selected]').get_text() == 'production'
     assert bar.select_one('#radiator-clock') is not None
     assert soup.select_one('.countdown') is None and soup.select_one('.radiator_progress') is None
     assert soup.find('meta', attrs={'http-equiv': 'refresh'}) is None

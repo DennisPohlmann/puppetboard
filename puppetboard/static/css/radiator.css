@@ -26,7 +26,9 @@ body.radiator_controller {font-size:1000%;line-height:1;font-family:-apple-syste
 .radiator_bar {display:flex;align-items:center;gap:12px;padding:8px 20px;font-size:18px;line-height:26px;color:var(--radiator-muted);background:var(--radiator-surface);border-bottom:1px solid var(--radiator-border);}
 .radiator_bar img {width:26px;height:26px;}
 .radiator_bar b {color:#fff;font-weight:600;}
-.radiator_bar .env {padding:0 10px;border-radius:4px;background:#7676803d;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.radiator_bar .env {field-sizing:content;max-width:40%;padding:0 1.4em 0 10px;font:inherit;border:0;appearance:none;-webkit-appearance:none;cursor:pointer;background:#7676803d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 0.5em center;background-size:0.6em;border-radius:4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.radiator_bar .env option {color:#000;background:#fff;}
+.radiator_bar .env:focus-visible {outline:2px solid #fff;outline-offset:2px;}
 .radiator_bar .spacer {flex:1;}
 .radiator_bar .countdown {white-space:nowrap;font-variant-numeric:tabular-nums;}
 .radiator_bar .clock {color:#fff;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;}

@@ -104,5 +104,6 @@ def radiator(env):
         'radiator.html',
         stats=stats,
         total=num_nodes,
+        envs=envs,
         current_env=env,
     )

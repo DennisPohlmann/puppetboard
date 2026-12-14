@@ -29,6 +29,8 @@ function radiatorTick(now, loadedAt, refresh) {
 
 $(document).ready(function() {
     $(window).on('resize', resizeMe).trigger('resize');
+    // another environment: its radiator
+    $(".radiator_bar select.env").on("change", function () { window.location.href = this.value; });
     var loadedAt = new Date();
     var refresh = parseInt($(".radiator_bar").data("refresh"), 10) || 0;
     var tick = function () {

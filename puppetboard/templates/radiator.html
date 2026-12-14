@@ -21,7 +21,12 @@
     <div class='radiator_bar' data-refresh='{{ config.REFRESH_RATE }}'>
         <img src="{{ url_for('static', filename='favicon.svg') }}" alt="">
         <b>Radiator</b>
-        <span class='env'>{{ 'All Environments' if current_env == '*' else current_env }}</span>
+        {# the same environments as the menu of the other pages: All, the favourites, the rest #}
+        <select class='env' aria-label='Environment' title="{{ 'All Environments' if current_env == '*' else current_env }}">
+            {%- for env_name, env in envs.items() %}
+            <option value="{{ env.url }}"{% if env_name == current_env or (current_env == '*' and env_name == 'All Environments') %} selected{% endif %}>{{ env_name }}</option>
+            {%- endfor %}
+        </select>
         <span class='spacer'></span>
         {%- if config.REFRESH_RATE > 0 %}
         <span class='countdown'>refresh in <span id='radiator-left'>{{ config.REFRESH_RATE }}</span> s</span>
