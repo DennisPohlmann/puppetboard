@@ -17,7 +17,6 @@
         forceDarkModeState: dark ? 'dark' : 'light',
         hideDarkModeToggle: true,
         hideClientButton: true,
-        hideTestRequestButton: true,
         withDefaultFonts: false,
         telemetry: false,
         showDeveloperTools: 'never',

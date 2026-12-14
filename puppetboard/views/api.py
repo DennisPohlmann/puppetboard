@@ -111,7 +111,7 @@ def openapi():
 
 @api.route('/docs')
 def docs():
-    """Scalar reference of openapi.json, all assets local, no request sending."""
+    """Scalar reference of openapi.json, all assets local; test requests go to this origin only."""
     if not app.config['API_DOCS']:
         abort(404)
     response = app.make_response(render_template('api_docs.html'))

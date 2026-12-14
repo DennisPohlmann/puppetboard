@@ -195,9 +195,11 @@ def test_docs_page_is_local_and_locked_down(api_client):
 def test_docs_assets_are_shipped(client):
     assert client.get('/static/libs/scalar/standalone.js').status_code == 200
     js = client.get('/static/js/api-docs.js').get_data(as_text=True)
-    for option in ('hideTestRequestButton: true', 'hideClientButton: true', 'telemetry: false',
+    for option in ('hideClientButton: true', 'telemetry: false',
                    'withDefaultFonts: false', 'agent: { disabled: true }'):
         assert option in js
+    # "Test Request" is on: it may only send to this Puppetboard, never through Scalar's proxy
+    assert 'hideTestRequestButton' not in js and 'proxy' not in js
     # content instead of url: Scalar shows "Open in ChatGPT/Claude/..." only for a document loaded by url
     assert 'content: doc' in js and 'url:' not in js
 

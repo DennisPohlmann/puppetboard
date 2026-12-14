@@ -24,6 +24,8 @@ All notable changes to this project will be documented in this file.
 
 **Fixed**
 
+- API reference: the "Test Request" button is back. It sends the request only to this Puppetboard (same origin,
+  with the proxy's Basic-Auth), never through Scalar's request proxy.
 - The API reference is also reachable under `/doc`, which leads to `/api/v1/docs` when `ENABLE_API` and `API_DOCS`
   are on. A Puppet environment named `doc` keeps its overview there, and without the reference `/doc` answers as
   before.

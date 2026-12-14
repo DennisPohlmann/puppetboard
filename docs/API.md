@@ -38,9 +38,12 @@ light or dark theme and is locked down:
 
 * Scalar is shipped in `puppetboard/static/libs/scalar/`; the page loads
   nothing from other hosts (no CDN, no fonts, no telemetry).
-* No "Test Request" button, no API client, no AI agent, no MCP generator and
-  no "Open in ChatGPT/Claude/..." links: the page reads `openapi.json` itself
-  and hands the document to Scalar, so Scalar never sees the address of your
+* "Test Request" sends the example request straight to this Puppetboard
+  (same origin, your browser adds the proxy's Basic-Auth), never through
+  Scalar's request proxy; the API is read-only and rate limited.
+* No API client button, no AI agent, no MCP generator and no "Open in
+  ChatGPT/Claude/..." links: the page reads `openapi.json` itself and hands
+  the document to Scalar, so Scalar never sees the address of your
   Puppetboard.
 * `Content-Security-Policy` allows scripts, styles and requests from the own
   origin only (`style-src` also needs `'unsafe-inline'` for Scalar's
