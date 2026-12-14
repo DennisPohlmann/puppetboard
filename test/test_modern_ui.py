@@ -294,3 +294,15 @@ def test_facts_letter_groups_are_cards_in_dark_mode_too():
     # no page-coloured override: the groups keep the card surface like every other segment
     assert '.factlist .ui.segment' not in _css()
     assert 'box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);' in _rule(_css(), '.ui.ribbon.label')
+
+
+def test_table_pager_is_a_segmented_control_hidden_with_one_page():
+    css = _css()
+    menu = _rule(css, '.dt-paging .ui.pagination.menu')
+    assert 'background: var(--color-fill);' in menu and 'border: 0;' in menu
+    assert 'background: var(--color-segment-active);' in _rule(
+        css, '.dt-paging .ui.pagination.menu .dt-paging-button.item.active')
+    # one look in both themes: no dark-only pager overrides left
+    assert '[data-theme="dark"] .dt-paging' not in css and '[data-theme="dark"] .dt-container .dt-paging' not in css
+    # a table with one page shows neither pager nor jump box
+    assert '$(table.table().container()).find(".dt-paging").toggle(info.pages > 1)' in (JS / 'utils.js').read_text()

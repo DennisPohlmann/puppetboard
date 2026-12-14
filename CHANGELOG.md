@@ -40,6 +40,8 @@ All notable changes to this project will be documented in this file.
 - Detail pages (node, report, fact, catalog, class, metric) show a breadcrumb such as Overview › Nodes › node01,
   to get back to the list.
 - Facts page: the letters get a soft shadow under their label.
+- Tables: the pager is a segmented control like the chart toggles, in both themes (no white frame in dark
+  mode); a table with one page shows no pager.
 
 **Fixed**
 

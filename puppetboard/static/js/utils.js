@@ -285,7 +285,9 @@ function tablePageJump(settings) {
   })
   table.on("draw.dt", function () {
     const info = table.page.info()
+    // one page: no pager and no jump box, there is nowhere to go
     form.toggle(info.pages > 1)
+    $(table.table().container()).find(".dt-paging").toggle(info.pages > 1)
     input.val(info.page + 1).attr("max", info.pages)
     form.find(".dt-page-total").text("of " + info.pages.toLocaleString("en"))
   })

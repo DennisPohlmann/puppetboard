@@ -340,31 +340,6 @@
   opacity: 0.85 !important;
 }
 
-/* DataTables pagination dark mode */
-[data-theme="dark"] .dt-paging .dt-paging-button {
-  color: var(--color-text) !important;
-  background-color: var(--color-table-bg) !important;
-  border-color: var(--color-border) !important;
-}
-
-[data-theme="dark"] .dt-paging .dt-paging-button:hover {
-  color: var(--color-text) !important;
-  background-color: var(--color-bg-secondary) !important;
-  border-color: var(--color-border) !important;
-}
-
-[data-theme="dark"] .dt-paging .dt-paging-button.current,
-[data-theme="dark"] .dt-paging .dt-paging-button.active {
-  color: #fff !important;
-  background: var(--color-darkblue) !important;
-  border-color: var(--color-darkblue) !important;
-}
-
-[data-theme="dark"] .dt-paging .dt-paging-button.disabled {
-  color: var(--color-text-muted) !important;
-  background-color: var(--color-table-bg) !important;
-}
-
 /* List bullet / ordered-list marker visibility in dark mode
    Fomantic UI resets ul/ol colour to rgba(0,0,0,.87); override that here */
 [data-theme="dark"] ul,
@@ -582,24 +557,8 @@
   border-color: var(--color-border);
 }
 
-[data-theme="dark"] .dt-container .dt-info,
-[data-theme="dark"] .dt-container .dt-paging {
+[data-theme="dark"] .dt-container .dt-info {
   color: var(--color-text);
-}
-
-[data-theme="dark"] .dt-container .dt-paging .dt-paging-button {
-  color: var(--color-text) !important;
-}
-
-[data-theme="dark"] .dt-container .dt-paging .dt-paging-button:hover {
-  background: var(--color-bg-secondary) !important;
-  color: var(--color-text) !important;
-}
-
-[data-theme="dark"] .dt-container .dt-paging .dt-paging-button.current,
-[data-theme="dark"] .dt-container .dt-paging .dt-paging-button.active {
-  background: var(--color-darkblue) !important;
-  color: #fff !important;
 }
 
 /* ===== Base Styles ===== */
@@ -1641,6 +1600,46 @@ td.code {
 
 .status-row > .ui.count.label {
   border-radius: var(--radius);
+}
+
+/* table pager: the same segmented control as the chart toggles, in both themes */
+.dt-paging .ui.pagination.menu {
+  min-height: 0;
+  padding: 2px;
+  gap: 2px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-fill);
+  box-shadow: none;
+}
+
+.dt-paging .ui.pagination.menu .dt-paging-button.item {
+  min-width: 2.4em;
+  justify-content: center;
+  padding: 0.55em 0.8em;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.dt-paging .ui.pagination.menu .dt-paging-button.item::before {
+  display: none;
+}
+
+.dt-paging .ui.pagination.menu .dt-paging-button.item:not(.disabled):not(.active):hover {
+  background: var(--color-segment-active);
+}
+
+.dt-paging .ui.pagination.menu .dt-paging-button.item.active {
+  background: var(--color-segment-active);
+  color: var(--color-text);
+  box-shadow: 0 3px 8px #0000001f, 0 3px 1px #0000000a;
+}
+
+.dt-paging .ui.pagination.menu .dt-paging-button.item.disabled {
+  background: transparent;
+  color: var(--color-text-muted);
 }
 
 /* segmented control: grey track, the chosen segment lifted */
