@@ -37,6 +37,7 @@ All notable changes to this project will be documented in this file.
   Buttons give way slightly when pressed. With the system setting for reduced motion nothing moves: cards only fade
   in, all at once, and charts draw at once.
 - Updated DataTables to 3.1.8.
+- Updated the Scalar API reference on `/api/v1/docs` from 1.87.1 to 1.88.0.
 
 **Fixed**
 
