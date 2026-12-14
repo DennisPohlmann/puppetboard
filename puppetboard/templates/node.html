@@ -59,7 +59,8 @@
   {# Details and the report list next to the graphs, the facts below over the full width #}
   <div class='row'>
     <div class='column'>
-      <h1>Details</h1>
+      <section class="ui segment panel">
+      <h1 class="panel-header">Details</h1>
       <table class="ui very basic very compact table">
         <tbody>
           <tr>
@@ -86,7 +87,9 @@
           </tr>
         </tbody>
       </table>
-      <h1>Reports</h1>
+      </section>
+      <section class="ui segment panel">
+      <h1 class="panel-header">Reports</h1>
       <table id="reports_table" class='ui very basic very compact very-compact table stackable'>
         <thead>
           <tr>
@@ -98,11 +101,13 @@
         <tbody>
         </tbody>
       </table>
-      <a href="{{url_for('reports', env=current_env, node_name=node.name)}}">Show All</a>
+      <a class="panel-footer" href="{{url_for('reports', env=current_env, node_name=node.name)}}">Show All</a>
+      </section>
     </div>
     {% if config.DAILY_REPORTS_CHART_ENABLED %}
     <div class='column node-graphs'>
-      <h1>Graphs</h1>
+      <section class="ui segment panel">
+      <h1 class="panel-header">Graphs</h1>
       {# cards as on the overview #}
       <div id="dailyReportsChartContainer" class="ui segment chart-card">
         <div class="daily-reports-chart-toolbar">
@@ -130,12 +135,14 @@
         </div>
         {%- endfor %}
       </div>
+      </section>
     </div>
     {% endif %}
   </div>
   <div class='one column row'>
     <div class='column' id="facts">
-      <h1>Facts</h1>
+      <section class="ui segment panel">
+      <h1 class="panel-header">Facts</h1>
       <table id="facts_table" class='ui fixed very basic very compact very-compact table stackable'>
         <thead>
           <tr>
@@ -146,6 +153,7 @@
         <tbody>
         </tbody>
       </table>
+      </section>
     </div>
   </div>
 </div>

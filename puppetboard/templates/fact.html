@@ -60,7 +60,8 @@ try {
 {% if render_graph %}
 <div id="factChart" width="300" height="300"></div>
 {% endif %}
-<h1>
+<section class="ui segment panel">
+<h1 class="panel-header">
   {{ fact }}
   {% if is_structured %}<span style="color: #999; font-size: 0.7em; font-weight: normal;">(structured fact)</span>{% endif %}
   {% if value %} : <span id="value"></span>{% endif %}
@@ -75,4 +76,5 @@ try {
   <tbody>
   </tbody>
 </table>
+</section>
 {% endblock content %}

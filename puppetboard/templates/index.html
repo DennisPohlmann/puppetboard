@@ -68,8 +68,9 @@
   {% endif %}
   <div class="one column row">
     <div class="column">
+      <section class="ui segment panel">
       {% if nodes %}
-      <h2>Nodes, except with status unchanged ({{nodes|length}})</h2>
+      <h2 class="panel-header">Nodes, except with status unchanged ({{nodes|length}})</h2>
       <table
         id="main-table"
         class='ui very basic very compact very-compact node-list table'
@@ -116,11 +117,12 @@
         </tbody>
       </table>
       {% else %}
-      <h2>Nodes, except with status unchanged</h2>
+      <h2 class="panel-header">Nodes, except with status unchanged</h2>
       <div class="ui info message">
         Nothing seems to be changing.
       </div>
       {% endif %}
+      </section>
     </div>
   </div>
 </div>

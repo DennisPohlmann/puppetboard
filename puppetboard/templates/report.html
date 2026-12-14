@@ -6,7 +6,8 @@
 
 <p>Scroll to: <a href="#logs">Logs</a>, <a href="#events">Events</a>, <a href="#metrics">Metrics</a>.</p>
 
-<h1>Summary</h1>
+<section class="ui segment panel">
+<h1 class="panel-header">Summary</h1>
 <table class='ui basic table'>
   <thead>
     <tr>
@@ -35,8 +36,10 @@
     </tr>
   </tbody>
 </table>
+</section>
 
-<h1 id="logs">Logs</h1>
+<section class="ui segment panel">
+<h1 id="logs" class="panel-header">Logs</h1>
 {{ macros.checkbox_toggle("friendly", current_show_error_as, "friendly", "raw", "Friendly error messages") }}
 <table id="logs_table" class='ui basic compact table'>
   <thead>
@@ -53,8 +56,10 @@
   <tbody>
   </tbody>
 </table>
+</section>
 
-<h1 id="events">Events</h1>
+<section class="ui segment panel">
+<h1 id="events" class="panel-header">Events</h1>
 <table id="events_table" class='ui basic compact table'>
   <thead>
     <tr>
@@ -67,8 +72,10 @@
   <tbody>
   </tbody>
 </table>
+</section>
 
-<h1 id="metrics">Metrics</h1>
+<section class="ui segment panel">
+<h1 id="metrics" class="panel-header">Metrics</h1>
 <table class="ui basic table compact">
   <thead>
     <tr>
@@ -87,6 +94,7 @@
     {% endfor %}
   </tbody>
 </table>
+</section>
 
 {% endblock content %}
 

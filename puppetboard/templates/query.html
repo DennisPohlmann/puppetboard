@@ -2,7 +2,8 @@
 {% import '_macros.html' as macros %}
 
 {% block content %}
-<h2>Compose</h2>
+<section class="ui segment panel">
+<h2 class="panel-header">Compose</h2>
 {% with messages = get_flashed_messages(with_categories=true) %}
 {% if messages %}
 {% for category, message in messages %}
@@ -76,6 +77,7 @@
     </div>
   </form>
 </div>
+</section>
 
 <script type="text/javascript">
   $(document).ready(function() {
@@ -130,7 +132,8 @@
 
 <div class="row">
  <div class="span12">
-  <h2 id="results_header">Result</h2>
+  <section class="ui segment panel">
+  <h2 id="results_header" class="panel-header">Result</h2>
 
   {% if result %}
     <p id="number_of_results" class="info_message">Number of results: {{ result | length }}</p>
@@ -172,6 +175,7 @@
     </div>
 
   {% endif %}
+  </section>
 
  </div>
 </div>

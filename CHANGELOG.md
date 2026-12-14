@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
 
 **Changed**
 
+- Section headings are the header row of their box instead of a title above it (overview node list, node page
+  Details/Graphs/Reports/Facts, report, catalog, class, fact, metric and query pages). Search, pager and "Show All"
+  sit inside the box too.
 - Fact chart: a donut by default (`GRAPH_TYPE = 'pie'` keeps the full pie) with small gaps between the slices, a soft
   shadow, the node count in the middle and white percentages that stay readable on every slice colour.
 - Node page: the status label sits right of the certname and the fact chips below it are gone (the Details table

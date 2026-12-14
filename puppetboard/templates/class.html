@@ -2,7 +2,8 @@
 {% import '_macros.html' as macros %}
 {% block breadcrumb %}{{ macros.breadcrumb([("Classes", url_for('classes', env=current_env)), (class_name, None)]) }}{% endblock breadcrumb %}
 {% block content %}
-<h1 id="class_name">{{ class_name }}</h1>
+<section class="ui segment panel">
+<h1 id="class_name" class="panel-header">{{ class_name }}</h1>
 <table id="class_table" class='ui fixed compact very basic sortable table'>
   <thead>
     <tr>
@@ -14,6 +15,7 @@
   <tbody class="searchable">
   </tbody>
 </table>
+</section>
 {% endblock content %}
 {% block onload_script %}
 {% macro extra_options(caller) %}
