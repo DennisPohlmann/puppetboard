@@ -85,7 +85,7 @@ SECRET_KEY = 'output of: openssl rand -hex 32'
 | Setting | Default | Meaning |
 |---|---|---|
 | `GRAPH_FACTS` | `architecture`, `clientversion`, `domain`, `osfamily`, `puppetversion`, … | Facts that get a chart on their fact page. Unique or structured facts make poor charts. |
-| `GRAPH_TYPE` | `pie` | `pie` or `donut` ([billboard.js](https://naver.github.io/billboard.js/demo/)). |
+| `GRAPH_TYPE` | `donut` | Fact chart: `donut` (with the node count in the middle) or `pie` ([billboard.js](https://naver.github.io/billboard.js/demo/)). |
 | `INVENTORY_FACTS` | Hostname, IP Address, OS, Architecture, Kernel Version, Puppet Version | Columns of the inventory page as `(header, fact)` pairs; a dotted name reads into a structured fact. Missing facts show `undef`. |
 | `INVENTORY_FACT_TEMPLATES` | links `trusted` to the node, formats `os` | Jinja template per fact name for the inventory cells. |
 

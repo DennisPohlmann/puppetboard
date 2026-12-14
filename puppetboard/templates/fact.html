@@ -24,12 +24,17 @@ table.on('xhr', function(e, settings, json){
   if (otherdata.length > 0) {
     realdata.push(["other", otherdata.reduce(function(a,b){return a + b[1];},0)]);
   }
+  var total = realdata.reduce(function(a, b) { return a + b[1]; }, 0);
   bb.generate({
     bindto: '#factChart',
     data: {
         columns: realdata,
-        type : '{{config.GRAPH_TYPE|default('pie')}}',
+        type : '{{config.GRAPH_TYPE|default('donut')}}',
     },
+    // slices a little apart with round corners; the depth comes from the CSS shadow
+    pie: {padAngle: 0.02, cornerRadius: 3, innerRadius: 0},
+    donut: {padAngle: 0.02, width: 46, title: total.toLocaleString('en') + ' nodes', label: {threshold: 0.06}},
+    transition: {duration: chartDuration()},
     tooltip: {
         format: {
             value: function(value, ratio, id) {

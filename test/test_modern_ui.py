@@ -306,3 +306,14 @@ def test_table_pager_is_a_segmented_control_hidden_with_one_page():
     assert '[data-theme="dark"] .dt-paging' not in css and '[data-theme="dark"] .dt-container .dt-paging' not in css
     # a table with one page shows neither pager nor jump box
     assert '$(table.table().container()).find(".dt-paging").toggle(info.pages > 1)' in (JS / 'utils.js').read_text()
+
+
+def test_fact_chart_is_a_donut_with_depth_and_readable_labels():
+    from puppetboard import default_settings
+    assert default_settings.GRAPH_TYPE == 'donut'
+    fact = (Path(__file__).parent.parent / 'puppetboard' / 'templates' / 'fact.html').read_text()
+    assert "type : '{{config.GRAPH_TYPE|default('donut')}}'," in fact
+    assert "title: total.toLocaleString('en') + ' nodes'" in fact
+    css = _css()
+    assert 'filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));' in _rule(css, '#factChart .bb-chart-arcs')
+    assert 'fill: #fff !important;' in _rule(css, '#factChart .bb-chart-arc text')

@@ -2002,3 +2002,24 @@ td.code {
 .ui.ribbon.label {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
+
+/* fact chart: the ring stands off the page with a soft shadow and a light edge, without faking a 3D tilt */
+#factChart .bb-chart-arcs {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+}
+
+#factChart .bb-chart-arc path {
+  stroke: var(--color-surface);
+  stroke-width: 1px;
+}
+
+#factChart .bb-chart-arcs-title {
+  font-size: 1.1em;
+  font-weight: 600;
+  fill: var(--color-text);
+}
+
+#factChart .bb-chart-arc text {
+  fill: #fff !important;
+  font-weight: 600;
+}
