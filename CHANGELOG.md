@@ -19,6 +19,8 @@ All notable changes to this project will be documented in this file.
   uploads that build. `poetry-core` is pinned in `pyproject.toml`.
 - Container image: installs only `requirements-image.txt`, a lock with hashes of every runtime package and the
   build backend, and checks it with `pip check`.
+- Release: the PyPI, image and chart workflows stop unless GitHub verified the signatures of the release tag and
+  of the tagged commit as the repository owner's; a lightweight, unsigned or foreign-signed tag no longer publishes.
 
 **Fixed**
 

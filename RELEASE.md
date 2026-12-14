@@ -16,8 +16,10 @@ A release needs Dennis' explicit "RELEASE GO" and a passed security gate.
    ```
 
 The tag starts three workflows. Each first checks that the tagged commit is
-on `main` and that the tag matches the version in `pyproject.toml`, and stops
-otherwise:
+on `main`, that GitHub verified the signatures of the tag and of the commit
+as the repository owner's (`.github/scripts/verify_release_tag.sh`; the SSH
+key must be registered on GitHub as a signing key) and that the tag matches the version in
+`pyproject.toml`, and stops otherwise:
 
 - `publish-to-pypi.yml` checks that the tag matches the version in
   `pyproject.toml`, runs the unit tests and builds the package in a job
