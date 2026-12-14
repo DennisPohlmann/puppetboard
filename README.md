@@ -52,7 +52,7 @@ Compose examples.
 - **Node details:** the node page shows FQDN, IP address, operating system, Puppet version, virtualization,
   CPUs, memory, uptime and kernel from the facts.
 - **A calmer look:** system font, white panels on a light grey page (dark in dark mode), an overview with one
-  number bar and chart cards, a node page head with status, key facts and the last 24 runs; motion that stays
+  number bar and chart cards, a node page head with certname, status and the last 24 runs; motion that stays
   still with the system setting for reduced motion.
 - **Linkable table pages:** page and page size of the big tables are in the URL, and "Page [n] of N" jumps to any
   page; a table with one page shows no pager.
