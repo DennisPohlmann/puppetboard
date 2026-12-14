@@ -17,7 +17,7 @@
     <div class="column">
       <div class="ui segment number-bar">
         {%- for status, label in [('failed', 'failed'), ('noop', 'pending'), ('changed', 'changed'), ('unchanged', 'unchanged'), ('unreported', 'unreported')] %}
-        <a class="number {{ status }}" href="{{url_for('nodes', env=current_env, status=status)}}"
+        <a class="number {{ status }}{% if not stats[status] %} zero{% endif %}" href="{{url_for('nodes', env=current_env, status=status)}}"
            title="{% if status == 'unreported' %}unreported in the last {{ config.UNRESPONSIVE_HOURS }} hours{% else %}nodes with status {{ label }}{% endif %}">
           <b data-count="{{ stats[status] }}">{{ stats[status] }}</b>
           <span>{{ label }}</span>

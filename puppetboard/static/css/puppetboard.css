@@ -1660,10 +1660,11 @@ td.code {
 }
 
 .number-bar > .number {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.1em;
-  padding: 0.8em 1em;
+  gap: 0.25em;
+  padding: 1em 1.1em 0.9em;
   border-left: 0.5px solid var(--color-border);
   color: var(--color-text);
 }
@@ -1673,25 +1674,59 @@ td.code {
 }
 
 .number-bar > .number b {
-  font-size: 1.75em;
+  font-size: 2em;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
 .number-bar > .number span {
-  font-size: 0.8em;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
-.number-bar > .failed b { color: var(--color-failed); }
-.number-bar > .noop b { color: var(--color-noop); }
-.number-bar > .changed b { color: var(--color-changed); }
-.number-bar > .unchanged b { color: var(--color-unchanged); }
-.number-bar > .unreported b { color: var(--color-unreported); }
+/* status tiles: a stripe and a faint wash in their colour; a zero steps back so the counts that matter stand out */
+.number-bar > .failed { --status: var(--color-failed); }
+.number-bar > .noop { --status: var(--color-noop); }
+.number-bar > .changed { --status: var(--color-changed); }
+.number-bar > .unchanged { --status: var(--color-unchanged); }
+.number-bar > .unreported { --status: var(--color-unreported); }
 
-a.number:hover {
-  background: var(--color-fill);
+.number-bar > a.number {
+  background: color-mix(in srgb, var(--status) 6%, transparent);
+  transition: background-color 150ms ease;
+}
+
+.number-bar > a.number::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--status);
+}
+
+.number-bar > a.number b {
+  color: var(--status);
+}
+
+.number-bar > a.number.zero {
+  background: transparent;
+}
+
+.number-bar > a.number.zero::before {
+  opacity: 0.3;
+}
+
+.number-bar > a.number.zero b {
+  color: var(--color-text-muted);
+}
+
+.number-bar > a.number:hover {
+  background: color-mix(in srgb, var(--status) 14%, transparent);
 }
 
 /* charts sit in cards; the title leads the toolbar */

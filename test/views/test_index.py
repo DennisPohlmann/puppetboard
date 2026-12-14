@@ -48,6 +48,8 @@ def test_get_index(client, mocker,
     assert links == ['/nodes?status=' + s for s in ('failed', 'noop', 'changed', 'unchanged', 'unreported')]
     assert all(n.b['data-count'] == n.b.get_text() for n in numbers)
     assert 'unreported in the last' in numbers[4]['title']
+    # only the zero counts are marked, so they can step back
+    assert [('zero' in n['class']) for n in numbers[:5]] == [n.b.get_text() == '0' for n in numbers[:5]]
     # every chart sits in a card; each run time chart has its "latest" line right above it
     assert soup.select_one('#dailyReportsChartContainer.ui.segment.chart-card .daily-reports-chart-toolbar h4').get_text() == 'Daily reports'
     for chart in soup.select('.run-times-chart'):

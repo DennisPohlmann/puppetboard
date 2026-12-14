@@ -111,7 +111,10 @@ def test_overview_number_bar_wraps_on_smaller_screens():
     assert small.startswith('\n    grid-template-columns: repeat(4, minmax(0, 1fr));')
     phone = css.split('@media only screen and (max-width: 767px) {\n  .ui.segment.number-bar {')[1]
     assert phone.startswith('\n    grid-template-columns: repeat(2, minmax(0, 1fr));')
-    assert '.number-bar > .failed b { color: var(--color-failed); }' in css
+    assert '.number-bar > .failed { --status: var(--color-failed); }' in css
+    # a status stripe on top; a zero count steps back
+    assert 'background: var(--status);' in _rule(css, '.number-bar > a.number::before')
+    assert 'color: var(--color-text-muted);' in _rule(css, '.number-bar > a.number.zero b')
 
 
 def test_corners_are_square_ish():
