@@ -48,6 +48,11 @@ Compose examples.
   application time next to the node details.
 - **Node details:** the node page shows FQDN, IP address, operating system, Puppet version, virtualization,
   CPUs, memory, uptime and kernel from the facts.
+- **A calmer look:** system font, white panels on a light grey page (dark in dark mode), an overview with one
+  number bar and chart cards, a node page head with status, key facts and the last 24 runs; motion that stays
+  still with the system setting for reduced motion.
+- **Linkable table pages:** page and page size of the big tables are in the URL, and "Page [n] of N" jumps to any
+  page.
 - **Usable on phones:** the menu folds away, tables turn into cards and node lists stack, desktop stays as it was.
 - **Current libraries:** DataTables, Fomantic-UI, jQuery, billboard.js and the Python dependencies kept up
   to date; Python 3.12 to 3.15.
