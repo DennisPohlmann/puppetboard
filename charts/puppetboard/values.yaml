@@ -71,7 +71,7 @@ api:
   enabled: false
   # -- Requests per minute and client (API and MCP each), 0 = off.
   rateLimit: 120
-  # -- Scalar API reference under /api/v1/docs (only with enabled).
+  # -- Scalar API reference under /api/v1/docs, also reachable as /doc (only with enabled).
   docs: true
 
 mcp:
