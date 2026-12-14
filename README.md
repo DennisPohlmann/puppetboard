@@ -40,8 +40,9 @@ Compose examples.
 - **Security fixes:** stored and reflected XSS through node data and URL parameters closed on every page;
   forged audit log lines and spoofed client addresses for the rate limit prevented.
 - **Run times on the overview:** charts of the fastest, slowest and average fact generation, catalog
-  retrieval and catalog application time per day, in the order of an agent run, and a switch for all overview
-  charts between the last 24 hours and the last days.
+  retrieval and catalog application time per day, in the order of an agent run, on a log axis over a pale
+  min to max band so one slow run does not flatten the others, and a switch for all overview charts between the
+  last 24 hours and the last days.
 - **Faster with many nodes:** quicker facts overview, failures, inventory, nodes and daily chart; the
   environment list is cached for 60 seconds and the run time charts per hour.
 - **Run times per node:** the node page charts the fastest, slowest and average fact generation, catalog
@@ -53,7 +54,9 @@ Compose examples.
   number bar and chart cards, a node page head with status, key facts and the last 24 runs; motion that stays
   still with the system setting for reduced motion.
 - **Linkable table pages:** page and page size of the big tables are in the URL, and "Page [n] of N" jumps to any
-  page.
+  page; a table with one page shows no pager.
+- **Easy to find your way back:** detail pages show a breadcrumb (Overview › Nodes › node01), the menu marks the
+  list a detail page belongs to, and the logo leads to the overview. The radiator picks its environment itself.
 - **Usable on phones:** the menu folds away, tables turn into cards and node lists stack, desktop stays as it was.
 - **Current libraries:** DataTables, Fomantic-UI, jQuery, billboard.js and the Python dependencies kept up
   to date; Python 3.12 to 3.15.
