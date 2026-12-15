@@ -84,8 +84,10 @@ def test_node_view(client, mocker,
     assert "'pagingType': 'simple'" not in rv.data.decode()
     # no page size menu (the box fits the reports), Show All goes into the box header
     assert '"lengthChange": false' in rv.data.decode()
-    # pager left and "Page [n] of N" right in one row under the entry count
-    assert '"layout": {"bottomEnd": null, "bottom2Start": {"paging": {"buttons": 5, "firstLast": !phone}}, "bottom2End": tablePageJump}' in rv.data.decode()
+    # one row: the short entry count and the pages left, "Page [n] of N" right
+    assert ('"layout": {"bottomStart": null, "bottomEnd": null, "bottom2Start": ["info", '
+            '{"paging": {"buttons": 5, "firstLast": false}}], "bottom2End": tablePageJump}') in rv.data.decode()
+    assert '"language": {"info": "_START_–_END_ of _TOTAL_"}' in rv.data.decode()
     box = vals[0].find_parent('section')
     show_all = box.select_one(':scope > a.header-tool')
     assert show_all.get_text() == 'Show All' and show_all['href'].startswith('/reports/')
