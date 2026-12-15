@@ -33,6 +33,10 @@ All notable changes to this project will be documented in this file.
   right of the title; on phones they take a row under it.
 - One spacing everywhere: the same gap between all boxes, across and down (the node page had 28 and 42 px), tables
   start right under the box header, and the column header row has the same height in every box.
+- Node page Reports box: it shows as many reports as fit, so it ends level with the Graphs box beside it (on
+  desktop with the daily chart on; phones and `?length=` in the URL keep `LITTLE_TABLE_COUNT`). One row under the
+  reports holds a short entry count ("1–12 of 340"), the page buttons and "Page [n] of N"; the page size menu is
+  gone and "Show All" (the node's report list) sits in the box header.
 - A filter field and the controls next to it have one height: the node list filter and "Filter By Status" (now one
   row on phones too, the menu label on one line), the report list Clear button, and the buttons next to a table
   search in a box header.

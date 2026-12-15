@@ -53,8 +53,9 @@ Compose examples.
 - **Node details:** the node page shows FQDN, IP address, operating system, Puppet version, virtualization,
   CPUs, memory, uptime and kernel from the facts.
 - **A calmer look:** system font, white panels on a light grey page (dark in dark mode), an overview with one
-  number bar and chart cards, a node page head with certname and the last 24 runs; motion that stays
-  still with the system setting for reduced motion.
+  number bar and chart cards, boxes with a tinted header that holds the table search, a node page head with
+  certname and the last 24 runs (newest left), a report page head with buttons to logs, events and metrics, grey
+  skeleton rows while a table loads; motion that stays still with the system setting for reduced motion.
 - **Reports by date and time:** the report list filters the end time of the runs from and to a date with time, in the
   browser's time zone.
 - **Fact charts as donuts:** the fact page shows its chart as a donut with the node count in the middle.
@@ -62,7 +63,8 @@ Compose examples.
   page; a table with one page shows no pager.
 - **Easy to find your way back:** detail pages show a breadcrumb (Overview › Nodes › node01), the menu marks the
   list a detail page belongs to, and the logo leads to the overview. The radiator has the same top menu with
-  its environment picker.
+  its environment picker; it slides away so the rows get the whole window, and the radiator follows the
+  light/dark switch.
 - **Usable on phones:** the menu folds away, tables turn into cards and node lists stack, desktop stays as it was.
 - **Current libraries:** DataTables, Fomantic-UI, jQuery, billboard.js and the Python dependencies kept up
   to date; Python 3.12 to 3.15.
