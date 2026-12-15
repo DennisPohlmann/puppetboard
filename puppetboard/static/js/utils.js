@@ -260,6 +260,8 @@ function tableUrlSync(table, lengths, defaultLength) {
   if (table.init().paging === false) return
   // the first draw and the fix of a page past the end change the entry in place, the rest add one
   let replace = true
+  // a length fitted to the page (tableFitBox) stays out of the URL like the default one
+  const def = () => table.settings()[0].fitLength || defaultLength
   table.on("draw.dt", function () {
     const info = table.page.info()
     // a linked page past the end (fewer rows by now) goes to the last page, or the first if nothing came back
@@ -268,16 +270,55 @@ function tableUrlSync(table, lengths, defaultLength) {
       table.page("last").draw("page")
       return
     }
-    const href = tablePageUrl(location.href, info.page, info.length, defaultLength)
+    const href = tablePageUrl(location.href, info.page, info.length, def())
     if (href !== location.href) history[replace ? "replaceState" : "pushState"](null, "", href)
     replace = false
   })
   window.addEventListener("popstate", function () {
-    const state = tablePageFromUrl(location.search, lengths, defaultLength)
+    const state = tablePageFromUrl(location.search, lengths, def())
     const info = table.page.info()
     if (state.length !== info.length) table.page.len(state.length)
     if (state.length !== info.length || state.page !== info.page) table.page(state.page).draw("page")
   })
+}
+
+// page length that ends a box where the box beside it ends: the shown rows plus (gap > 0) or minus
+// (gap < 0) as many rows as the gap holds; at least 1, at most all rows; all rows shown with room left: as it is
+function tableFitLength(shown, rowHeight, gap, total, length) {
+  if (shown < length && gap >= 0) return length
+  return Math.max(1, Math.min(total, shown + Math.floor(gap / rowHeight)))
+}
+
+// as many rows as fit, so the table's box ends where the target box beside it ends (node page:
+// Reports next to Graphs); the part of a row left over grows the box. Not when the boxes are stacked
+// (phone), not with ?length= in the URL, not once a length is picked; again when the target resizes
+function tableFitBox(table, target) {
+  const box = table.table().node().closest("section")
+  const settings = table.settings()[0]
+  let auto = !new URLSearchParams(location.search).has("length")
+  let tries = 0
+  $(table.table().container()).on("change", ".dt-length select", function () { auto = false; box.style.minHeight = "" })
+  function fit() {
+    box.style.minHeight = ""
+    const rows = table.rows({page: "current"}).nodes().toArray()
+    const b = box.getBoundingClientRect()
+    const t = target.getBoundingClientRect()
+    if (!auto || b.right > t.left) return
+    const rowHeight = rows.reduce((sum, r) => sum + r.getBoundingClientRect().height, 0) / rows.length
+    const length = rows.length ? tableFitLength(rows.length, rowHeight, t.bottom - b.bottom, table.page.info().recordsDisplay, table.page.len()) : table.page.len()
+    // rows of other heights on the next draw: measured again, a few times at most
+    if (length !== table.page.len() && tries++ < 3) {
+      settings.fitLength = length
+      table.page.len(length).draw("page")
+      return
+    }
+    tries = 0
+    if (b.bottom < t.bottom) box.style.minHeight = (t.bottom - b.top) + "px"
+  }
+  // after the draw: the pager and the date format are only done then
+  table.one("draw.dt", () => setTimeout(fit))
+  table.on("draw.dt", function () { if (tries) setTimeout(fit) })
+  new ResizeObserver(fit).observe(target)
 }
 
 // layout item for DataTables: "Page [n] of N" next to the pager, Enter or Go jumps there

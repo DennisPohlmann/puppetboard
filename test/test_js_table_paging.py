@@ -30,7 +30,7 @@ vm.runInContext(require('fs').readFileSync(process.argv[1], 'utf8'), ctx);
 // a DataTable with 371 pages that remembers what it was told
 function fakeTable(paging) {
   const t = {state: {page: 2, length: 100, pages: 371}, drawn: [], handlers: {},
-    init: () => ({paging}),
+    init: () => ({paging}), s: {}, settings: () => [t.s],
     on(name, fn) { t.handlers[name] = fn; },
     draw(how) { t.drawn.push(how); t.handlers['draw.dt'](); return t; }};
   t.page = n => { t.state.page = n === 'last' ? t.state.pages - 1 : n; return t; };
@@ -54,6 +54,16 @@ const back = Object.assign({}, t.state);
 t.page(500); t.handlers['draw.dt']();  // past the end
 const past = Object.assign({}, t.state);
 
+// a length fitted to the page counts as the default: not in the URL, a picked 100 is
+const before = calls.length;
+location.href = 'https://pb.example/node/a'; location.search = '';
+const fitted = fakeTable(undefined);
+ctx.tableUrlSync(fitted, lengths, 100);
+fitted.s.fitLength = 8;
+fitted.page.len(8); fitted.page(0).draw('page');
+fitted.page.len(100); fitted.page(0).draw();
+const fittedCalls = calls.splice(before);
+
 const off = fakeTable(false);
 ctx.tableUrlSync(off, lengths, 100);
 
@@ -66,6 +76,10 @@ console.log(JSON.stringify({
   jumpNoPages: ctx.tableJumpTarget('5', 0),
   calls, back, past, pastDrawn: t.drawn.slice(-1)[0], offHandlers: Object.keys(off.handlers),
   jumpOff: ctx.tablePageJump(fakeTable(false)),
+  fittedCalls,
+  // shown, row height, gap to the box beside it, all rows, page length
+  fit: [[10, 36, -44, 401, 10], [10, 36, 0, 401, 10], [10, 36, 80, 401, 10], [8, 36, 20, 401, 8],
+        [3, 36, 500, 3, 10], [10, 36, -900, 401, 10], [10, 36, 900, 12, 10]].map(a => ctx.tableFitLength(...a)),
 }));
 """
 
@@ -128,3 +142,20 @@ def test_jump_box_page_stays_within_the_table(out):
 def test_jump_box_of_a_table_without_paging_is_an_empty_node(out):
     # null in the DataTables layout broke the facts table of the node page (paging off)
     assert out['jumpOff'] == {'tag': 'span'}
+
+
+def test_fitted_length_stays_out_of_the_url(out):
+    # the node page fits 8 reports: no ?length=8 (no history entry), a picked 100 gets one
+    assert out['fittedCalls'] == [['push', 'https://pb.example/node/a?length=100']]
+
+
+def test_fit_length_to_the_box_beside(out):
+    assert out['fit'] == [
+        8,   # 44 px too long: two rows fewer
+        10,  # ends level: as it is
+        12,  # room for two more rows
+        8,   # less than a row left: as it is
+        10,  # all 3 reports shown and room left: the length stays
+        1,   # far too long: at least one row
+        12,  # lots of room: no more than there are reports
+    ]

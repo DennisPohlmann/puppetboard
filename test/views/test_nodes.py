@@ -82,6 +82,8 @@ def test_node_view(client, mocker,
     assert 'nowrap-date' not in vals[0]['class']
     # same full pager as the reports page (first/last, page numbers), not the simple one
     assert "'pagingType': 'simple'" not in rv.data.decode()
+    # as many reports as fit next to Graphs
+    assert "tableFitBox($('#reports_table').DataTable(), document.querySelector('.node-graphs > section'))" in rv.data.decode()
     scripts = [t['src'] for t in soup.select('script[src]')]
     assert scripts.count('/static/js/dailychart.js') == 1
     assert scripts.count('/static/js/runtimes.js') == 1
