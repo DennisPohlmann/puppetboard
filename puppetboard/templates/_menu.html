@@ -59,6 +59,8 @@
       ignoreCase: true,
       selectOnKeydown: false,
       hideDividers: true,
+      // start at the top of the list; Fomantic scrolls to the current environment right after onShow
+      onShow() { var menu = $(this).find('.menu'); queueMicrotask(function() { menu.scrollTop(0); }); },
       onChange(value) {
         $(this).addClass('loading')
         window.location.href = value;

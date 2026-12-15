@@ -298,6 +298,12 @@ def test_environment_filter_hides_items_and_keeps_the_name_column():
     assert "hideDividers: true," in (STATIC.parent / 'templates' / '_menu.html').read_text()
 
 
+def test_environment_list_opens_at_the_top():
+    layout = (STATIC.parent / 'templates' / '_menu.html').read_text()
+    # Fomantic scrolls to the current environment after onShow, so the reset waits a microtask
+    assert "onShow() { var menu = $(this).find('.menu'); queueMicrotask(function() { menu.scrollTop(0); }); }," in layout
+
+
 def test_breadcrumb_cuts_long_names():
     css = _css()
     assert 'content: "›";' in _rule(css, '.breadcrumb li + li::before')
