@@ -53,7 +53,7 @@ Compose examples.
 - **Node details:** the node page shows FQDN, IP address, operating system, Puppet version, virtualization,
   CPUs, memory, uptime and kernel from the facts.
 - **A calmer look:** system font, white panels on a light grey page (dark in dark mode), an overview with one
-  number bar and chart cards, a node page head with certname, status and the last 24 runs; motion that stays
+  number bar and chart cards, a node page head with certname and the last 24 runs; motion that stays
   still with the system setting for reduced motion.
 - **Reports by date and time:** the report list filters the end time of the runs from and to a date with time, in the
   browser's time zone.

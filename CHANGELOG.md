@@ -16,6 +16,8 @@ All notable changes to this project will be documented in this file.
   a moment and then slides away slowly; on the automatic reloads it stays away. The mouse at the top edge (a tap
   there on phones) brings it back.
 - Radiator: a light mode, switched with the dark mode switch like every other page. Dark stays as it was.
+- Node page head: the run strip shows the newest run on the left with an outline, the oldest on the right, and both
+  ends are labelled with their time. The status label next to the certname is gone.
 
 ## [9.8.0](https://github.com/DennisPohlmann/puppetboard/tree/9.8.0) (2026-12-15)
 

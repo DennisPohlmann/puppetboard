@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from flask import (
     Response, stream_with_context, request, render_template
@@ -62,25 +62,11 @@ NODE_RUNS = 24
 
 
 def recent_runs(reports):
-    """Oldest first: (status, end_time, hash) of the given newest-first reports.
+    """Newest first: (status, end_time, hash) of the given newest-first reports.
     A noop run with pending changes counts as noop, as everywhere in puppetboard."""
     return [('noop' if r.get('noop') and r.get('noop_pending') else r['status'],
              r.get('end_time'), r['hash'])
-            for r in reversed(reports)]
-
-
-def head_status(runs, unresponsive_hours, now=None):
-    """Status for the node head: the newest run's, or unreported when that run is older
-    than UNRESPONSIVE_HOURS (or has no end time), as on the overview."""
-    if not runs:
-        return None
-    status, end_time, _ = runs[-1]
-    try:
-        ended = datetime.fromisoformat(end_time)
-    except (TypeError, ValueError):
-        return 'unreported'
-    now = now or datetime.now(timezone.utc)
-    return 'unreported' if now - ended > timedelta(hours=unresponsive_hours) else status
+            for r in reports]
 
 
 @app.route('/nodes', defaults={'env': app.config['DEFAULT_ENVIRONMENT']})
@@ -171,7 +157,6 @@ def node(env, node_name):
         'node.html',
         node=node,
         runs=runs,
-        status=head_status(runs, app.config['UNRESPONSIVE_HOURS']),
         details=details,
         envs=envs,
         current_env=env,

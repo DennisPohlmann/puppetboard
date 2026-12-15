@@ -1872,7 +1872,7 @@ td.code {
   }
 }
 
-/* node page head: certname with its status, the last runs as a strip */
+/* node page head: certname, the last runs as a strip, newest on the left */
 .ui.segment.node-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1932,6 +1932,16 @@ td.code {
 .run-strip .run.unchanged { background: var(--color-unchanged); }
 .run-strip .run.noop { background: var(--color-noop); }
 
+/* the newest run */
+.run-strip .run:first-child {
+  outline: 2px solid var(--color-text);
+  outline-offset: 1px;
+}
+
+.run-legend .oldest-phone {
+  display: none;
+}
+
 .run-legend {
   display: flex;
   justify-content: space-between;
@@ -1945,13 +1955,14 @@ td.code {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* a phone shows the newest twelve runs */
-  .run-strip .run:nth-last-child(n + 13) {
+  /* a phone shows the newest twelve runs and the time of the twelfth on the right */
+  .run-strip .run:nth-child(n + 13),
+  .run-legend:has(.oldest-phone) .oldest {
     display: none;
   }
 
-  .run-legend span:first-child {
-    visibility: hidden;
+  .run-legend .oldest-phone {
+    display: inline;
   }
 }
 

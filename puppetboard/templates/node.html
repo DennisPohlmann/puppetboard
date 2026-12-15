@@ -22,13 +22,10 @@
 {% endblock onload_script %}
 
 {% block content %}
-{# the node at a glance: certname with the latest status, the last runs #}
+{# the node at a glance: certname, the last runs newest first #}
 <div class="ui segment node-head">
   <div class="node-head-main">
     <h1 class="node-name">{{ node.name }}</h1>
-    {%- if status %}
-    <span class="ui {{ status }} label status">{{ status|upper }}</span>
-    {%- endif %}
   </div>
   <div class="node-actions">
     <a class="ui button" href="#facts">Facts</a>
@@ -50,7 +47,13 @@
     </div>
     <div class="run-legend">
       <span data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}">{{ runs[0][1] }}</span>
-      <span>latest: {{ runs[-1][0] }}</span>
+      {%- if runs|length > 1 %}
+      <span class="oldest" data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}">{{ runs[-1][1] }}</span>
+      {%- endif %}
+      {%- if runs|length > 12 %}
+      {# a phone shows twelve runs: the time of the twelfth #}
+      <span class="oldest-phone" data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}">{{ runs[11][1] }}</span>
+      {%- endif %}
     </div>
   </div>
   {%- endif %}

@@ -1,9 +1,10 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from datetime import datetime, timezone
+import re
+from pathlib import Path
 
-from puppetboard.views.nodes import NODE_DETAIL_FACTS, NODE_RUNS, head_status, node_details, recent_runs
+from puppetboard.views.nodes import NODE_DETAIL_FACTS, NODE_RUNS, node_details, recent_runs
 
 
 @pytest.fixture(autouse=True)
@@ -179,61 +180,75 @@ def test_node_view_escapes_fact_values(client, mocker,
     assert b'&lt;script&gt;alert(1)&lt;/script&gt;' in rv.data
 
 
-def test_head_status_unreported_when_the_last_run_is_old():
-    runs = [('changed', '2026-12-11T09:00:00.000Z', 'a'), ('failed', '2026-12-11T12:00:00.000Z', 'b')]
-    now = datetime(2026, 12, 11, 13, 0, tzinfo=timezone.utc)
-    assert head_status(runs, 2, now) == 'failed'
-    assert head_status(runs, 2, datetime(2026, 12, 11, 14, 1, tzinfo=timezone.utc)) == 'unreported'
-    # no end time or an odd one: treat as unreported, never crash
-    assert head_status([('changed', None, 'a')], 2, now) == 'unreported'
-    assert head_status([('changed', 'yesterday', 'a')], 2, now) == 'unreported'
-    assert head_status([], 2, now) is None
-
-
 def _report(status, hour, noop=False, noop_pending=False):
     return {'hash': f'h{hour}', 'status': status, 'noop': noop, 'noop_pending': noop_pending,
             'end_time': f'2026-12-11T{hour:02d}:00:00.000Z'}
 
 
-def test_recent_runs_oldest_first_with_noop():
+def test_recent_runs_newest_first_with_noop():
     newest_first = [_report('failed', 12), _report('unchanged', 11, noop=True, noop_pending=True),
                     _report('unchanged', 10, noop=True), _report('changed', 9)]
     assert recent_runs(newest_first) == [
-        ('changed', '2026-12-11T09:00:00.000Z', 'h9'),
+        ('failed', '2026-12-11T12:00:00.000Z', 'h12'),
+        ('noop', '2026-12-11T11:00:00.000Z', 'h11'),
         # a noop run without pending changes is just unchanged
         ('unchanged', '2026-12-11T10:00:00.000Z', 'h10'),
-        ('noop', '2026-12-11T11:00:00.000Z', 'h11'),
-        ('failed', '2026-12-11T12:00:00.000Z', 'h12'),
+        ('changed', '2026-12-11T09:00:00.000Z', 'h9'),
     ]
     assert recent_runs([]) == []
 
 
-def test_node_head_with_status_buttons_and_runs(client, mocker, no_reports,
-                                                      mock_puppetdb_environments,
-                                                      mock_puppetdb_default_nodes):
+def test_node_head_with_buttons_and_runs(client, mocker, no_reports,
+                                         mock_puppetdb_environments,
+                                         mock_puppetdb_default_nodes):
     mocker.patch('puppetboard.data.node_facts', return_value=RHEL_FACTS)
     mocker.patch.dict('puppetboard.app.app.config', {'ENABLE_CATALOG': True})
     no_reports.return_value = [_report('failed', 12), _report('changed', 11), _report('unchanged', 10)]
-    mocker.patch('puppetboard.views.nodes.head_status', return_value='failed')
     soup = BeautifulSoup(client.get('/node/node-failed').data, 'html.parser')
     head = soup.select_one('.ui.segment.node-head')
     certname = head.select_one('h1.node-name').get_text(strip=True)
     assert no_reports.call_args.args == (certname, NODE_RUNS)
-    # the certname large, the status of the latest run right of it
+    # the certname alone, no status label: the run strip shows the latest status
     main = head.select_one('.node-head-main')
-    assert [t.name for t in main.find_all(recursive=False)] == ['h1', 'span']
-    assert main.select_one('.ui.label.status')['class'] == ['ui', 'failed', 'label', 'status']
+    assert [t.name for t in main.find_all(recursive=False)] == ['h1']
+    assert head.select_one('.ui.label.status') is None
     assert certname.startswith('node-')
     # no fact chips: the Details table already lists them
     assert head.select('.chip') == []
     buttons = [a.get_text(strip=True) for a in head.select('.node-actions a.ui.button')]
     assert buttons == ['Facts', 'Catalog', 'Latest report']
-    # one bar per run, oldest left, each a link to its report
+    # one bar per run, newest left, each a link to its report
     runs = head.select('.node-runs .run-strip a.run')
-    assert [r['class'][-1] for r in runs] == ['unchanged', 'changed', 'failed']
-    assert runs[-1]['href'] == f'/report/{certname}/h12'
-    assert runs[0]['data-localise-title'] == '2026-12-11T10:00:00.000Z'
+    assert [r['class'][-1] for r in runs] == ['failed', 'changed', 'unchanged']
+    assert runs[0]['href'] == f'/report/{certname}/h12'
+    assert runs[-1]['data-localise-title'] == '2026-12-11T10:00:00.000Z'
+    # both ends labelled with their time: newest left, oldest right
+    legend = [span.get_text(strip=True) for span in head.select('.run-legend span')]
+    assert legend == ['2026-12-11T12:00:00.000Z', '2026-12-11T10:00:00.000Z']
+    # three runs fit on a phone: no extra phone time
+    assert head.select_one('.run-legend .oldest-phone') is None
     assert head.select_one('.node-runs h4').get_text(strip=True) == 'Last 3 runs'
+
+
+def test_run_legend_names_the_twelfth_run_for_phones(client, mocker, no_reports,
+                                                     mock_puppetdb_environments,
+                                                     mock_puppetdb_default_nodes):
+    mocker.patch('puppetboard.data.node_facts', return_value={})
+    no_reports.return_value = [_report('unchanged', hour) for hour in range(23, 3, -1)]
+    soup = BeautifulSoup(client.get('/node/node-failed').data, 'html.parser')
+    legend = soup.select_one('.node-head .run-legend')
+    assert legend.select_one('.oldest').get_text(strip=True) == '2026-12-11T04:00:00.000Z'
+    assert legend.select_one('.oldest-phone').get_text(strip=True) == '2026-12-11T12:00:00.000Z'
+
+
+def test_run_legend_with_one_run_names_its_time_once(client, mocker, no_reports,
+                                                     mock_puppetdb_environments,
+                                                     mock_puppetdb_default_nodes):
+    mocker.patch('puppetboard.data.node_facts', return_value={})
+    no_reports.return_value = [_report('changed', 9)]
+    soup = BeautifulSoup(client.get('/node/node-failed').data, 'html.parser')
+    legend = [span.get_text(strip=True) for span in soup.select('.node-head .run-legend span')]
+    assert legend == ['2026-12-11T09:00:00.000Z']
 
 
 def test_node_head_without_reports_and_catalogs(client, mocker,
@@ -246,3 +261,12 @@ def test_node_head_without_reports_and_catalogs(client, mocker,
     assert head.select_one('.ui.label.status') is None
     assert head.select_one('.node-runs') is None
     assert [a.get_text(strip=True) for a in head.select('.node-actions a')] == ['Facts', 'Latest report']
+
+
+def test_run_strip_marks_the_newest_run_and_keeps_it_on_phones():
+    css = (Path(__file__).parents[2] / 'puppetboard/static/css/puppetboard.css').read_text()
+    newest = re.search(r'\.run-strip \.run:first-child \{([^}]*)\}', css)
+    assert newest and 'outline: 2px solid' in newest.group(1)
+    # phones hide the oldest runs (from the 13th on), not the newest
+    assert '.run-strip .run:nth-child(n + 13)' in css
+    assert 'nth-last-child(n + 13)' not in css
