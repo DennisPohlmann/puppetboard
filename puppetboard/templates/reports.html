@@ -2,32 +2,34 @@
 {% import '_macros.html' as macros %}
 {% block breadcrumb %}{% if node_name %}{{ macros.breadcrumb([("Nodes", url_for('nodes', env=current_env)), (node_name, url_for('node', env=current_env, node_name=node_name)), ('Reports', None)]) }}{% endif %}{% endblock breadcrumb %}
 {% block content %}
-<div class="ui wide grid">
-  <div class="wide row">
-      <div class="three wide column">
-        <div class="ui">End Time (between)</div>
-      </div>
-      <div class="three wide column">
-        <label for="min"></label><input type="date" id="min" name="min">
-      </div>
-      <div class="three wide column">
-        <label for="max"></label><input type="date" id="max" name="max">
-      </div>
-  </div>
-  <div class="wide row">
-    <div class="three wide column">
-      <div class="ui">Status</div>
+<section class="ui segment panel report-filters">
+  <h1 class="panel-header">Filter</h1>
+  <div class="filter-row">
+    <span class="filter-label">End time</span>
+    <div class="filter-controls">
+      <span class="filter-field">
+        <label for="min">from</label>
+        <input type="datetime-local" id="min" name="min" data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}">
+      </span>
+      <span class="filter-field">
+        <label for="max">to</label>
+        <input type="datetime-local" id="max" name="max" data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}">
+      </span>
+      <button type="button" id="dates-clear" class="ui basic small button">Clear</button>
     </div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Status</span>
+    <div class="filter-controls">
     {% for status in ['failed', 'changed', 'unchanged', 'noop'] %}
-      <div class="three wide column">
-        <div class="ui checked checkbox">
-          <input id="{{ status }}" checked="" type="checkbox">
-          <label for="{{ status }}">{{ status|capitalize }}</label>
-        </div>
+      <div class="ui checked checkbox">
+        <input id="{{ status }}" checked="" type="checkbox">
+        <label for="{{ status }}">{{ status|capitalize }}</label>
       </div>
     {% endfor %}
+    </div>
   </div>
-</div>
+</section>
 <table id="reports_table" class='ui very basic very compact very-compact nowrap-date table stackable'>
   <thead>
     <tr>
@@ -48,19 +50,13 @@
   {{ macros.datatable_init(table_html_id="reports_table", ajax_url=url_for('reports_ajax', env=current_env, node_name=node_name), data=None, default_length=config.NORMAL_TABLE_COUNT, length_selector=config.TABLE_COUNT_SELECTOR, extra_options=extra_options) }}
   // search values of the date (column 0) and status (column 1) filters
   function date_filter(){
-    var minDate = $('#min').prop('value');
-    var maxDate = $('#max').prop('value');
-
+    // the fields hold local time (or UTC without LOCALISE_TIMESTAMP), PuppetDB gets UTC
+    var utc = !$('#min').data('localise');
     var data = {};
-
-    if(minDate != '') {
-        data['min'] = minDate;
-    }
-
-    if(maxDate != '') {
-        data['max'] = maxDate;
-    }
-
+    var min = filterTime($('#min').prop('value'), utc);
+    var max = filterTime($('#max').prop('value'), utc, true);
+    if (min) { data['min'] = min; }
+    if (max) { data['max'] = max; }
     return JSON.stringify(data);
   }
 
@@ -84,4 +80,5 @@
   // a changed filter starts again on page 1
   $('#failed, #changed, #unchanged, #noop').change(function(){ table.column(1).search(status_filter()).draw(); });
   $('#min, #max').change(function(){ table.column(0).search(date_filter()).draw(); });
+  $('#dates-clear').click(function(){ $('#min, #max').val('').first().change(); });
 {% endblock onload_script %}

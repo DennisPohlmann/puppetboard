@@ -49,6 +49,15 @@ formatDay = function (d) {
   return y + "-" + pad2(mo + 1) + "-" + pad2(day)
 }
 
+// value of a datetime-local field ("2026-12-15T08:30", local time or UTC) as UTC ISO time,
+// null when empty; the upper end of a range takes the whole minute
+filterTime = function (value, utc = false, endOfMinute = false) {
+  const d = new Date(value ? value + (utc ? "Z" : "") : NaN)
+  if (isNaN(d)) return null
+  if (endOfMinute) d.setUTCSeconds(59, 999)
+  return d.toISOString()
+}
+
 // "MMM DD YYYY - HH:mm:ss", local time or UTC
 formatDatetime = function (d, utc = false) {
   let [y, mo, day] = dateParts(d, utc)

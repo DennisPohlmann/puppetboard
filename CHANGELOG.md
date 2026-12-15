@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
 
 **Changed**
 
+- Report list filter: the end time range takes a date and a time (in the browser's time zone, or UTC with
+  `LOCALISE_TIMESTAMP = False`; the "to" time includes its whole minute), and the filters sit in one "Filter" box
+  with a Clear button. A malformed time filter is a 400 instead of a PuppetDB error.
 - Section headings are the header row of their box instead of a title above it (overview node list, node page
   Details/Graphs/Reports/Facts, report, catalog, class, fact, metric and query pages). Search, pager and "Show All"
   sit inside the box too.

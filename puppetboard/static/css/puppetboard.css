@@ -1388,11 +1388,6 @@ td.code {
     overflow-wrap: anywhere;
   }
 
-  /* /reports filters: date fields and status boxes flow in short rows */
-  .ui.wide.grid > .wide.row > .column {
-    width: auto !important;
-  }
-
   /* the title fills the first row, the entries start below it */
   #main-menu > .title.item {
     flex: 1 0 60%;
@@ -2089,5 +2084,86 @@ td.code {
   .ui.segment.panel .node-list > tbody > tr {
     padding-left: 0.8em;
     padding-right: 0.8em;
+  }
+}
+
+/* /reports filters: one box, a row each for the end time and the status */
+.report-filters > .filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1em;
+}
+
+.report-filters > .filter-row + .filter-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.report-filters .filter-label {
+  flex: 0 0 6em;
+  font-weight: 600;
+}
+
+.report-filters .filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1.2em;
+}
+
+/* "from" and "to" stay with their field */
+.report-filters .filter-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.report-filters .filter-field > label {
+  color: var(--color-text-muted);
+}
+
+.report-filters input[type="datetime-local"] {
+  padding: 0.4em 0.6em;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  /* the browser's date and time picker follows the theme */
+  color-scheme: light;
+}
+
+[data-theme="dark"] .report-filters input[type="datetime-local"] {
+  color-scheme: dark;
+}
+
+.report-filters input[type="datetime-local"]:focus {
+  outline: none;
+  border-color: var(--color-link);
+}
+
+.report-filters .filter-controls > .ui.button {
+  margin: 0;
+}
+
+@media only screen and (max-width: 767px) {
+  /* label above its controls; 16 px keeps iOS from zooming into the field */
+  .report-filters .filter-label {
+    flex-basis: 100%;
+  }
+
+  .report-filters .filter-controls,
+  .report-filters .filter-field {
+    flex: 1 1 100%;
+  }
+
+  .report-filters .filter-field > label {
+    flex: 0 0 2.5em;
+  }
+
+  .report-filters input[type="datetime-local"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 16px;
   }
 }

@@ -37,6 +37,8 @@ const out = {
   ], 'fact_generation'),
   latestNone: ctx.latestRunTimes([{fact_generation: {min: null, avg: null, max: null}}], 'fact_generation'),
   latestEmpty: ctx.latestRunTimes([], 'fact_generation'),
+  filter: [ctx.filterTime('2026-12-15T08:30'), ctx.filterTime('2026-12-15T08:30', true),
+           ctx.filterTime('2026-07-01T23:59', false, true), ctx.filterTime(''), ctx.filterTime('x')],
 };
 console.log(JSON.stringify(out));
 """
@@ -64,4 +66,7 @@ def test_date_helpers_in_berlin_time():
         'latest': 'latest: max 3.63 s, average 1.65 s, min 0.49 s',
         'latestNone': '',
         'latestEmpty': '',
+        # report filter fields: local or UTC time to UTC, the upper end takes its whole minute
+        'filter': ['2026-12-15T07:30:00.000Z', '2026-12-15T08:30:00.000Z',
+                   '2026-07-01T21:59:59.999Z', None, None],
     }

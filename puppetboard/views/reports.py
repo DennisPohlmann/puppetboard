@@ -1,5 +1,6 @@
 import json
 import re
+from datetime import datetime
 from itertools import tee
 
 import commonmark
@@ -16,6 +17,22 @@ from puppetboard.utils import (check_env, datatable_paging, get_or_abort, render
 
 app = get_app()
 puppetdb = get_puppetdb()
+
+
+def filter_times(date_args):
+    """The end time range of the report list: {"min": ..., "max": ...}, ISO dates or times.
+
+    Anything else is a 400 instead of a PuppetDB error.
+    """
+    try:
+        dates = json.loads(date_args)
+        if not isinstance(dates, dict) or not set(dates) <= {'min', 'max'}:
+            raise ValueError(date_args)
+        for value in dates.values():
+            datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        abort(400)
+    return dates
 
 
 @app.route('/reports/json',
@@ -67,7 +84,7 @@ def reports_ajax(env, node_name):
         reports_query.add(search_query)
 
     if date_args:
-        dates = json.loads(date_args)
+        dates = filter_times(date_args)
 
         if len(dates) > 0:
             date_query = AndOperator()

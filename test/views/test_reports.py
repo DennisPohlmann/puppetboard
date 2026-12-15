@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from bs4 import BeautifulSoup
 
 from puppetboard import app
@@ -165,3 +166,49 @@ def test_json_report_page_past_the_end_keeps_the_total(client, mocker, mock_pupp
     result = json.loads(client.get('/reports/json?draw=1&start=99900&length=100').data)
     assert result['recordsTotal'] == 499
     assert result['data'] == []
+
+
+def test_reports_filter_picks_date_and_time(client, mock_puppetdb_environments):
+    soup = BeautifulSoup(client.get('/reports').data, 'html.parser')
+    box = soup.select_one('section.ui.segment.panel.report-filters')
+    assert box.select_one('h1.panel-header').text == 'Filter'
+    for field in ('min', 'max'):
+        field = box.select_one('input#' + field)
+        assert field['type'] == 'datetime-local'
+        assert field['data-localise'] == 'true'
+        assert box.select_one(f'label[for="{field["id"]}"]')
+    assert box.select_one('button#dates-clear')
+    assert [c['id'] for c in box.select('input[type=checkbox]')] == ['failed', 'changed', 'unchanged', 'noop']
+    html = str(soup)
+    assert "filterTime($('#max').prop('value'), utc, true)" in html
+
+
+def _reports_query(client, mocker, dates):
+    query = mocker.patch.object(app.puppetdb, '_query', return_value=[])
+    app.puppetdb.last_total = 0
+    rv = client.get('/reports/json', query_string={'columns[0][search][value]': dates})
+    return rv, query
+
+
+@pytest.mark.parametrize('dates', [
+    '{"min": "2026-12-15T07:30:00.000Z", "max": "2026-12-15T08:30:59.999Z"}',
+    '{"min": "2026-12-15"}',
+    '{}',
+])
+def test_json_report_time_filter(client, mocker, mock_puppetdb_environments,
+                                 mock_puppetdb_default_nodes, dates):
+    rv, query = _reports_query(client, mocker, dates)
+    assert rv.status_code == 200
+    sent = str(query.call_args.kwargs['query'])
+    for op, key in ((">=", 'min'), ("<=", 'max')):
+        value = json.loads(dates).get(key)
+        assert (f'["{op}", "end_time", "{value}"]' in sent) == (value is not None), sent
+
+
+@pytest.mark.parametrize('dates', [
+    'not json', '[]', '{"min": "yesterday"}', '{"max": 5}', '{"from": "2026-12-15"}',
+])
+def test_json_report_rejects_bad_time_filter(client, mocker, mock_puppetdb_environments, dates):
+    rv, query = _reports_query(client, mocker, dates)
+    assert rv.status_code == 400
+    query.assert_not_called()
