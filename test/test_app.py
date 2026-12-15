@@ -266,9 +266,8 @@ def test_stacked_tables_label_each_cell_on_phones(client, mock_puppetdb_environm
 def test_side_by_side_layouts_stack_on_phones(client, mock_puppetdb_environments,
                                               mock_puppetdb_default_nodes):
     soup = BeautifulSoup(client.get('/nodes').data, 'html.parser')
-    # search field and status filter one below the other
-    assert 'stackable' in soup.find('input', id='main-table-search').find_parent(
-        'div', class_='grid')['class']
+    # search field and status filter share one wrapping row, one height (see test_filter_height)
+    assert soup.find('input', id='main-table-search').find_parent('div', class_='filter-bar')
     node = (Path(__file__).parent.parent / 'puppetboard' / 'templates'
             / 'node.html').read_text()
     assert "<div class='ui two column stackable grid'>" in node

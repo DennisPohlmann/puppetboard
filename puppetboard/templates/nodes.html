@@ -1,26 +1,22 @@
 {% extends 'layout.html' %}
 {% import '_macros.html' as macros %}
 {% block content %}
-<div class="ui stackable grid">
-  <div class="fourteen wide column">
-    <div class="ui fluid icon input">
-      <input id="main-table-search" autofocus="autofocus" type="text" placeholder="Type here to filter...">
-      <i class="search icon"></i>
-    </div>
+<div class="filter-bar">
+  <div class="ui icon input">
+    <input id="main-table-search" autofocus="autofocus" type="text" placeholder="Type here to filter...">
+    <i class="search icon"></i>
   </div>
-  <div class="two wide column">
-    <div class="ui fluid icon dropdown large basic button">
-      <input name="status" type="hidden" value="Failed">
-      <i class="filter icon"></i>
-      <span class="text">Filter By Status</span>
-      <i class="dropdown icon"></i>
-      <div class="menu">
-        <a class="item" href="{{url_for_field('status', 'failed')}}">Failed</a>
-        <a class="item" href="{{url_for_field('status', 'changed')}}">Changed</a>
-        <a class="item" href="{{url_for_field('status', 'unchanged')}}">Unchanged</a>
-        <a class="item" href="{{url_for_field('status', 'noop')}}">Noop</a>
-        <a class="item" href="{{url_for_field('status', 'unreported')}}">Unreported</a>
-      </div>
+  <div class="ui icon dropdown basic button">
+    <input name="status" type="hidden" value="Failed">
+    <i class="filter icon"></i>
+    <span class="text">Filter By Status</span>
+    <i class="dropdown icon"></i>
+    <div class="menu">
+      <a class="item" href="{{url_for_field('status', 'failed')}}">Failed</a>
+      <a class="item" href="{{url_for_field('status', 'changed')}}">Changed</a>
+      <a class="item" href="{{url_for_field('status', 'unchanged')}}">Unchanged</a>
+      <a class="item" href="{{url_for_field('status', 'noop')}}">Noop</a>
+      <a class="item" href="{{url_for_field('status', 'unreported')}}">Unreported</a>
     </div>
   </div>
 </div>

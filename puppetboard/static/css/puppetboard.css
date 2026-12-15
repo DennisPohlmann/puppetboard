@@ -2129,6 +2129,11 @@ td.code {
   line-height: normal;
 }
 
+.panel-tools > .dt-buttons {
+  /* the buttons as high as the search field next to them */
+  align-self: stretch;
+}
+
 .panel-tools .dt-search label {
   margin-right: 0.5em;
 }
@@ -2274,6 +2279,42 @@ td.code {
 }
 
 .report-filters .filter-controls > .ui.button {
+  margin: 0;
+  /* as high as the time fields next to it */
+  align-self: stretch;
+}
+
+/* /nodes: the filter field and the status menu in one row, one height */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5em var(--gap);
+  margin-bottom: var(--gap);
+}
+
+.filter-bar > .ui.input {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+
+/* the field may shrink below its placeholder, so the menu stays next to it on phones */
+.filter-bar > .ui.input > input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+}
+
+.filter-bar > .ui.dropdown.button {
+  margin: 0;
+  white-space: nowrap;
+  /* the label in the middle of the stretched button; flex drops the spaces around the icons */
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.filter-bar > .ui.dropdown.button > .icon {
   margin: 0;
 }
 
