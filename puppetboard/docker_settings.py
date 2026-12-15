@@ -113,7 +113,7 @@ GRAPH_FACTS_DEFAULT = ','.join(['architecture', 'clientversion', 'domain',
 GRAPH_FACTS = [x.strip() for x in os.getenv('GRAPH_FACTS',
                                             GRAPH_FACTS_DEFAULT).split(',')]
 
-GRAPH_TYPE = os.getenv('GRAPH_TYPE', 'pie')
+GRAPH_TYPE = os.getenv('GRAPH_TYPE', 'donut')
 
 # Tuples are hard to express as an environment variable, so here
 # the tuple can be listed as a list of items

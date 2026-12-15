@@ -18,8 +18,9 @@ All notable changes to this project will be documented in this file.
 - Section headings are the header row of their box instead of a title above it (overview node list, node page
   Details/Graphs/Reports/Facts, report, catalog, class, fact, metric and query pages). Search, pager and "Show All"
   sit inside the box too.
-- Fact chart: a donut by default (`GRAPH_TYPE = 'pie'` keeps the full pie) with small gaps between the slices, a soft
-  shadow, the node count in the middle and white percentages that stay readable on every slice colour.
+- Fact chart: a donut by default, in the container too (`GRAPH_TYPE = 'pie'` keeps the full pie) with small gaps
+  between the slices, a soft shadow, the node count in the middle and white percentages that stay readable on every
+  slice colour.
 - Node page: the status label sits right of the certname and the fact chips below it are gone (the Details table
   lists them). Reports follow Details on the left next to the graphs, the facts take the full width at the bottom.
 - Updated PyYAML to 6.0.5, urllib3 to 2.8.1 and sse-starlette to 4.0.0 (its breaking change concerns only the close

@@ -255,3 +255,11 @@ def test_query_presets_file(cleanup_env):
     os.environ['QUERY_PRESETS_FILE'] = '/etc/puppetboard/query_presets.yaml'
     reload(docker_settings)
     assert docker_settings.QUERY_PRESETS_FILE == '/etc/puppetboard/query_presets.yaml'
+
+
+def test_graph_type_defaults_to_donut_as_outside_the_container(cleanup_env):
+    from puppetboard import default_settings
+    assert docker_settings.GRAPH_TYPE == default_settings.GRAPH_TYPE == 'donut'
+    os.environ['GRAPH_TYPE'] = 'pie'
+    reload(docker_settings)
+    assert docker_settings.GRAPH_TYPE == 'pie'
