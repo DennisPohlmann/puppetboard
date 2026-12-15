@@ -4,7 +4,18 @@
 
 {% block content %}
 
-<p>Scroll to: <a href="#logs">Logs</a>, <a href="#events">Events</a>, <a href="#metrics">Metrics</a>.</p>
+{# the report head as on the node page: certname with the status, buttons to the sections #}
+<div class="ui segment node-head">
+  <div class="node-head-main">
+    <h1 class="node-name">{{ report.node }}</h1>
+    <span class="ui {{ report.status }} label status">{{ report.status|upper }}</span>
+  </div>
+  <div class="node-actions">
+    <a class="ui button" href="#logs">Logs</a>
+    <a class="ui button" href="#events">Events</a>
+    <a class="ui button" href="#metrics">Metrics</a>
+  </div>
+</div>
 
 <section class="ui segment panel">
 <h1 class="panel-header">Summary</h1>

@@ -68,8 +68,14 @@ def test_report_boxes(client, mocker, mock_puppetdb_environments):
     boxes = _boxes(soup)
     assert list(boxes) == ['Summary', 'Logs', 'Events', 'Metrics']
     assert boxes['Logs'].select_one('#logs_table') and boxes['Events'].select_one('#events_table')
-    # the "Scroll to" links still find their sections
+    # the head buttons, as on the node page, find their sections
+    assert soup.select_one('.node-head .node-name').text == 'node-failed'
+    assert soup.select_one('.node-head .status').text == 'FAILED'
+    buttons = soup.select('.node-head .node-actions a.ui.button')
+    assert [(b.text, b['href']) for b in buttons] == [
+        ('Logs', '#logs'), ('Events', '#events'), ('Metrics', '#metrics')]
     assert [h['id'] for h in soup.select('.panel-header[id]')] == ['logs', 'events', 'metrics']
+    assert 'Scroll to' not in soup.text
 
 
 def test_class_box(client, mock_puppetdb_environments, mock_puppetdb_default_nodes):
