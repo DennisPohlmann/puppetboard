@@ -39,6 +39,8 @@ All notable changes to this project will be documented in this file.
 - Box headers stand off more from the page: a stronger tint (CSS variable `--color-panel-header`), darker in light
   mode and lighter in dark mode.
 
+- CI: Helm 4.3.3 (security release) for the chart tests and the chart package of a release.
+
 **Fixed**
 
 - The value on a fact value page (`/fact/<name>/<value>`) is shown below the title in body text size; a structured
