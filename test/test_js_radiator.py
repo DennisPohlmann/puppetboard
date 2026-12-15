@@ -1,4 +1,4 @@
-"""Clock and reload countdown of static/js/radiator.js, run in Node."""
+"""Clock, reload countdown and menu intro of static/js/radiator.js, run in Node."""
 import json
 import shutil
 import subprocess  # nosec B404
@@ -12,12 +12,17 @@ NODE = shutil.which('node')
 SCRIPT = """
 const vm = require('vm');
 const $ = () => ({ready() {}, on() { return {trigger() {}}; }});
-const ctx = vm.createContext({$, document: {}, Date, Math, String});
+const classes = [];
+const document = {documentElement: {classList: {add: c => classes.push(c), remove() {}}}, querySelector: () => null};
+const ctx = vm.createContext({$, document, setTimeout() {}, Date, Math, String, parseInt});
 vm.runInContext(require('fs').readFileSync(process.argv[1], 'utf8'), ctx);
 const loaded = new Date(2026, 11, 11, 9, 5, 0);
 const at = s => ctx.radiatorTick(new Date(loaded.getTime() + s * 1000), loaded, 30);
 console.log(JSON.stringify({start: at(0), later: at(12.7), over: at(45),
-                            off: ctx.radiatorTick(loaded, loaded, 0)}));
+                            off: ctx.radiatorTick(loaded, loaded, 0),
+                            intro: [ctx.radiatorMenuIntro(100000, 0, 30), ctx.radiatorMenuIntro(100000, 70000, 30),
+                                    ctx.radiatorMenuIntro(100000, 59000, 30), ctx.radiatorMenuIntro(100000, 99000, 0)],
+                            classes}));
 """
 
 
@@ -31,4 +36,9 @@ def test_radiator_clock_and_countdown():
         # a late reload never shows negative seconds
         'over': {'clock': '09:05', 'left': 0},
         'off': {'clock': '09:05', 'left': 0},
+        # the menu slides away slowly on a first visit, a reload within one refresh (+10 s) starts with it gone,
+        # without a refresh every load is a first visit
+        'intro': [True, False, True, True],
+        # no sessionStorage here: a first visit
+        'classes': ['radiator-menu-intro'],
     }

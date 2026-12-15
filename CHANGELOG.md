@@ -8,6 +8,10 @@ All notable changes to this project will be documented in this file.
 
 - All charts share one opacity, the one of the daily report bars (85 %, CSS variable `--chart-opacity`): the run
   time chart areas (were 15 %) and the fact chart slices now match the bars.
+- Radiator: the top menu slides up out of sight so the rows get the whole window. On the first visit it shows for
+  a moment and then slides away slowly; on the automatic reloads it stays away. The mouse at the top edge (a tap
+  there on phones) brings it back.
+- Radiator: a light mode, switched with the dark mode switch like every other page. Dark stays as it was.
 
 ## [9.8.0](https://github.com/DennisPohlmann/puppetboard/tree/9.8.0) (2026-12-15)
 

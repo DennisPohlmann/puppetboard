@@ -20,8 +20,10 @@
     <script src="{{ url_for('static', filename='js/radiator.js')}}" type="text/javascript"></script>
 </head>
 <body class='radiator_controller radiator_index_action no-sidebar'>
+    {# the top edge: the mouse here brings the menu back #}
+    <div class='radiator_peek'></div>
     {%- include "_menu.html" %}
-    {# a slim bar: the time to the next reload and the clock #}
+    {# a slim bar on top: the time to the next reload and the clock #}
     <div class='radiator_bar' data-refresh='{{ config.REFRESH_RATE }}'>
         <span class='spacer'></span>
         {%- if config.REFRESH_RATE > 0 %}

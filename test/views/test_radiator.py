@@ -42,9 +42,16 @@ def test_radiator_view(client, mocker,
     # same look as there: the main stylesheet, and the radiator leaves the root font size alone
     assert soup.find('link', href='/static/css/puppetboard.css')
     css = (Path(app.__file__).parent / 'static' / 'css' / 'radiator.css').read_text()
-    assert not re.search(r'^html\b', css, re.M)
+    assert not re.search(r'^html\s*,', css, re.M)  # the old reset list began with html,
     # and Fomantic's taller paragraph line would push the Total row out of the window
     assert 'table.node_summary p {line-height:inherit;}' in css
+    # the menu floats and folds away, the top edge brings it back; light mode follows the theme switch
+    assert soup.find(class_='radiator_peek').find_next_sibling(id='main-menu')
+    assert 'html.radiator-menu-away body.radiator_controller #main-menu {transform:translateY(calc(-100% - 2px));}' in css
+    assert '.radiator_peek:hover ~ #main-menu' in css
+    light = css.split('[data-theme="light"] {')[1].split('}')[0]
+    assert '--radiator-bg: var(--color-bg);' in light and '--radiator-strong:' in light
+    assert '#fff;' not in css.split('[data-theme="light"]')[1].replace('--radiator-strong: #fff;', '')
 
 
 def test_radiator_view_all(client, mocker,
