@@ -38,6 +38,8 @@ All notable changes to this project will be documented in this file.
 
 - The value on a fact value page (`/fact/<name>/<value>`) is shown below the title in body text size; a structured
   value used to sit inside the title and came out huge.
+- The node list on a fact value page stays filled for structured values; quotes in the value cut the list's data
+  URL short, so it showed no nodes.
 
 ## [9.8.0](https://github.com/DennisPohlmann/puppetboard/tree/9.8.0) (2026-12-15)
 

@@ -91,7 +91,7 @@
     ],
     {% else %}
     // Data loading URL
-    "ajax": "{{ ajax_url }}",
+    "ajax": {{ ajax_url | tojson }},
     // Permit flow auto-readjust (responsive)
     "autoWidth": false,
     // no "Processing" box: grey skeleton rows stand in for the rows (preXhr above)

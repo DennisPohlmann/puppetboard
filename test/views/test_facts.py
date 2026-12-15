@@ -1,4 +1,5 @@
 import json
+import re
 
 from bs4 import BeautifulSoup
 
@@ -126,6 +127,11 @@ def test_fact_value_view_complex(client, mocker,
     assert 'fact-value' in value['class']
     assert value.find_parent('h1') is None
     assert soup.h1.find(id='value') is None
+
+    # the node list loads the full value; HTML-escaped quotes (&#39;) made
+    # the browser cut the ajax URL at '#', so the list stayed empty
+    ajax = re.search(r'"ajax": ("[^"]*"),', rv.data.decode()).group(1)
+    assert json.loads(ajax).endswith("'authenticated':%20'remote'%7D/json")
 
 
 def test_fact_json_with_graph(client, mocker,
