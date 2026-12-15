@@ -9,6 +9,8 @@
 {% endblock script %}
 {% block onload_script %}
 {% macro extra_options(caller) %}
+  // no page size menu: the box shows as many reports as fit (tableFitBox)
+  "lengthChange": false,
   "bFilter": false,
 {% endmacro %}
 {% macro facts_extra_options(caller) %}
@@ -95,6 +97,8 @@ tableFitBox($('#reports_table').DataTable(), document.querySelector('.node-graph
       </section>
       <section class="ui segment panel">
       <h1 class="panel-header">Reports</h1>
+      {# moves into the header, right of the title (toolsIntoHeader) #}
+      <a class="header-tool" href="{{url_for('reports', env=current_env, node_name=node.name)}}">Show All</a>
       <table id="reports_table" class='ui very basic very compact very-compact table stackable'>
         <thead>
           <tr>
@@ -106,7 +110,6 @@ tableFitBox($('#reports_table').DataTable(), document.querySelector('.node-graph
         <tbody>
         </tbody>
       </table>
-      <a class="panel-footer" href="{{url_for('reports', env=current_env, node_name=node.name)}}">Show All</a>
       </section>
     </div>
     {% if config.DAILY_REPORTS_CHART_ENABLED %}

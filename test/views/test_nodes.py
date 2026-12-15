@@ -82,6 +82,12 @@ def test_node_view(client, mocker,
     assert 'nowrap-date' not in vals[0]['class']
     # same full pager as the reports page (first/last, page numbers), not the simple one
     assert "'pagingType': 'simple'" not in rv.data.decode()
+    # no page size menu (the box fits the reports), Show All goes into the box header
+    assert '"lengthChange": false' in rv.data.decode()
+    box = vals[0].find_parent('section')
+    show_all = box.select_one(':scope > a.header-tool')
+    assert show_all.get_text() == 'Show All' and show_all['href'].startswith('/reports/')
+    assert not box.select('.panel-footer')
     # as many reports as fit next to Graphs
     assert "tableFitBox($('#reports_table').DataTable(), document.querySelector('.node-graphs > section'))" in rv.data.decode()
     scripts = [t['src'] for t in soup.select('script[src]')]
