@@ -45,7 +45,8 @@ Compose examples.
   min to max band so one slow run does not flatten the others, and a switch for all overview charts between the
   last 24 hours and the last days.
 - **Faster with many nodes:** quicker facts overview, failures, inventory, nodes and daily chart; the
-  environment list is cached for 60 seconds and the run time charts per hour.
+  environment list is cached for 60 seconds and the run time charts per hour, filled one hour of reports at a time
+  so the workers stay small.
 - **Run times per node:** the node page charts the fastest, slowest and average fact generation, catalog
   retrieval (`time.config_retrieval`: compile on the server plus download, as the agent measures it) and catalog
   application time next to the node details.
@@ -54,6 +55,9 @@ Compose examples.
 - **A calmer look:** system font, white panels on a light grey page (dark in dark mode), an overview with one
   number bar and chart cards, a node page head with certname, status and the last 24 runs; motion that stays
   still with the system setting for reduced motion.
+- **Reports by date and time:** the report list filters the end time of the runs from and to a date with time, in the
+  browser's time zone.
+- **Fact charts as donuts:** the fact page shows its chart as a donut with the node count in the middle.
 - **Linkable table pages:** page and page size of the big tables are in the URL, and "Page [n] of N" jumps to any
   page; a table with one page shows no pager.
 - **Easy to find your way back:** detail pages show a breadcrumb (Overview › Nodes › node01), the menu marks the
