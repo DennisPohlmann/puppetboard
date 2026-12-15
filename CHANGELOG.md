@@ -22,6 +22,9 @@ All notable changes to this project will be documented in this file.
   shadow, the node count in the middle and white percentages that stay readable on every slice colour.
 - Node page: the status label sits right of the certname and the fact chips below it are gone (the Details table
   lists them). Reports follow Details on the left next to the graphs, the facts take the full width at the bottom.
+- Updated PyYAML to 6.0.5, urllib3 to 2.8.1 and sse-starlette to 4.0.0 (its breaking change concerns only the close
+  handler of SSE streams, which the MCP server in stateless JSON mode does not use). The container base image is the
+  rebuilt `python:3.15-alpine` of 2026-12-14 (still Python 3.15.3 on Alpine 3.25.0).
 
 **Fixed**
 

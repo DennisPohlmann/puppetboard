@@ -9,7 +9,7 @@
 # tag is an Alpine or Python patch). All compiled dependencies come as musl
 # wheels, so no compiler is installed. Packages come only from the hashed
 # requirements-image.txt, the build backend included.
-FROM python:3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732 AS build
+FROM python:3.15-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568 AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_ROOT_USER_ACTION=ignore
 WORKDIR /src
@@ -20,7 +20,7 @@ RUN python -m venv /opt/puppetboard \
  && /opt/puppetboard/bin/pip check \
  && /opt/puppetboard/bin/pip uninstall -y poetry-core pip
 
-FROM python:3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732
+FROM python:3.15-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568
 
 LABEL org.opencontainers.image.title="puppetboard" \
       org.opencontainers.image.description="Puppetboard - web frontend, read-only JSON API and MCP server for PuppetDB" \
