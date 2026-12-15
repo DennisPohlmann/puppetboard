@@ -2203,6 +2203,11 @@ td.code {
   flex-grow: 1;
 }
 
+/* a narrower page field, so count, pages and page field share one row in the half-width box */
+.ui.segment.panel.fit-box .dt-page-jump.ui.form input[type="number"] {
+  width: 4em;
+}
+
 /* the rows stay right under the header, the space is below them */
 .ui.segment.panel.fit-box .dt-layout-table {
   align-items: flex-start;

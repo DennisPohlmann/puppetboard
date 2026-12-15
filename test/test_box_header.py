@@ -98,3 +98,5 @@ def test_fitted_box_keeps_its_pager_at_the_bottom():
     assert '.ui.segment.panel.fit-box > .dt-container,\n.ui.segment.panel.fit-box .dt-layout-table {\n  flex-grow: 1;\n}' in CSS
     assert '.ui.segment.panel.fit-box > .dt-container {\n  display: flex;\n  flex-direction: column;\n}' in CSS
     assert '.ui.segment.panel.fit-box .dt-layout-table {\n  align-items: flex-start;\n}' in CSS
+    # count, pages and page field fit one row of the half-width box
+    assert '.ui.segment.panel.fit-box .dt-page-jump.ui.form input[type="number"] {\n  width: 4em;\n}' in CSS
