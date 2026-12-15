@@ -680,6 +680,17 @@ a {
   opacity: 1;
 }
 
+/* items hidden by the filter, and the line above the first group */
+.ui.select-environment.selection.dropdown .menu > .item.filtered,
+.ui.select-environment.selection.dropdown .menu > .divider:first-child {
+  display: none !important;
+}
+
+.ui.select-environment.selection.dropdown .menu > .message {
+  padding: 0.75em 1em !important;
+  color: var(--color-text-muted) !important;
+}
+
 .ui.select-environment.selection.dropdown .menu > .divider {
   margin: 4px 0 !important;
   border-top: 0.5px solid var(--color-border) !important;
@@ -958,6 +969,36 @@ a {
   border-radius: 50%;
   background: #34C759;
   vertical-align: 0.1em;
+}
+
+/* the dot alone marks the environment: no star or server icon next to it */
+#main-menu .ui.select-environment.selection.dropdown > .text > i.icon {
+  display: none;
+}
+
+/* open: a focus ring, the current name dims to show that typing filters */
+#main-menu .ui.select-environment.selection.dropdown.active {
+  border-radius: var(--radius) !important;
+  box-shadow: inset 0 0 0 2px var(--color-link) !important;
+}
+
+#main-menu .ui.select-environment.selection.dropdown.active > .text {
+  color: var(--color-text-muted) !important;
+}
+
+/* typing: the dot stays and the typed text sits where the name was */
+#main-menu .ui.select-environment.selection.dropdown > .text.filtered::before {
+  visibility: visible;
+}
+
+#main-menu .ui.select-environment.search.selection.dropdown > input.search {
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  padding: 0 2.5em 0 0 !important;
+  padding-left: inherit !important;
+  text-indent: 1em; /* the dot's width */
+  color: var(--color-text);
 }
 
 .ui.darkblue.header, i.darkblue {

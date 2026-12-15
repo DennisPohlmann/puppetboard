@@ -280,6 +280,24 @@ def test_environment_list_is_a_tidy_card():
     assert 'color: var(--color-noop);' in _rule(css, '.ui.select-environment.selection.dropdown .menu > .item > i.star.icon')
 
 
+def test_environment_filter_hides_items_and_keeps_the_name_column():
+    css = _css()
+    # the rows are flex boxes; without this the filter marks items but still shows them
+    hidden = '.ui.select-environment.selection.dropdown .menu > .item.filtered,\n' \
+             '.ui.select-environment.selection.dropdown .menu > .divider:first-child {\n  display: none !important;'
+    assert hidden in css
+    # the trigger shows only the dot, which stays while typing, and the typed text sits where the name was
+    assert 'display: none;' in _rule(css, '#main-menu .ui.select-environment.selection.dropdown > .text > i.icon')
+    assert 'visibility: visible;' in _rule(css, '#main-menu .ui.select-environment.selection.dropdown > .text.filtered::before')
+    search = _rule(css, '#main-menu .ui.select-environment.search.selection.dropdown > input.search')
+    assert 'padding-left: inherit !important;' in search
+    assert 'text-indent: 1em;' in search
+    assert 'box-shadow: inset 0 0 0 2px var(--color-link) !important;' in _rule(
+        css, '#main-menu .ui.select-environment.selection.dropdown.active')
+    # while filtering no group lines are left over
+    assert "hideDividers: true," in (STATIC.parent / 'templates' / '_menu.html').read_text()
+
+
 def test_breadcrumb_cuts_long_names():
     css = _css()
     assert 'content: "›";' in _rule(css, '.breadcrumb li + li::before')
