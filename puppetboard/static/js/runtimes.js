@@ -43,7 +43,6 @@ jQuery(function ($) {
       },
       size: {height: 150},
       line: {connectNull: false},
-      area: {opacity: 0.15},
       legend: {show: true, hide: ["maxBand", "avgBand"]},
       axis: {
         // MM-DD keeps the labels on one line on phones; hours are UTC, shown in local time

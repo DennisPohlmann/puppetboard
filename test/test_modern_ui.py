@@ -143,7 +143,7 @@ def test_charts_square_bars_and_quiet_grid():
     assert 'grid: {y: {show: true}},' in runtimes
     # round grid values under the bars, and bars the grid shows through
     assert 'values: ticks,' in daily and 'format: shortCount,' in daily
-    assert 'fill-opacity: 0.85 !important;' in _rule(_css(), '#dailyReportsChart .bb-bar')
+    assert 'stroke: none !important;' in _rule(_css(), '#dailyReportsChart .bb-bar')
     assert '$(element).prev(".run-times-latest").text(latestRunTimes(rows, metric));' in runtimes
     assert 'stroke-dasharray: none;' in _rule(_css(), '.bb-grid line')
 
@@ -354,3 +354,17 @@ def test_hovered_card_lies_above_its_neighbours():
     # chart tooltips and menus inside a card must never slide under the next card
     rule = _rule(_css(), '.ui.segment:hover,\n.ui.segment:focus-within')
     assert 'position: relative;' in rule and 'z-index: 20;' in rule
+
+
+def test_charts_share_one_opacity():
+    """Daily bars, run time bands and fact slices all take the opacity of the daily bars."""
+    css = _css()
+    assert '--chart-opacity: 0.85;' in _rule(css, ':root')
+    assert css.count('--chart-opacity:') == 1
+    assert 'fill-opacity: var(--chart-opacity) !important;' in css.split('\n.bb-bar,\n.bb-arc {\n')[1].split('\n}\n')[0]
+    assert 'opacity: var(--chart-opacity) !important;' in _rule(css, '.bb-area')
+    # no chart sets its own opacity next to the shared one
+    runtimes = (STATIC / 'js' / 'runtimes.js').read_text()
+    assert 'opacity' not in runtimes
+    assert 'fill-opacity: 0.85' not in css
+

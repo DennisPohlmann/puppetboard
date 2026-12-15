@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Changed**
+
+- All charts share one opacity, the one of the daily report bars (85 %, CSS variable `--chart-opacity`): the run
+  time chart areas (were 15 %) and the fact chart slices now match the bars.
+
 ## [9.8.0](https://github.com/DennisPohlmann/puppetboard/tree/9.8.0) (2026-12-15)
 
 **Added**
