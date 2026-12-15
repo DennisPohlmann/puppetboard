@@ -246,15 +246,13 @@ def get_run_times_chart(db, env, days_number, hourly=False, certname=None):
         for hour in [hour for hour in cache if hour < oldest]:
             del cache[hour]
 
-        # spans of consecutive hours that are not cached, at most a day each
+        # one query per hour that is not cached: a reply holds every report with all its
+        # metrics, and the peak of the parsed replies stays in the worker's memory for good
         spans = []
         hour = ranges[0][1].astimezone(timezone.utc)
         while hour < min(ranges[-1][2], now):
             if hour not in cache:
-                if spans and spans[-1][1] == hour and spans[-1][1] - spans[-1][0] < ONE_HOUR * 24:
-                    spans[-1][1] = hour + ONE_HOUR
-                else:
-                    spans.append([hour, hour + ONE_HOUR])
+                spans.append((hour, hour + ONE_HOUR))
             hour += ONE_HOUR
 
         hours = dict(cache)

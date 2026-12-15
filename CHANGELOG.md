@@ -25,6 +25,9 @@ All notable changes to this project will be documented in this file.
 
 **Fixed**
 
+- Memory: filling the overview run time charts no longer grows each worker by hundreds of MB for good (about
+  800 MB per worker with 77,000 reports in 8 days, now about 120 MB). The reports are fetched one hour per query
+  instead of one day, so only a few hours of report metrics are in memory at a time.
 - Run time charts: the tooltip shows only Max, Average and Min again, not the coloured areas (since 9.7.0).
 - Top bar: logo and name no longer light up under the mouse since they became a link (9.7.0).
 - Chart tooltips lie on top of everything: a tall one no longer slides under the next card.

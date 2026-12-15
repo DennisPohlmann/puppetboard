@@ -159,9 +159,8 @@ def test_run_times_chart_keeps_finished_hours():
     db.reports = [_report(100, 1, timedelta(hours=30)), _report(9, 1, timedelta(minutes=5))]
     second = dailychart.get_run_times_chart(db, '*', 8)
 
-    assert asked >= 1 and len(db.queries) - asked == 1
-    start, end = (datetime.fromisoformat(c[2]) for c in db.queries[-1][2][1:3])
-    assert end - start <= timedelta(hours=2)
+    # the two hours that may still get reports, one query each
+    assert asked >= 1 and len(db.queries) - asked == 2
     assert max(day['catalog_application']['max'] or 0 for day in first) == 7
     assert max(day['catalog_application']['max'] or 0 for day in second) == 9
     # the 30 hours old run stays as first seen
@@ -174,13 +173,23 @@ def test_run_times_chart_day_and_hour_views_share_the_cache():
     asked = len(db.queries)
     hours = dailychart.get_run_times_chart(db, 'production', 8, hourly=True)
 
-    assert len(db.queries) - asked == 1
+    assert len(db.queries) - asked == 2
     assert len(hours) == 24
     assert [h['catalog_application']['avg'] for h in hours].count(3) == 1
     assert [d['catalog_application']['avg'] for d in days].count(3) == 1
     # another environment has its own cache
     dailychart.get_run_times_chart(db, 'staging', 8)
     assert len(db.queries) - asked > 2
+
+
+def test_run_times_chart_asks_one_hour_at_a_time():
+    # a day of reports with all metrics in one reply grew each worker by hundreds of MB for good
+    db = ReportsDb([])
+    dailychart.get_run_times_chart(db, '*', 8)
+    spans = [tuple(datetime.fromisoformat(c[2]) for c in q[2][1:3]) for q in db.queries]
+    assert len(spans) > 24 * 7
+    assert all(end - start == timedelta(hours=1) for start, end in spans)
+    assert len(set(spans)) == len(spans)
 
 
 def test_run_times_chart_drops_hours_outside_the_window():
