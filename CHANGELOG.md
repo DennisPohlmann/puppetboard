@@ -37,6 +37,8 @@ All notable changes to this project will be documented in this file.
 - Run time charts: the tooltip shows only Max, Average and Min again, not the coloured areas (since 9.7.0).
 - Top bar: logo and name no longer light up under the mouse since they became a link (9.7.0).
 - Chart tooltips lie on top of everything: a tall one no longer slides under the next card.
+- Environment selector: typing filters the list and hides the entries that do not match, the list opens at its
+  top, and the closed selector shows only the coloured dot, without the star or server icon next to it.
 
 ## [9.7.0](https://github.com/DennisPohlmann/puppetboard/tree/9.7.0) (2026-12-14)
 

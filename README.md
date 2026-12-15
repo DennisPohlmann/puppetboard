@@ -61,7 +61,8 @@ Compose examples.
 - **Linkable table pages:** page and page size of the big tables are in the URL, and "Page [n] of N" jumps to any
   page; a table with one page shows no pager.
 - **Easy to find your way back:** detail pages show a breadcrumb (Overview › Nodes › node01), the menu marks the
-  list a detail page belongs to, and the logo leads to the overview. The radiator picks its environment itself.
+  list a detail page belongs to, and the logo leads to the overview. The radiator has the same top menu with
+  its environment picker.
 - **Usable on phones:** the menu folds away, tables turn into cards and node lists stack, desktop stays as it was.
 - **Current libraries:** DataTables, Fomantic-UI, jQuery, billboard.js and the Python dependencies kept up
   to date; Python 3.12 to 3.15.
