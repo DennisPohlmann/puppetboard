@@ -20,6 +20,8 @@ All notable changes to this project will be documented in this file.
   ends are labelled with their time. The status label next to the certname is gone.
 - Report page: a head box as on the node page, with the certname, the status and buttons to the Logs, Events and
   Metrics boxes in place of the "Scroll to" links.
+- Report page: the breadcrumb reads Overview > Reports > certname > end time; the certname leads to the node's
+  report list.
 
 ## [9.8.0](https://github.com/DennisPohlmann/puppetboard/tree/9.8.0) (2026-12-15)
 

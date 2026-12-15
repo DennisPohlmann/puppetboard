@@ -88,10 +88,12 @@ def test_reports__a_report(client, mocker,
     assert soup.title.contents[0] == 'Puppetboard'
     # a single report marks Reports in the menu
     assert [a.get_text() for a in soup.select('#main-menu > a.active.item')] == ['Reports']
-    # breadcrumb: the report belongs to its node
+    # breadcrumb: the report sits in the node's report list, named by its end time
     crumbs = soup.select('nav.breadcrumb li')
-    assert [c.get_text() for c in crumbs] == ['Overview', 'Nodes', 'node-failed', 'Reports', 'Report']
-    assert [c.a['href'] for c in crumbs[:4]] == ['/', '/nodes', '/node/node-failed', '/reports/node-failed']
+    assert [c.get_text() for c in crumbs[:3]] == ['Overview', 'Reports', 'node-failed']
+    assert [c.a['href'] for c in crumbs[:3]] == ['/', '/reports', '/reports/node-failed']
+    assert crumbs[3].span.get_text().startswith('2022-05-11')
+    assert crumbs[3].span['data-localise'] in ('true', 'false')
 
     vals = soup.find_all('table', {"id": "logs_table"})
     assert len(vals) == 1

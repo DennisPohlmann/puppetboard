@@ -1,6 +1,6 @@
 {%- extends 'layout.html' %}
 {%- import '_macros.html' as macros %}
-{% block breadcrumb %}{{ macros.breadcrumb([("Nodes", url_for('nodes', env=current_env)), (report.node, url_for('node', env=current_env, node_name=report.node)), ('Reports', url_for('reports', env=current_env, node_name=report.node)), ('Report', None)]) }}{% endblock breadcrumb %}
+{% block breadcrumb %}{{ macros.breadcrumb([("Reports", url_for('reports', env=current_env)), (report.node, url_for('reports', env=current_env, node_name=report.node)), (report.end, None)], localise_last=True) }}{% endblock breadcrumb %}
 
 {% block content %}
 

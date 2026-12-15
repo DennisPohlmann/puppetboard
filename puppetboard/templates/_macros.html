@@ -213,12 +213,13 @@ $('#{{ name }}_div').checkbox(
 {%- endmacro %}
 
 {# where a detail page sits: Overview, its list, then the page; [(label, url)], the last entry is the page itself #}
-{% macro breadcrumb(items) -%}
+{# localise_last: the last label is a timestamp the page script shows in the chosen time zone #}
+{% macro breadcrumb(items, localise_last=False) -%}
 <nav class="breadcrumb" aria-label="Breadcrumb">
   <ol>
     <li><a href="{{ url_for('index', env=current_env) }}">Overview</a></li>
     {%- for label, url in items %}
-    <li>{% if loop.last %}<span aria-current="page" title="{{ label }}">{{ label }}</span>{% else %}<a href="{{ url }}" title="{{ label }}">{{ label }}</a>{% endif %}</li>
+    <li>{% if loop.last %}<span aria-current="page" title="{{ label }}"{% if localise_last %} data-localise="{{ config.LOCALISE_TIMESTAMP|lower }}"{% endif %}>{{ label }}</span>{% else %}<a href="{{ url }}" title="{{ label }}">{{ label }}</a>{% endif %}</li>
     {%- endfor %}
   </ol>
 </nav>
