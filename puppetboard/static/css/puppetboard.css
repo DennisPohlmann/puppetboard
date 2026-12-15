@@ -1132,6 +1132,13 @@ pre.json {
   font-family: "Open Sans", sans-serif;
 }
 
+/* the filtered value on /fact/<name>/<value> sits below the title in body
+   text size; a structured value inside the h1 came out huge */
+.fact-value {
+  margin-bottom: 1em;
+  overflow-x: auto;
+}
+
 .string {
   color: var(--color-json-string);
 }
@@ -1458,7 +1465,8 @@ td.code {
     overflow-wrap: anywhere;
   }
 
-  #facts_table pre.json {
+  #facts_table pre.json,
+  .fact-value pre.json {
     white-space: pre-wrap;
   }
 

@@ -34,6 +34,11 @@ All notable changes to this project will be documented in this file.
 - One spacing everywhere: the same gap between all boxes, across and down (the node page had 28 and 42 px), tables
   start right under the box header, and the column header row has the same height in every box.
 
+**Fixed**
+
+- The value on a fact value page (`/fact/<name>/<value>`) is shown below the title in body text size; a structured
+  value used to sit inside the title and came out huge.
+
 ## [9.8.0](https://github.com/DennisPohlmann/puppetboard/tree/9.8.0) (2026-12-15)
 
 **Added**

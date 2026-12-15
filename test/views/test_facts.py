@@ -121,6 +121,12 @@ def test_fact_value_view_complex(client, mocker,
     vals = soup.find_all('table', {"id": "facts_table"})
     assert len(vals) == 1
 
+    # the value is rendered below the title, not inside the h1
+    value = soup.find(id='value')
+    assert 'fact-value' in value['class']
+    assert value.find_parent('h1') is None
+    assert soup.h1.find(id='value') is None
+
 
 def test_fact_json_with_graph(client, mocker,
                               mock_puppetdb_environments,
