@@ -295,6 +295,7 @@ function tableFitLength(shown, rowHeight, gap, total, length) {
 function tableFitBox(table, target) {
   const box = table.table().node().closest("section")
   const settings = table.settings()[0]
+  box.classList.add("fit-box")
   let auto = !new URLSearchParams(location.search).has("length")
   let tries = 0
   $(table.table().container()).on("change", ".dt-length select", function () { auto = false; box.style.minHeight = "" })

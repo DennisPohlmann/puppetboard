@@ -2191,6 +2191,23 @@ td.code {
   flex-wrap: wrap;
 }
 
+/* a box fitted to the box beside it (tableFitBox): the space left over goes under the rows, the entry count and pager sit at the bottom */
+.ui.segment.panel.fit-box,
+.ui.segment.panel.fit-box > .dt-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui.segment.panel.fit-box > .dt-container,
+.ui.segment.panel.fit-box .dt-layout-table {
+  flex-grow: 1;
+}
+
+/* the rows stay right under the header, the space is below them */
+.ui.segment.panel.fit-box .dt-layout-table {
+  align-items: flex-start;
+}
+
 /* a DataTables table starts right under the box header, as a plain table does */
 .ui.segment.panel .dt-container div.dt-layout-row.dt-layout-table {
   margin: 0;

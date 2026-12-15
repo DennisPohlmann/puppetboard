@@ -89,3 +89,12 @@ def test_class_box(client, mock_puppetdb_environments, mock_puppetdb_default_nod
 def test_box_pager_wraps_below_the_info():
     # a full pager in a half-width box (node page Reports) goes to its own line instead of overflowing
     assert '\n.ui.segment.panel .dt-layout-row:not(.dt-layout-table) {\n  flex-wrap: wrap;\n}\n' in CSS
+
+
+def test_fitted_box_keeps_its_pager_at_the_bottom():
+    # node page Reports (tableFitBox): the part of a row left over goes under the rows, not under the pager
+    utils = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'js' / 'utils.js').read_text()
+    assert 'box.classList.add("fit-box")' in utils
+    assert '.ui.segment.panel.fit-box > .dt-container,\n.ui.segment.panel.fit-box .dt-layout-table {\n  flex-grow: 1;\n}' in CSS
+    assert '.ui.segment.panel.fit-box > .dt-container {\n  display: flex;\n  flex-direction: column;\n}' in CSS
+    assert '.ui.segment.panel.fit-box .dt-layout-table {\n  align-items: flex-start;\n}' in CSS
