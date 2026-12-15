@@ -47,6 +47,10 @@
   // first load with the filters as the browser restored them
   "searchCols": [{"search": date_filter()}, {"search": status_filter()}],
 {% endmacro %}
+  // the page size sits in the Filter box header, right of the title
+  $(document).on('init.dt', function (e) {
+    if (e.target.id === 'reports_table') toolsIntoHeader(e.target.closest('.dt-container'), document.querySelector('.report-filters'), 'div.dt-length, div.dt-search');
+  });
   {{ macros.datatable_init(table_html_id="reports_table", ajax_url=url_for('reports_ajax', env=current_env, node_name=node_name), data=None, default_length=config.NORMAL_TABLE_COUNT, length_selector=config.TABLE_COUNT_SELECTOR, extra_options=extra_options) }}
   // search values of the date (column 0) and status (column 1) filters
   function date_filter(){

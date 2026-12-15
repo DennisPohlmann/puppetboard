@@ -74,7 +74,17 @@ const loose = new El('div', 'dt-container');
 const looseTable = new El('table');
 loose.append(new El('div', 'dt-search'), looseTable);
 handlers['init.dt']({target: looseTable});
-console.log(JSON.stringify({tools: tools.section.shape(), moved: moved.section.shape(), none: none.section.shape(), loose: loose.shape()}));
+// /reports: the table sits below the Filter box; its page size goes into that box's header
+const filter = new El('section', 'ui segment panel');
+const fheader = new El('h1', 'panel-header');
+fheader.append(new El('#text', '', 'Filter'));
+filter.append(fheader);
+const reports = new El('div', 'dt-container');
+const lrow = new El('div', 'dt-layout-row');
+lrow.append(new El('div', 'dt-length'), new El('div', 'dt-search'));
+reports.append(lrow);
+ctx.toolsIntoHeader(reports, filter, 'div.dt-length, div.dt-search');
+console.log(JSON.stringify({filter: filter.shape(), reports: reports.shape(), tools: tools.section.shape(), moved: moved.section.shape(), none: none.section.shape(), loose: loose.shape()}));
 """
 
 
@@ -143,3 +153,12 @@ def test_one_gap_between_boxes_and_under_the_header():
 def test_one_column_header_height_in_every_box():
     th = CSS.split('\n.ui.segment.panel .ui.table > thead > tr > th {\n')[1].split('\n}\n')[0]
     assert 'padding-top: 0.8em !important;' in th and 'padding-bottom: 0.8em !important;' in th
+
+
+def test_reports_page_size_goes_into_the_filter_box_header(out):
+    assert out['filter'] == {'section.ui.segment.panel': [{'h1.panel-header': [
+        {'span.panel-title': ['Filter']}, {'span.panel-tools': [{'div.dt-length': []}, {'div.dt-search': []}]}]}]}
+    assert out['reports'] == {'div.dt-container': [{'div.dt-layout-row': []}]}
+    src = (Path(__file__).parent.parent / 'puppetboard' / 'templates' / 'reports.html').read_text()
+    assert "toolsIntoHeader(e.target.closest('.dt-container'), document.querySelector('.report-filters'), 'div.dt-length, div.dt-search')" in src
+    assert 'min-width: 0;' in CSS.split('\n.panel-tools .dt-length .ui.selection.dropdown {\n')[1].split('\n}\n')[0]

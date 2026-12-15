@@ -557,7 +557,8 @@
 
 [data-theme="dark"] .dt-container .dt-search input,
 [data-theme="dark"] .panel-tools input,
-[data-theme="dark"] .dt-container .dt-length select {
+[data-theme="dark"] .dt-container .dt-length select,
+[data-theme="dark"] .panel-tools .dt-length select {
   background-color: var(--color-input-bg);
   color: var(--color-text);
   border-color: var(--color-border);
@@ -2135,6 +2136,11 @@ td.code {
 .panel-tools > .dt-buttons {
   /* the buttons as high as the search field next to them */
   align-self: stretch;
+}
+
+/* the page size menu keeps the narrow width DataTables gives it inside the table controls */
+.panel-tools .dt-length .ui.selection.dropdown {
+  min-width: 0;
 }
 
 .panel-tools .dt-search label {

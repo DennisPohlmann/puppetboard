@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - The configuration version on the report page is rendered with markdown-it-py instead of commonmark, which is no
   longer maintained (archived). Raw HTML in it is now shown escaped instead of being dropped; links with unsafe
   schemes such as `javascript:` stay plain text.
+- On /reports the "entries per page" menu and the search field sit right in the Filter box header.
 
 ## [9.9.0](https://github.com/DennisPohlmann/puppetboard/tree/9.9.0) (2026-12-15)
 

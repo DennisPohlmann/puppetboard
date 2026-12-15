@@ -383,11 +383,12 @@ $(document).on("submit", "form", function (e) {
 })
 
 // the table's search and buttons (their divs: the search input has the class too), and the box's own .header-tool controls, move into the box header, right of the title
-function toolsIntoHeader(container) {
-  const box = container && container.closest("section.panel")
+// (a page may name another box and other controls: /reports puts its page size into the Filter box)
+function toolsIntoHeader(container, box, controls) {
+  box = box || (container && container.closest("section.panel"))
   const header = box && box.querySelector(":scope > .panel-header")
-  if (!header || header.querySelector(".panel-tools")) return
-  const tools = [...box.querySelectorAll(":scope > .header-tool"), ...container.querySelectorAll("div.dt-buttons, div.dt-search")]
+  if (!container || !header || header.querySelector(".panel-tools")) return
+  const tools = [...box.querySelectorAll(":scope > .header-tool"), ...container.querySelectorAll(controls || "div.dt-buttons, div.dt-search")]
   if (!tools.length) return
   const title = document.createElement("span")
   title.className = "panel-title"
