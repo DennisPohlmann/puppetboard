@@ -90,7 +90,7 @@ function toggleFactChildren(toggleIcon) {
       // Expanding - check if we need to load children
       if (childrenList.children.length === 0 && factHref) {
         // Lazy load children via AJAX
-        toggleIcon.textContent = '⏳'; // Loading indicator
+        toggleIcon.innerHTML = '<span class="link-pending" aria-hidden="true"></span>'; // the ring until the children are there
 
         fetch(factHref + '/children/json')
           .then(response => response.json())

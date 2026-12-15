@@ -589,11 +589,6 @@ a {
   margin: 0.4em 0 0 1em !important;
 }
 
-.ui.select-environment.loading.selection.dropdown > i.dropdown.icon {
-  padding: 1em 0.5em !important;
-  margin: 0 !important;
-}
-
 /* Environment selector - wider for long branch names, grey background in both modes */
 .ui.select-environment.dropdown {
   min-width: 22em !important;
@@ -2217,5 +2212,79 @@ td.code {
     flex: 1 1 auto;
     min-width: 0;
     font-size: 16px;
+  }
+}
+
+/* ===== Loading: skeleton bars that breathe, a ring in the clicked link ===== */
+.skeleton,
+#dailyReportsChart:empty,
+.run-times-chart:empty,
+#factChart:empty {
+  animation: skel-breathe 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton .skel-line {
+  display: block;
+  width: 100%;
+  height: 11px;
+  margin: 9px 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+
+.skeleton .skel-line:nth-child(odd) { width: 72%; }
+.skeleton .skel-line:nth-child(3n) { width: 48%; }
+/* table rows: one bar per cell, the width follows the column */
+.skeleton td .skel-line { margin: 0; }
+.skeleton td:nth-child(odd) .skel-line { width: 72%; }
+.skeleton td:nth-child(3n) .skel-line { width: 48%; }
+
+/* a chart that has not drawn yet: an empty box of its drawn height, so nothing below jumps */
+#dailyReportsChart:empty { height: 130px; }
+.run-times-chart:empty { height: 150px; }
+#factChart:empty { height: 320px; }
+
+#dailyReportsChart:empty,
+.run-times-chart:empty,
+#factChart:empty {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+@keyframes skel-breathe { to { opacity: 0.45; } }
+
+.link-pending {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-inline-start: 4px;
+  vertical-align: -0.1em;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--color-text) 30%, transparent);
+  border-top-color: var(--color-text);
+  animation: pending-spin 0.7s linear infinite;
+}
+
+@keyframes pending-spin { to { transform: rotate(360deg); } }
+
+/* a sent form, or the environment menu, until the next page is there (markBusy, at most 10 s) */
+form[aria-busy="true"] :is(input, select, textarea, button, .ui.dropdown, .ui.button),
+.ui.dropdown[aria-busy="true"] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  #dailyReportsChart:empty,
+  .run-times-chart:empty,
+  #factChart:empty {
+    animation: none;
+  }
+
+  .link-pending {
+    animation: none;
+    border-top-color: color-mix(in srgb, var(--color-text) 30%, transparent);
   }
 }

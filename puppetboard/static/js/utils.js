@@ -306,7 +306,46 @@ function tablePageJump(settings) {
   return form[0]
 }
 
+// loading feedback: skeleton rows in tables, a ring in the clicked link, dimmed forms; never longer than this
+const PENDING_MAX_MS = 10000
+
+// skeleton rows while a table loads: one grey bar per cell, the widths come from the CSS
+function skeletonRows(rows, cols) {
+  return ('<tr class="skeleton" aria-hidden="true">' + '<td><span class="skel-line"></span></td>'.repeat(cols) + "</tr>").repeat(rows)
+}
+
+// does this click load another page in this tab? (not a new tab, a download, an anchor or another site)
+function navigatesHere(a, e, here) {
+  const href = a.getAttribute("href") || ""
+  return !e.isDefaultPrevented() && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) &&
+    href !== "" && href.charAt(0) !== "#" && (!a.target || a.target === "_self") && !a.hasAttribute("download") &&
+    a.origin === here.origin && !(a.pathname === here.pathname && a.search === here.search && a.hash)
+}
+
+function showPending(el) {
+  if (!el || el.querySelector(".link-pending")) return
+  const ring = $('<span class="link-pending" aria-hidden="true"></span>').appendTo(el)
+  setTimeout(function () { ring.remove() }, PENDING_MAX_MS)
+}
+
+function markBusy(el) {
+  el.setAttribute("aria-busy", "true")
+  setTimeout(function () { el.removeAttribute("aria-busy") }, PENDING_MAX_MS)
+}
+
+$(document).on("click", "a[href]", function (e) {
+  if (navigatesHere(this, e, window.location)) showPending(this)
+})
+$(document).on("submit", "form", function (e) {
+  if (!e.isDefaultPrevented()) markBusy(this)
+})
+
 $(document).ready(function () {
+  // Back from the next page shows this one from the cache, still loading
+  $(window).on("pageshow", function () {
+    $(".link-pending").remove()
+    $("form[aria-busy], .ui.dropdown[aria-busy]").removeAttr("aria-busy")
+  })
   $("[data-localise]").transformDatetime()
   // cards slide in one after the other
   $(".ui.segment").each(function (i) { this.style.setProperty("--i", i) })

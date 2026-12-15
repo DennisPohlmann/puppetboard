@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 **Changed**
 
+- Loading: tables show grey skeleton rows that slowly fade in and out instead of the "Processing" box, charts an
+  empty box of their own height until they are drawn. A clicked link gets a small spinning ring until the next page
+  is there; a sent form and the environment menu are dimmed with a progress cursor (at most 10 s). No animation with
+  `prefers-reduced-motion`.
 - All charts share one opacity, the one of the daily report bars (85 %, CSS variable `--chart-opacity`): the run
   time chart areas (were 15 %) and the fact chart slices now match the bars.
 - Radiator: the top menu slides up out of sight so the rows get the whole window. On the first visit it shows for
