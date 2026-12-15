@@ -36,6 +36,8 @@ All notable changes to this project will be documented in this file.
 - A filter field and the controls next to it have one height: the node list filter and "Filter By Status" (now one
   row on phones too, the menu label on one line), the report list Clear button, and the buttons next to a table
   search in a box header.
+- Box headers stand off more from the page: a stronger tint (CSS variable `--color-panel-header`), darker in light
+  mode and lighter in dark mode.
 
 **Fixed**
 

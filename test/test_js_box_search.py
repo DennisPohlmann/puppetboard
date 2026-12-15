@@ -118,7 +118,9 @@ def test_box_header_css():
     header = CSS.split('\n.ui.segment.panel > .panel-header {\n')[1].split('\n}\n')[0]
     assert 'font-size: 1.4rem;' in header
     # the header band stands off from the content
-    assert 'background: var(--color-fill);' in header
+    assert 'background: var(--color-panel-header);' in header
+    # a stronger tint than the other fills, in light and in dark mode
+    assert '  --color-panel-header: #76768038;' in CSS and '  --color-panel-header:     #7676805c;' in CSS
     with_search = CSS.split('\n.ui.segment.panel > .panel-header:has(> .panel-tools) {\n')[1].split('\n}\n')[0]
     assert 'display: flex;' in with_search and 'justify-content: space-between;' in with_search
     # the moved input keeps the dark theme colours it had in the table controls

@@ -29,6 +29,8 @@
   --color-bg: #F2F2F7;
   --color-surface: #ffffff;
   --color-fill: #7676801f;
+  /* box header band: a step darker than --color-fill so it stands off from the page and the box */
+  --color-panel-header: #76768038;
   --color-segment-active: #ffffff;
   --color-bg-secondary: #f5f5f5;
   --color-text: #333333;
@@ -90,6 +92,7 @@
   --shadow-box:             0 1px 2px rgba(0, 0, 0, 0.5), 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-box-hover:       0 3px 10px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 255, 255, 0.1);
   --color-fill:             #7676803d;
+  --color-panel-header:     #7676805c;
   --color-segment-active:   #636366;
   --color-bg-secondary:     #2e2e32;  /* level 3 — hover, alt rows, code boxes */
   --color-text:             #c4c4ca;  /* primary text */
@@ -2105,7 +2108,7 @@ td.code {
   line-height: 1.3;
   border-bottom: 1px solid var(--color-border);
   /* the header band stands off from the content below */
-  background: var(--color-fill);
+  background: var(--color-panel-header);
   border-radius: var(--radius) var(--radius) 0 0;
 }
 
