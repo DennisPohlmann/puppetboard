@@ -1,7 +1,7 @@
 function resizeMe() {
-  // the bar on top keeps its own size; the rows share the rest
+  // menu and bar on top keep their own size; the rows share the rest
   var preferredHeight = 944;
-  var displayHeight = $(window).height() - $(".radiator_bar").outerHeight() - $(".radiator_progress").outerHeight();
+  var displayHeight = $(window).height() - $("#main-menu").outerHeight() - $(".radiator_bar").outerHeight() - $(".radiator_progress").outerHeight();
   var percentageHeight = displayHeight / preferredHeight;
 
   // room for the share on the right of each row
@@ -29,8 +29,6 @@ function radiatorTick(now, loadedAt, refresh) {
 
 $(document).ready(function() {
     $(window).on('resize', resizeMe).trigger('resize');
-    // another environment: its radiator
-    $(".radiator_bar select.env").on("change", function () { window.location.href = this.value; });
     var loadedAt = new Date();
     var refresh = parseInt($(".radiator_bar").data("refresh"), 10) || 0;
     var tick = function () {

@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -29,10 +30,21 @@ def test_radiator_view(client, mocker,
     total = soup.find(class_='total')
 
     assert '10' in total.text
-    # the environment can be picked here as on the other pages; the current one is selected
-    options = soup.select('.radiator_bar select.env option')
-    assert options[0].get_text() == 'All Environments' and options[0]['value'] == '/*/radiator'
-    assert [o.get_text() for o in options if o.has_attr('selected')] == ['production']
+    # the top menu of the other pages, with Radiator marked and the env picker leading to radiators
+    menu = soup.find(id='main-menu')
+    assert menu.find(class_='active').get_text(strip=True) == 'Radiator'
+    picker = menu.find(class_='select-environment')
+    assert picker['title'] == 'production'
+    items = picker.select('.menu > .item')
+    assert items[0].get_text() == 'All Environments' and items[0]['data-value'] == '/*/radiator'
+    assert soup.find(id='theme-toggle') and soup.find(id='menu-toggle')
+    assert not soup.select('select.env')
+    # same look as there: the main stylesheet, and the radiator leaves the root font size alone
+    assert soup.find('link', href='/static/css/puppetboard.css')
+    css = (Path(app.__file__).parent / 'static' / 'css' / 'radiator.css').read_text()
+    assert not re.search(r'^html\b', css, re.M)
+    # and Fomantic's taller paragraph line would push the Total row out of the window
+    assert 'table.node_summary p {line-height:inherit;}' in css
 
 
 def test_radiator_view_all(client, mocker,
@@ -188,10 +200,9 @@ def test_radiator_keeps_its_rows_with_the_bar_behind_the_name(client, mocker,
     assert 'alert' in failed['class']
     assert rows[-1].select_one('.count').get_text() == '10'
     assert rows[-1].select_one('.percent') is None
-    # top bar: environment and clock, no countdown without a refresh rate
+    # bar under the menu: the clock, no countdown without a refresh rate
     bar = soup.select_one('.radiator_bar')
     assert bar['data-refresh'] == '0'
-    assert bar.select_one('.env option[selected]').get_text() == 'production'
     assert bar.select_one('#radiator-clock') is not None
     assert soup.select_one('.countdown') is None and soup.select_one('.radiator_progress') is None
     assert soup.find('meta', attrs={'http-equiv': 'refresh'}) is None

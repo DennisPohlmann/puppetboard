@@ -11,8 +11,10 @@
   --radiator-muted: #ebebf599;
 }
 
-html,body,div,span,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,code,del,dfn,em,img,q,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td {margin:0;padding:0;border:0;font-weight:inherit;font-style:inherit;font-size:100%;font-family:inherit;vertical-align:baseline;}
+body,div,span,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,code,del,dfn,em,img,q,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td {margin:0;padding:0;border:0;font-weight:inherit;font-style:inherit;font-size:100%;font-family:inherit;vertical-align:baseline;}
 body{line-height:20px;}
+/* Fomantic gives p a taller line; the rows must fit the window */
+body.radiator_controller table.node_summary p {line-height:inherit;}
 table{border-collapse:separate;border-spacing:0;}
 caption,th,td {text-align:left;font-weight:normal;}
 table,td,th {vertical-align:middle;}
@@ -22,13 +24,10 @@ a img {border:none;}
 ul {list-style-position:inside;}
 body.radiator_controller {font-size:1000%;line-height:1;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,Helvetica,sans-serif;background-color:var(--radiator-bg);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
 
-/* slim bar on top: environment, reload countdown, clock; pixel sizes, the rows scale with the window */
+/* the menu sits right on the bar, with the colour it has over the other pages */
+#main-menu {margin-bottom:0;background:color-mix(in srgb, var(--color-surface) 78%, var(--color-bg));}
+/* slim bar under the menu: reload countdown, clock; pixel sizes, the rows scale with the window */
 .radiator_bar {display:flex;align-items:center;gap:12px;padding:8px 20px;font-size:18px;line-height:26px;color:var(--radiator-muted);background:var(--radiator-surface);border-bottom:1px solid var(--radiator-border);}
-.radiator_bar img {width:26px;height:26px;}
-.radiator_bar b {color:#fff;font-weight:600;}
-.radiator_bar .env {field-sizing:content;max-width:40%;padding:0 1.4em 0 10px;font:inherit;border:0;appearance:none;-webkit-appearance:none;cursor:pointer;background:#7676803d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 0.5em center;background-size:0.6em;border-radius:4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.radiator_bar .env option {color:#000;background:#fff;}
-.radiator_bar .env:focus-visible {outline:2px solid #fff;outline-offset:2px;}
 .radiator_bar .spacer {flex:1;}
 .radiator_bar .countdown {white-space:nowrap;font-variant-numeric:tabular-nums;}
 .radiator_bar .clock {color:#fff;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;}

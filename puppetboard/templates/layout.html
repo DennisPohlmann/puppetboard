@@ -1,15 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
   <head>
-    <script>
-      // Initialize theme immediately to prevent flash
-      (function() {
-        var stored = localStorage.getItem('theme');
-        var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = stored || (systemDark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
-    </script>
+    {%- include "_theme_init.html" %}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{config.PAGE_TITLE}}</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico')}}" sizes="any"/>
@@ -35,16 +27,6 @@
     <script type="text/javascript">
       {%- block javascript %}{% endblock javascript %}
       $(document).ready(function(){
-        $(".ui.select-environment").dropdown({
-          match: 'text',
-          ignoreCase: true,
-          selectOnKeydown: false,
-          hideDividers: 'empty',
-          onChange(value) {
-            $(this).addClass('loading')
-            window.location.href = value;
-          }
-        });
         $(".ui.dropdown:not(.ui.select-environment)").dropdown();
         // phones stack plain tables and node lists: each cell carries its column name
         $("table.ui.table:not(.unstackable), table.node-list").each(function() {
@@ -60,41 +42,7 @@
   </head>
 
   <body>
-    <div class="ui large menu" id="main-menu">
-      <a class="title item" href="{{ url_for('index', env=current_env) }}" title="Overview">
-        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="">
-        Puppetboard
-      </a>
-      <button type="button" id="menu-toggle" class="item" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="main-menu">
-        <i class="bars icon"></i>
-      </button>
-      {%- set active_entry = menu_parents.get(request.endpoint, request.endpoint) %}
-      {%- for endpoint, caption in menu_entries %}
-      <a {% if endpoint == active_entry %} class="active item" {% else %} class="item" {% endif %}
-        href="{{ url_for(endpoint, env=current_env) }}">{{ caption }}</a>
-      {%- endfor %}
-      <div class="right menu">
-        <div class="ui item search very long dropdown selection select-environment" title="{{ 'All Environments' if current_env == '*' else current_env }}">
-          <input type="hidden" name="environment" value="{{ url_for_field('env', current_env) }}">
-          <i class="dropdown icon"></i>
-          <div class="default text">Select Environment</div>
-          <div class="menu">
-            {%- for env_name, env in envs.items() %}
-            {%- if env.divider %}
-            <div class="divider"></div>
-            {%- endif %}
-            <div class="item" data-value="{{env.url}}" title="{{ env_name }}"><i class="{{env.icon}} icon"></i>{{ env_name }}</div>
-            {%- endfor %}
-          </div>
-        </div>
-        <div class="item">
-          <button id="theme-toggle" title="Toggle dark mode">
-            <i id="theme-icon" class="moon icon"></i>
-          </button>
-        </div>
-        <div class="item"><a href="https://github.com/DennisPohlmann/puppetboard" target="_blank" rel="noopener">{{ version() }}</a></div>
-      </div>
-    </div>
+    {%- include "_menu.html" %}
     <div class="ui grid padding-bottom">
       <div class="one wide column"></div>
       <div class="fourteen wide column">
@@ -108,34 +56,5 @@
       <i class="large arrow up icon"></i>
     </div>
 
-    <script>
-      // Theme toggle handler
-      (function() {
-        var toggle = document.getElementById('theme-toggle');
-        var icon = document.getElementById('theme-icon');
-
-        function updateIcon(theme) {
-          icon.className = theme === 'dark' ? 'sun icon' : 'moon icon';
-        }
-
-        // Set initial icon state
-        updateIcon(document.documentElement.getAttribute('data-theme'));
-
-        // phones: the bar folds its entries behind the menu button
-        var menu = document.getElementById('main-menu');
-        var menuToggle = document.getElementById('menu-toggle');
-        menuToggle.addEventListener('click', function() {
-          menuToggle.setAttribute('aria-expanded', menu.classList.toggle('open'));
-        });
-
-        toggle.addEventListener('click', function() {
-          var current = document.documentElement.getAttribute('data-theme');
-          var newTheme = current === 'dark' ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', newTheme);
-          localStorage.setItem('theme', newTheme);
-          updateIcon(newTheme);
-        });
-      })();
-    </script>
   </body>
 </html>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {%- include "_theme_init.html" %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{config.PAGE_TITLE}}</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico')}}" sizes="any"/>
@@ -8,25 +9,20 @@
     {% if config.REFRESH_RATE > 0 %}
     <meta http-equiv='refresh' content="{{config.REFRESH_RATE}}"/>
     {% endif %}
+    {#- the menu of the other pages: Fomantic, jQuery and the theme #}
+    {%- if config.OFFLINE_MODE %}
+    {%- include "_static_offline.html" %}
+    {%- else %}
+    {%- include "_static_online.html" %}
+    {%- endif %}
+    <link href="{{ url_for('static', filename='css/puppetboard.css') }}" rel="stylesheet" />
     <link href="{{ url_for('static', filename='css/radiator.css')}}" media="screen" rel="stylesheet" type="text/css" />
-    {% if config.OFFLINE_MODE %}
-        <script src="{{ url_for('static', filename='libs/jquery/jquery.min.js') }}"></script>
-    {% else %}
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.1.0/jquery.min.js" integrity="sha512-LAwtVcZXPhBWVFQr9JK27ozsjKIZWJ6Y811gxInOV82L55pvK12upCcTye8dhlVJ5iIllnd4LO0zq9Ue80vxbQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    {% endif %}
     <script src="{{ url_for('static', filename='js/radiator.js')}}" type="text/javascript"></script>
 </head>
 <body class='radiator_controller radiator_index_action no-sidebar'>
-    {# a slim bar: environment, clock and the time to the next reload #}
+    {%- include "_menu.html" %}
+    {# a slim bar: the time to the next reload and the clock #}
     <div class='radiator_bar' data-refresh='{{ config.REFRESH_RATE }}'>
-        <img src="{{ url_for('static', filename='favicon.svg') }}" alt="">
-        <b>Radiator</b>
-        {# the same environments as the menu of the other pages: All, the favourites, the rest #}
-        <select class='env' aria-label='Environment' title="{{ 'All Environments' if current_env == '*' else current_env }}">
-            {%- for env_name, env in envs.items() %}
-            <option value="{{ env.url }}"{% if env_name == current_env or (current_env == '*' and env_name == 'All Environments') %} selected{% endif %}>{{ env_name }}</option>
-            {%- endfor %}
-        </select>
         <span class='spacer'></span>
         {%- if config.REFRESH_RATE > 0 %}
         <span class='countdown'>refresh in <span id='radiator-left'>{{ config.REFRESH_RATE }}</span> s</span>
