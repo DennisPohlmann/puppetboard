@@ -28,6 +28,11 @@ All notable changes to this project will be documented in this file.
   Metrics boxes in place of the "Scroll to" links.
 - Report page: the breadcrumb reads Overview > Reports > certname > end time; the certname leads to the node's
   report list.
+- Box headers are larger and set off from the content by a tinted band. The table search, the table's buttons and
+  the box's own switches (report Logs: "Friendly error messages", "Minimal / More columns") sit in the header,
+  right of the title; on phones they take a row under it.
+- One spacing everywhere: the same gap between all boxes, across and down (the node page had 28 and 42 px), tables
+  start right under the box header, and the column header row has the same height in every box.
 
 ## [9.8.0](https://github.com/DennisPohlmann/puppetboard/tree/9.8.0) (2026-12-15)
 

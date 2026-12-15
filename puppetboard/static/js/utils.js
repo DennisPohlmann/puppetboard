@@ -340,6 +340,26 @@ $(document).on("submit", "form", function (e) {
   if (!e.isDefaultPrevented()) markBusy(this)
 })
 
+// the table's search and buttons (their divs: the search input has the class too), and the box's own .header-tool controls, move into the box header, right of the title
+function toolsIntoHeader(container) {
+  const box = container && container.closest("section.panel")
+  const header = box && box.querySelector(":scope > .panel-header")
+  if (!header || header.querySelector(".panel-tools")) return
+  const tools = [...box.querySelectorAll(":scope > .header-tool"), ...container.querySelectorAll("div.dt-buttons, div.dt-search")]
+  if (!tools.length) return
+  const title = document.createElement("span")
+  title.className = "panel-title"
+  title.append(...header.childNodes)
+  const bar = document.createElement("span")
+  bar.className = "panel-tools"
+  bar.append(...tools)
+  header.append(title, bar)
+}
+
+$(document).on("init.dt", function (e) {
+  toolsIntoHeader(e.target.closest(".dt-container"))
+})
+
 $(document).ready(function () {
   // Back from the next page shows this one from the cache, still loading
   $(window).on("pageshow", function () {

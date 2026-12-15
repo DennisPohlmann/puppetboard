@@ -126,6 +126,7 @@ def test_corners_are_square_ish():
     assert '  --radius: 4px;' in _rule(css, ':root')
     radii = re.findall(r'border-(?:\w+-)*radius: ([^;]+);', css)
     assert set(radii) <= {'var(--radius)', 'var(--radius) !important', '0 0 var(--radius) var(--radius) !important',
+                          'var(--radius) var(--radius) 0 0',
                           '0 !important', '50%', '3px'}, radii
     assert 'radius' not in (JS / 'dailychart.js').read_text()
 

@@ -553,6 +553,7 @@
 }
 
 [data-theme="dark"] .dt-container .dt-search input,
+[data-theme="dark"] .panel-tools input,
 [data-theme="dark"] .dt-container .dt-length select {
   background-color: var(--color-input-bg);
   color: var(--color-text);
@@ -1171,10 +1172,6 @@ td.code {
 .warning_message,
 .info_message {
   font-size: 1rem;
-}
-
-#friendly_div {
-  margin-bottom: 1em;
 }
 
 .dt-length > label {
@@ -2096,9 +2093,53 @@ td.code {
 .ui.segment.panel > .panel-header {
   margin: 0;
   padding: 0.75em 0.8em;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
   line-height: 1.3;
   border-bottom: 1px solid var(--color-border);
+  /* the header band stands off from the content below */
+  background: var(--color-fill);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* table search, buttons and toggles sit in the box header, right of the title (utils.js toolsIntoHeader) */
+.ui.segment.panel > .panel-header:has(> .panel-tools) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em 1em;
+}
+
+.panel-header > .panel-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4em 1em;
+  font-size: 1rem;
+  font-weight: normal;
+  line-height: normal;
+}
+
+.panel-tools .dt-search label {
+  margin-right: 0.5em;
+}
+
+/* phone: the controls get a full row under the title, so a button group stays side by side */
+@media only screen and (max-width: 767px) {
+  .panel-header > .panel-tools {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .panel-tools .dt-buttons {
+    flex-wrap: nowrap;
+  }
+
+  .panel-tools .dt-buttons .button {
+    padding-left: 0.8em;
+    padding-right: 0.8em;
+  }
 }
 
 .ui.segment.panel .ui.table.table {
@@ -2130,6 +2171,30 @@ td.code {
 .ui.segment.panel .ui.segment.chart-card + .ui.segment.chart-card,
 .ui.segment.panel #runTimesChartContainer > .chart-card {
   border-top: 1px solid var(--color-border);
+}
+
+/* a DataTables table starts right under the box header, as a plain table does */
+.ui.segment.panel .dt-container div.dt-layout-row.dt-layout-table {
+  margin: 0;
+}
+
+/* the column header row has the same height in every box, whatever Fomantic table variant (very compact, basic) */
+.ui.segment.panel .ui.table > thead > tr > th {
+  padding-top: 0.8em !important;
+  padding-bottom: 0.8em !important;
+}
+
+/* node page: the same gap between all boxes, across and down, as on the overview (Fomantic's grid gives 2rem) */
+.ui.stackable.grid:has(section.panel) {
+  margin: 0 calc(var(--gap) / -2);
+}
+
+.ui.stackable.grid:has(section.panel) > .row {
+  padding: 0 !important;
+}
+
+.ui.stackable.grid:has(section.panel) > .row > .column {
+  padding: 0 calc(var(--gap) / 2) !important;
 }
 
 /* DataTables rows without controls (overview: no search, no pager) leave no empty band in the box */
