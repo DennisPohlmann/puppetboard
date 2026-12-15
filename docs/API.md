@@ -20,7 +20,7 @@ see [Securing API and MCP](#securing-api-and-mcp).
 | `API_DEFAULT_LIMIT` | `API_DEFAULT_LIMIT` | `100` | Page size when `limit` is not given. |
 | `API_MAX_LIMIT` | `API_MAX_LIMIT` | `1000` | Largest allowed `limit`, also caps PQL results (after PuppetDB returned them, so a broad query still costs worker memory). |
 | `API_MAX_QUERY_LENGTH` | `API_MAX_QUERY_LENGTH` | `4096` | Longest accepted PQL query. |
-| `API_DOCS` | `API_DOCS` | `True` | Serve the API reference on `/api/v1/docs`, with `/doc` leading there (only with `ENABLE_API`). |
+| `API_DOCS` | `API_DOCS` | `True` | Serve the API reference on `/api/v1/docs`, with `/doc` and `/api` leading there (only with `ENABLE_API`). |
 | `API_RATE_LIMIT` | `API_RATE_LIMIT` | `120` | Requests per minute and client IP (API and MCP), `0` turns it off. Counted per worker process. |
 | `ENABLE_QUERY` | `ENABLE_QUERY` | `True` | Also gates `/api/v1/query` (and `ENABLED_QUERY_ENDPOINTS` must contain `pql`). PQL reads every PuppetDB entity, catalogs and resource parameters included, regardless of `ENABLE_CATALOG`. |
 | `ENABLE_CATALOG` | `ENABLE_CATALOG` | `False` | Also gates `/api/v1/nodes/<certname>/resources`; resource parameters can hold secrets. |
@@ -32,7 +32,7 @@ The machine-readable description is served at `/api/v1/openapi.json`
 
 ### API reference
 
-`/api/v1/docs` (short: `/doc`, which leads there) shows the same document as a browsable reference, rendered by
+`/api/v1/docs` (short: `/doc` or `/api`, which lead there) shows the same document as a browsable reference, rendered by
 [Scalar](https://github.com/scalar/scalar) (MIT). It follows Puppetboard's
 light or dark theme and is locked down:
 

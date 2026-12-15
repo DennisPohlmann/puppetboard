@@ -217,25 +217,28 @@ def test_docs_need_the_api(client):
     assert client.get('/api/v1/docs').status_code == 404
 
 
-def test_doc_leads_to_docs(api_client, mock_puppetdb_environments):
-    assert api_client.get('/doc').headers['Location'].endswith('/doc/')
-    rv = api_client.get('/doc/')
+@pytest.mark.parametrize('name', ['doc', 'api'])
+def test_shortcut_leads_to_docs(api_client, mock_puppetdb_environments, name):
+    assert api_client.get(f'/{name}').headers['Location'].endswith(f'/{name}/')
+    rv = api_client.get(f'/{name}/')
     assert rv.status_code == 302
     assert rv.headers['Location'] == '/api/v1/docs'
-    assert api_client.get('/doc', follow_redirects=True).status_code == 200
+    assert api_client.get(f'/{name}', follow_redirects=True).status_code == 200
 
 
+@pytest.mark.parametrize('name', ['doc', 'api'])
 @pytest.mark.parametrize('config', [{'ENABLE_API': False}, {'API_DOCS': False}])
-def test_doc_without_docs_answers_as_before(api_client, mock_puppetdb_environments, config):
+def test_shortcut_without_docs_answers_as_before(api_client, mock_puppetdb_environments, config, name):
     app.app.config.update(config)
     try:
-        assert api_client.get('/doc/').status_code == 404
+        assert api_client.get(f'/{name}/').status_code == 404
     finally:
         app.app.config.update(ENABLE_API=True, API_DOCS=True)
 
 
-def test_environment_named_doc_keeps_its_overview(api_client, mocker):
-    mocker.patch.object(api, 'environment_names', return_value=['doc', 'production'])
-    index = mocker.patch.object(api.overview, 'index', return_value='overview of doc')
-    assert api_client.get('/doc/').get_data(as_text=True) == 'overview of doc'
-    index.assert_called_once_with('doc')
+@pytest.mark.parametrize('name', ['doc', 'api'])
+def test_environment_named_like_a_shortcut_keeps_its_overview(api_client, mocker, name):
+    mocker.patch.object(api, 'environment_names', return_value=[name, 'production'])
+    index = mocker.patch.object(api.overview, 'index', return_value=f'overview of {name}')
+    assert api_client.get(f'/{name}/').get_data(as_text=True) == f'overview of {name}'
+    index.assert_called_once_with(name)

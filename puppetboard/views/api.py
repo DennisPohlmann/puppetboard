@@ -175,16 +175,17 @@ def query():
 
 
 
-@app.route('/doc/')
-def doc():
-    """/doc/ (and /doc via Flask's slash redirect) leads to the API reference.
+@app.route('/api/', defaults={'name': 'api'})
+@app.route('/doc/', defaults={'name': 'doc'})
+def doc(name):
+    """/api/ and /doc/ (and both without slash via Flask's redirect) lead to the API reference.
 
-    /<env>/ owned this URL before: a Puppet environment named "doc" keeps its
-    overview, and with the reference off the answer stays the old one.
+    /<env>/ owned these URLs before: a Puppet environment named "api" or "doc"
+    keeps its overview, and with the reference off the answer stays the old one.
     """
-    if app.config['ENABLE_API'] and app.config['API_DOCS'] and 'doc' not in environment_names():
+    if app.config['ENABLE_API'] and app.config['API_DOCS'] and name not in environment_names():
         return redirect(url_for('api.docs'))
-    return overview.index('doc')
+    return overview.index(name)
 
 
 app.register_blueprint(api)

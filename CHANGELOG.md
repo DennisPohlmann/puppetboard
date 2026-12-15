@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Added**
+
+- `/api` leads to the API reference on `/api/v1/docs` like `/doc` (with `ENABLE_API` and `API_DOCS`). All existing
+  URLs stay as they are: a Puppet environment named `api` keeps its overview there, and without the reference `/api`
+  answers as before.
+
 **Changed**
 
 - Loading: tables show grey skeleton rows that slowly fade in and out instead of the "Processing" box, charts an
