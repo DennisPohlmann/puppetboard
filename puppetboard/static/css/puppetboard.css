@@ -2186,6 +2186,11 @@ td.code {
   border-top: 1px solid var(--color-border);
 }
 
+/* half-width box (node page Reports): a pager too wide to sit next to "Showing ..." moves to its own line */
+.ui.segment.panel .dt-layout-row:not(.dt-layout-table) {
+  flex-wrap: wrap;
+}
+
 /* a DataTables table starts right under the box header, as a plain table does */
 .ui.segment.panel .dt-container div.dt-layout-row.dt-layout-table {
   margin: 0;

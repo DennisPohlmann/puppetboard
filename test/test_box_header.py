@@ -84,3 +84,8 @@ def test_class_box(client, mock_puppetdb_environments, mock_puppetdb_default_nod
     box = soup.select_one('#class_name').parent
     assert box.name == 'section' and 'panel' in box['class']
     assert box.select_one('#class_table')
+
+
+def test_box_pager_wraps_below_the_info():
+    # a full pager in a half-width box (node page Reports) goes to its own line instead of overflowing
+    assert '\n.ui.segment.panel .dt-layout-row:not(.dt-layout-table) {\n  flex-wrap: wrap;\n}\n' in CSS
