@@ -11,6 +11,8 @@
 {% macro extra_options(caller) %}
   // no page size menu: the box shows as many reports as fit (tableFitBox)
   "lengthChange": false,
+  // the entry count on its own row, below it the pager left and "Page [n] of N" right in one row
+  "layout": {"bottomEnd": null, "bottom2Start": {"paging": {"buttons": 5, "firstLast": !phone}}, "bottom2End": tablePageJump},
   "bFilter": false,
 {% endmacro %}
 {% macro facts_extra_options(caller) %}
