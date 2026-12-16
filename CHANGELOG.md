@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 - The PyPI package is now `puppetboard-extended` (was `puppetboard-dp` up to 9.9.0): `pip install puppetboard-extended`.
   Module, settings, container image and Helm chart keep their names. An existing venv: `pip uninstall puppetboard-dp`,
   then `pip install puppetboard-extended`.
+- Updated pyparsing to 3.3.4 and sse-starlette to 4.0.1 (patch releases). The container base image is the rebuilt
+  `python:3.15-alpine` of 2026-12-16 (Python 3.15.3 on Alpine 3.25.1).
 
 ## [9.9.0](https://github.com/DennisPohlmann/puppetboard/tree/9.9.0) (2026-12-15)
 

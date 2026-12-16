@@ -10,7 +10,7 @@ itsdangerous==2.2.0
 Jinja2==3.1.6
 MarkupSafe==3.0.4
 packaging==26.4
-pyparsing==3.3.3
+pyparsing==3.3.4
 pypuppetdb==4.0.0
 PyYAML==6.0.5
 requests==2.34.2
