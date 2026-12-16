@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
 - Updated pyparsing to 3.3.4 and sse-starlette to 4.0.1 (patch releases). The container base image is the rebuilt
   `python:3.15-alpine` of 2026-12-16 (Python 3.15.3 on Alpine 3.25.1).
 - Updated the Scalar API reference on `/api/v1/docs` from 1.88.0 to 1.88.1.
+- The configuration version on the report page is rendered with markdown-it-py instead of commonmark, which is no
+  longer maintained (archived). Raw HTML in it is now shown escaped instead of being dropped; links with unsafe
+  schemes such as `javascript:` stay plain text.
 
 ## [9.9.0](https://github.com/DennisPohlmann/puppetboard/tree/9.9.0) (2026-12-15)
 

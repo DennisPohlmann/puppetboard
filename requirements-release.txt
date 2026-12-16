@@ -408,10 +408,6 @@ click==8.5.1 \
     #   -r requirements.txt
     #   flask
     #   uvicorn
-commonmark==0.9.2 \
-    --hash=sha256:194d693e0c1ac49e83c26455bdeeb2483235e6280313c58b11d0b71c19f58ed1 \
-    --hash=sha256:cc7dfaea4557c79e32ce1ad36727185ea8cfe9c7e797cf79297c5cdffe6c7f5a
-    # via -r requirements.txt
 coverage==7.18.0 \
     --hash=sha256:019291ddc4e663c4e3c9ca2e93b4928333d117019c9760b827b287dd8f88e1c2 \
     --hash=sha256:041b7da73462294b32e63d85556a58f28465e3b5b368069553d3e4f5414852e6 \
@@ -855,7 +851,9 @@ librt==0.17.0 \
 markdown-it-py==4.3.0 \
     --hash=sha256:7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa \
     --hash=sha256:91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa
-    # via rich
+    # via
+    #   -r requirements.txt
+    #   rich
 markupsafe==3.0.4 \
     --hash=sha256:007e1ffd9bf65bb6ee96df7b258fc632a4868dd5566037986c64781f35a36e98 \
     --hash=sha256:02fa4acbc6a3fc5c693c34d4dd8c1130b7fe99cc915181b0ddd6f72aeb296002 \
@@ -1031,7 +1029,9 @@ mcp-types==2.3.0 \
 mdurl==0.1.2 \
     --hash=sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8 \
     --hash=sha256:bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba
-    # via markdown-it-py
+    # via
+    #   -r requirements.txt
+    #   markdown-it-py
 mockey==0.3.0 \
     --hash=sha256:6acaa7680bb40deece1dd50570e289120e2f9ff63d54d8a0a42940254e116b79 \
     --hash=sha256:8a9f87183faec754d047996c8c1b44c080b743680dd6ef703dd55aa4b72d0014

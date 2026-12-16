@@ -3,10 +3,10 @@ import re
 from datetime import datetime
 from itertools import tee
 
-import commonmark
 from flask import (
     request, render_template, abort
 )
+from markdown_it import MarkdownIt
 from pypuppetdb.QueryBuilder import (AndOperator,
                                      EqualsOperator, OrOperator,
                                      LessEqualOperator, RegexOperator, GreaterEqualOperator)
@@ -254,9 +254,8 @@ def report(env, node_name, report_id, show_error_as):
     if show_error_as not in ['friendly', 'raw']:
         abort(404)
 
-    # safe: raw HTML in the node-controlled configuration_version is dropped
-    report.version = commonmark.HtmlRenderer({'safe': True}).render(
-        commonmark.Parser().parse(report.version))
+    # html off: raw HTML in the node-controlled configuration_version is escaped, unsafe link schemes are dropped
+    report.version = MarkdownIt('commonmark', {'html': False}).render(report.version)
 
     events = [{
         'resource': f"{event.item['type']}[{event.item['title']}]",

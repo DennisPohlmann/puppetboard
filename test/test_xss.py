@@ -42,23 +42,34 @@ def test_failures_page_escapes_log_message(client, mocker, mock_puppetdb_environ
         assert_no_markup(body)
 
 
-def test_report_page_escapes_version_and_logs(client, mocker, mock_puppetdb_environments):
+def _report_page(client, mocker, version):
     report = {
         'hash': '1234567', 'receive_time': '2022-05-11T04:00:00.000Z', 'report_format': 12,
         'puppet_version': '8.10.0', 'start_time': '2022-05-11T03:59:00.000Z',
         'end_time': '2022-05-11T04:00:00.000Z', 'producer_timestamp': '2022-05-11T04:00:00.000Z',
         'producer': 'p', 'transaction_uuid': 't', 'status': 'failed', 'noop': False,
-        'noop_pending': False, 'environment': 'production', 'configuration_version': XSS,
+        'noop_pending': False, 'environment': 'production', 'configuration_version': version,
         'certname': 'node1', 'code_id': None, 'catalog_uuid': 'c', 'cached_catalog_status': 'not_used',
         'resource_events': [], 'metrics': {'data': []},
         'logs': {'data': [{'level': 'err', 'source': 'Puppet', 'message': XSS, 'tags': [],
                            'time': '2022-05-11T04:00:00.000Z', 'file': None, 'line': None}]},
     }
     mocker.patch.object(app.puppetdb, '_query', side_effect=MockDbQuery({'reports': [[report]], 'events': [[]]}).get)
-    body = client.get('/report/node1/1234567').get_data(as_text=True)
+    return client.get('/report/node1/1234567').get_data(as_text=True)
+
+
+def test_report_page_escapes_version_and_logs(client, mocker, mock_puppetdb_environments):
+    body = _report_page(client, mocker, XSS)
     assert_no_markup(body)
-    assert '<!-- raw HTML omitted -->' in body  # configuration_version
+    assert ESCAPED in body  # configuration_version
     assert '\\u0026lt;img' in body  # log message escaped before it goes to DataTables
+
+
+def test_report_page_version_markdown_drops_script_links(client, mocker, mock_puppetdb_environments):
+    body = _report_page(client, mocker, '**v1** [x](javascript:alert(1)) [ok](https://example.org/)')
+    assert '<strong>v1</strong>' in body
+    assert 'href="https://example.org/"' in body
+    assert 'href="javascript' not in body
 
 
 def test_inventory_json_escapes_facts_and_certnames(client, mocker, mock_puppetdb_environments):
