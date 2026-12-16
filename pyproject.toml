@@ -1,5 +1,5 @@
 [project]
-name = "puppetboard-dp"
+name = "puppetboard-extended"
 version = "9.9.0"
 description = "Web frontend, read-only JSON API and MCP server for PuppetDB (fork of puppetboard)"
 authors = [
@@ -46,7 +46,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# kept empty so 'puppetboard-dp[mcp]' from 8.2.0 still installs
+# kept empty so 'puppetboard-extended[mcp]' (from puppetboard-dp 8.2.0) still installs
 mcp = []
 
 [project.urls]

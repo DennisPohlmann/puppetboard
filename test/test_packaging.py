@@ -115,7 +115,7 @@ def test_image_scan_runs_daily():
 
 
 def test_requirements_pins_satisfy_pyproject_ranges():
-    # a major bump in the pins (e.g. pypuppetdb 4) that forgets the pyproject range breaks 'pip install puppetboard-dp'
+    # a major bump in the pins (e.g. pypuppetdb 4) that forgets the pyproject range breaks 'pip install puppetboard-extended'
     from packaging.requirements import Requirement
     from packaging.utils import canonicalize_name
     ranges = {canonicalize_name((r := Requirement(dep)).name): r.specifier for dep in tomllib.loads(PYPROJECT.read_text())['project']['dependencies']}

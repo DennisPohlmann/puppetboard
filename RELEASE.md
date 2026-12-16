@@ -1,6 +1,6 @@
 # How to release
 
-Releases of this fork are published as `puppetboard-dp` on PyPI and as
+Releases of this fork are published as `puppetboard-extended` on PyPI and as
 `ghcr.io/dennispohlmann/puppetboard` in the GitHub Container Registry.
 A release needs Dennis' explicit "RELEASE GO" and a passed security gate.
 

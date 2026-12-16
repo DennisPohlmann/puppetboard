@@ -12,7 +12,7 @@ container image does:
 gunicorn -k asgi puppetboard.asgi:app
 ```
 
-Outside the container `pip install puppetboard-dp` brings gunicorn and the MCP dependencies.
+Outside the container `pip install puppetboard-extended` brings gunicorn and the MCP dependencies.
 
 ## MCP settings
 

@@ -2,7 +2,7 @@
 
 # Puppetboard
 
-[![PyPI Version](https://img.shields.io/pypi/v/puppetboard-dp)](https://pypi.org/project/puppetboard-dp/)
+[![PyPI Version](https://img.shields.io/pypi/v/puppetboard-extended)](https://pypi.org/project/puppetboard-extended/)
 ![Tests Status](https://github.com/DennisPohlmann/puppetboard/actions/workflows/tests.yml/badge.svg)
 
 A web interface to [PuppetDB](https://puppet.com/docs/puppetdb/latest/index.html) for open source Puppet:
@@ -28,7 +28,7 @@ Compose examples.
   Benchmark: every parameter validated, paging and result limits, rate limit, audit log, DNS rebinding
   protection for `/mcp`. Authentication belongs in the reverse proxy in front.
   [docs/API.md](https://github.com/DennisPohlmann/puppetboard/blob/main/docs/API.md#securing-api-and-mcp)
-- **One package, one entry point:** `pip install puppetboard-dp` brings gunicorn and the MCP dependencies;
+- **One package, one entry point:** `pip install puppetboard-extended` brings gunicorn and the MCP dependencies;
   `gunicorn -k asgi puppetboard.asgi:app` serves web interface, API and MCP. WSGI is gone.
 - **Hardened container image** `ghcr.io/dennispohlmann/puppetboard`: official `python:3.15-alpine` pinned by
   digest, no compiler and no pip, unprivileged user (uid 10001), port 8080. `:latest` is the last release,
@@ -128,11 +128,11 @@ docker run -d --name puppetboard --net=host \
 Then open `http://localhost:8088`. With `--net=host` next to PuppetDB, `PUPPETBOARD_PORT` must differ from
 PuppetDB's port 8080.
 
-From PyPI, in a virtual environment (the package is `puppetboard-dp`, the module is still `puppetboard`):
+From PyPI, in a virtual environment (the package is `puppetboard-extended`, up to 9.9.0 `puppetboard-dp`; the module is still `puppetboard`):
 
 ```bash
 python3 -m venv /opt/puppetboard
-/opt/puppetboard/bin/pip install puppetboard-dp
+/opt/puppetboard/bin/pip install puppetboard-extended
 PUPPETBOARD_SETTINGS=/etc/puppetboard/settings.py \
   /opt/puppetboard/bin/gunicorn -k asgi -b 127.0.0.1:8080 puppetboard.asgi:app
 ```

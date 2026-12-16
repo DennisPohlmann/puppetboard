@@ -63,7 +63,7 @@ def test_get_friendly_error_certname_is_literal():
 def test_version_from_fork_distribution():
     import importlib.metadata
     from puppetboard.version import __version__
-    assert __version__ == importlib.metadata.version('puppetboard-dp')
+    assert __version__ == importlib.metadata.version('puppetboard-extended')
 
 
 class _StopAfter:
