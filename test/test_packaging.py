@@ -162,3 +162,14 @@ def test_release_lock_matches_the_pins():
     assert image['poetry-core'] == lock['poetry-core']
     # the Docker build and source installs build with the backend from pyproject: the same pinned version
     assert tomllib.loads(PYPROJECT.read_text())['build-system']['requires'] == [f"poetry-core=={lock['poetry-core']}"]
+
+
+def test_release_version_is_the_same_everywhere():
+    # RELEASE.md step 1: the chart README install command was left at an old version in 9.9.0
+    version = tomllib.loads(PYPROJECT.read_text())['project']['version']
+    chart = PYPROJECT.parent / 'charts' / 'puppetboard'
+    chart_yaml = (chart / 'Chart.yaml').read_text()
+    assert f'\nversion: {version}\n' in chart_yaml
+    assert f'\nappVersion: "{version}"\n' in chart_yaml
+    assert f'ghcr.io/dennispohlmann/puppetboard:{version}' in (chart / 'tests' / 'deployment_test.yaml').read_text()
+    assert f'--version {version} ' in (chart / 'README.md').read_text()
