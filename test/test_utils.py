@@ -157,6 +157,8 @@ def test_basic_exception(mock_err_log):
         ("7.0.0", True),
         ("7.11.1-20220809_222149-g0b0b67c", True),
         ("8.0.0", True),
+        ("8.9.0", True),  # OpenVoxDB 8.x
+        ("9.3.0", True),  # OpenVoxDB
     ],
 )
 def test_db_version(mocker, version, is_ok):
