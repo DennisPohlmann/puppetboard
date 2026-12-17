@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - Documented OpenVoxDB support: Puppetboard, the JSON API and the MCP server work with OpenVoxDB (tested with 9.3.0)
   as with PuppetDB (tested with 8.8.1). README, docs, Helm chart and the PyPI description name both, and the
   documentation links now point to the OpenVoxDB documentation.
+- Updated markdown-it-py to 4.4.0, uvicorn to 0.58.0 and python-multipart to 0.0.35 (mypy 2.5.0 for the tests).
 
 **Fixed**
 

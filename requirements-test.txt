@@ -10,5 +10,5 @@ pytest-randomly==5.1.0
 beautifulsoup4==4.15.0
 build==1.6.1
 bandit==1.9.4
-mypy==2.4.1
+mypy==2.5.0
 types-requests==2.33.0.20261030
