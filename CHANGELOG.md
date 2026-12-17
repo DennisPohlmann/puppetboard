@@ -16,6 +16,8 @@ All notable changes to this project will be documented in this file.
   the coloured band below it stayed, so only Min seemed to react.
 - Table search, page size and buttons sit in the box header from the start, not only after the first load: with a
   slow PuppetDB they stayed below the box until the table had its data.
+- Charts show their tooltip under the mouse also on laptops and 2-in-1s with a touchscreen. Before, billboard.js
+  switched those devices to touch input only, so hovering over bars and lines showed nothing.
 
 ## [10.0.0](https://github.com/DennisPohlmann/puppetboard/tree/10.0.0) (2026-12-16)
 
