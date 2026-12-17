@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
   as with PuppetDB (tested with 8.8.1). README, docs, Helm chart and the PyPI description name both, and the
   documentation links now point to the OpenVoxDB documentation.
 - Updated markdown-it-py to 4.4.0, uvicorn to 0.58.0 and python-multipart to 0.0.35 (mypy 2.5.0 for the tests).
+- Updated the Scalar API reference on `/api/v1/docs` from 1.88.1 to 1.88.2.
 
 **Fixed**
 
