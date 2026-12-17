@@ -218,7 +218,7 @@ To convert frequently-used manual queries to presets:
 
 ## See Also
 
-- [PuppetDB PQL Query Tutorial](https://puppet.com/docs/puppetdb/latest/api/query/tutorial-pql.html)
-- [PuppetDB AST Query Tutorial](https://puppet.com/docs/puppetdb/latest/api/query/tutorial.html)
-- [PuppetDB API Endpoints](https://puppet.com/docs/puppetdb/latest/api/query/v4/overview.html)
+- [OpenVoxDB PQL Query Tutorial](https://docs.openvoxproject.org/openvoxdb/latest/api/query/tutorial-pql.html)
+- [OpenVoxDB AST Query Tutorial](https://docs.openvoxproject.org/openvoxdb/latest/api/query/tutorial.html)
+- [OpenVoxDB API Endpoints](https://docs.openvoxproject.org/openvoxdb/latest/api/query/v4/overview.html)
 - `query_presets.yaml.example` - Example presets file with many query examples

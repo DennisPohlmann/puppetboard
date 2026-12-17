@@ -5,7 +5,8 @@
 [![PyPI Version](https://img.shields.io/pypi/v/puppetboard-extended)](https://pypi.org/project/puppetboard-extended/)
 ![Tests Status](https://github.com/DennisPohlmann/puppetboard/actions/workflows/tests.yml/badge.svg)
 
-A web interface to [PuppetDB](https://puppet.com/docs/puppetdb/latest/index.html) for open source Puppet:
+A web interface to [OpenVoxDB](https://docs.openvoxproject.org/openvoxdb/latest/index.html) and PuppetDB for [OpenVox](https://voxpupuli.org/openvox/) and
+open source Puppet:
 which nodes failed, changed or stopped reporting, what each Puppet run did, and which facts your nodes have.
 
 This is a fork of [voxpupuli/puppetboard](https://github.com/voxpupuli/puppetboard) by
@@ -107,15 +108,16 @@ All views: [docs/Screenshots.md](https://github.com/DennisPohlmann/puppetboard/b
 
 ## Requirements
 
-- PuppetDB 5.2 to 8.x (not 8.1.0 because of [this bug](https://github.com/puppetlabs/puppetdb/issues/3866),
-  use 8.1.1 or newer), with the Puppet Server
-  [storing its reports in PuppetDB](https://puppet.com/docs/puppetdb/latest/connect_puppet_server.html)
+- OpenVoxDB (tested with 9.3) or PuppetDB 5.2 to 8.x (not 8.1.0 because of
+  [this bug](https://github.com/puppetlabs/puppetdb/issues/3866), use 8.1.1 or newer), with the OpenVox Server or
+  Puppet Server [storing its reports in OpenVoxDB](https://docs.openvoxproject.org/openvoxdb/latest/connect_puppet_server.html).
+  Puppetboard reads both through the same PuppetDB query API; everything below that says PuppetDB means either.
 - Docker or Podman, Kubernetes with Helm, or Python 3.12 to 3.15
 - A reverse proxy with TLS in front; with API or MCP enabled it must also authenticate clients
 
 ## Quick start
 
-On the PuppetDB host, with the container image:
+On the OpenVoxDB or PuppetDB host, with the container image:
 
 ```bash
 docker run -d --name puppetboard --net=host \
@@ -125,8 +127,8 @@ docker run -d --name puppetboard --net=host \
   ghcr.io/dennispohlmann/puppetboard
 ```
 
-Then open `http://localhost:8088`. With `--net=host` next to PuppetDB, `PUPPETBOARD_PORT` must differ from
-PuppetDB's port 8080.
+Then open `http://localhost:8088`. With `--net=host` next to OpenVoxDB or PuppetDB, `PUPPETBOARD_PORT` must differ from
+their port 8080.
 
 From PyPI, in a virtual environment (the package is `puppetboard-extended`, up to 9.9.0 `puppetboard-dp`; the module is still `puppetboard`):
 
@@ -137,7 +139,7 @@ PUPPETBOARD_SETTINGS=/etc/puppetboard/settings.py \
   /opt/puppetboard/bin/gunicorn -k asgi -b 127.0.0.1:8080 puppetboard.asgi:app
 ```
 
-On Kubernetes, for an existing PuppetDB (certificate Secret and all values:
+On Kubernetes, for an existing OpenVoxDB or PuppetDB (certificate Secret and all values:
 [charts/puppetboard](https://github.com/DennisPohlmann/puppetboard/blob/main/charts/puppetboard/README.md)):
 
 ```bash

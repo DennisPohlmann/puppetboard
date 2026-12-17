@@ -2,7 +2,7 @@ apiVersion: v2
 name: puppetboard
 description: >-
   Puppetboard - web frontend, read-only JSON API and MCP server for an
-  existing PuppetDB.
+  existing OpenVoxDB or PuppetDB.
 type: application
 # Released together with the app: chart and app version follow the release tag.
 version: 10.0.0
@@ -13,6 +13,8 @@ sources:
   - https://github.com/DennisPohlmann/puppetboard
 icon: https://raw.githubusercontent.com/DennisPohlmann/puppetboard/main/puppetboard/static/favicon.svg
 keywords:
+  - openvox
+  - openvoxdb
   - puppet
   - puppetdb
   - puppetboard

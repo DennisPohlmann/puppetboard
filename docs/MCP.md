@@ -1,7 +1,8 @@
 # MCP server
 
-The MCP server lets AI assistants read your Puppet data: nodes and their
-status, facts, reports and catalog resources. It speaks Streamable HTTP on
+The MCP server lets AI assistants read your OpenVox or Puppet data from
+OpenVoxDB or PuppetDB: nodes and their status, facts, reports and catalog
+resources. It speaks Streamable HTTP on
 `/mcp` in stateless JSON mode (no SSE streams, no sessions) and is built on
 the official Python MCP SDK.
 

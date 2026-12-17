@@ -13,14 +13,16 @@ cached catalog and is reported to PuppetDB as successful; the error only shows
 in the run's log. To see such nodes as failed in Puppetboard, set
 `usecacheonfailure = false` in the agents' `puppet.conf`.
 
-## PuppetDB
+## OpenVoxDB and PuppetDB
 
-The Puppet Server must store its reports in PuppetDB, see the
-[PuppetDB documentation](https://puppet.com/docs/puppetdb/latest/connect_puppet_server.html).
+Puppetboard works with OpenVoxDB and with PuppetDB: both answer the same
+query API, and all `PUPPETDB_*` settings apply to either. The OpenVox Server
+or Puppet Server must store its reports there, see the
+[OpenVoxDB documentation](https://docs.openvoxproject.org/openvoxdb/latest/connect_puppet_server.html).
 
-Puppetboard on another host than PuppetDB connects over TLS with a client
-certificate signed by the Puppet CA. Allow its certname in PuppetDB's
-[certificate allowlist](https://puppet.com/docs/puppetdb/latest/configure.html#certificate-allowlist).
+Puppetboard on another host connects over TLS with a client certificate
+signed by the Puppet CA. Allow its certname in the
+[certificate allowlist](https://docs.openvoxproject.org/openvoxdb/latest/configure.html#certificate-allowlist).
 How to create the certificate: [pypuppetdb documentation](https://pypuppetdb.readthedocs.io/en/latest/connecting.html#ssl).
 
 ## App settings

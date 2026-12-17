@@ -1,8 +1,8 @@
 # Puppetboard Helm chart
 
 Puppetboard (web interface, read-only JSON API and MCP server) for an
-**existing PuppetDB**. The chart ships only Puppetboard; PuppetDB, Puppet
-Server and the agents are yours.
+**existing OpenVoxDB or PuppetDB**. The chart ships only Puppetboard; the
+database, the OpenVox or Puppet Server and the agents are yours.
 
 Released versions are on ghcr.io as OCI chart, with the same version as the app:
 

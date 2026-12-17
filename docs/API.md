@@ -6,7 +6,7 @@ Puppetboard can serve a read-only JSON API under `/api/v1/` and a read-only
 ## JSON API
 
 The API reads the
-same PuppetDB data as the web interface and never writes to PuppetDB.
+same OpenVoxDB or PuppetDB data as the web interface and never writes to it.
 
 The API has **no authentication of its own**. Run it behind a reverse proxy
 that terminates TLS and authenticates clients (for example HTTP Basic-Auth),

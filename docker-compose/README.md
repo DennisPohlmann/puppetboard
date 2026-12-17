@@ -1,7 +1,8 @@
 # docker-compose examples
 
-Puppetboard only: PuppetDB, Puppet Server and the agents are yours, Puppetboard
-just connects to an existing PuppetDB with host, port and a client certificate.
+Puppetboard only: OpenVoxDB or PuppetDB, the OpenVox or Puppet Server and the
+agents are yours, Puppetboard just connects to an existing OpenVoxDB or PuppetDB
+with host, port and a client certificate.
 
 | Example | What it runs |
 |---|---|

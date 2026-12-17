@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Changed**
+
+- Documented OpenVoxDB support: Puppetboard, the JSON API and the MCP server work with OpenVoxDB (tested with 9.3.0)
+  as with PuppetDB (tested with 8.8.1). README, docs, Helm chart and the PyPI description name both, and the
+  documentation links now point to the OpenVoxDB documentation.
+
 **Fixed**
 
 - Run time charts: clicking Max or Average in the legend now hides that series. Before, only its line went away and
