@@ -195,6 +195,12 @@ function runTimeColumns(rows, metric) {
   return ["day", "maxBand", "avgBand", "max", "avg", "min"].map(function (k) { return [k].concat(cols[k]) })
 }
 
+// a legend entry of the run time chart also shows or hides the band its line closes at the top
+// (Max: max to average, Average: average to min); Min is an area of its own
+function runTimeLegendTargets(id) {
+  return id === "max" || id === "avg" ? [id, id + "Band"] : [id]
+}
+
 function chartDuration() {
   return reducedMotion() ? 0 : 400
 }

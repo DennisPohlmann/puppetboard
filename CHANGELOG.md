@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Fixed**
+
+- Run time charts: clicking Max or Average in the legend now hides that series. Before, only its line went away and
+  the coloured band below it stayed, so only Min seemed to react.
+
 ## [10.0.0](https://github.com/DennisPohlmann/puppetboard/tree/10.0.0) (2026-12-16)
 
 **Changed**

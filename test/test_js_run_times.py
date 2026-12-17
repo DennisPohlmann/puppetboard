@@ -22,6 +22,7 @@ const rows = [
   {day: '12-10'},
 ];
 console.log(JSON.stringify({
+  legend: ['max', 'avg', 'min'].map(ctx.runTimeLegendTargets),
   cols: ctx.runTimeColumns(rows, 'fact_generation'),
   nice: [ctx.niceTicks(47050), ctx.niceTicks(3), ctx.niceTicks(0), ctx.niceTicks(880)],
   short: [ctx.shortCount(40000), ctx.shortCount(1200), ctx.shortCount(999)],
@@ -50,6 +51,10 @@ def test_three_lines_and_a_band_under_each(out):
         ['avg', 14, None, None, None],
         ['min', 3.5, None, None, None],
     ]
+
+
+def test_legend_entry_toggles_its_band_too(out):
+    assert out['legend'] == [['max', 'maxBand'], ['avg', 'avgBand'], ['min']]
 
 
 def test_log_ticks_are_powers_of_ten_around_the_data(out):

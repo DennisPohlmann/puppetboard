@@ -43,7 +43,10 @@ jQuery(function ($) {
       },
       size: {height: 150},
       line: {connectNull: false},
-      legend: {show: true, hide: ["maxBand", "avgBand"]},
+      legend: {show: true, hide: ["maxBand", "avgBand"], item: {onclick: function (id) {
+        // without this Max and Average hide only their line, and the band below still covers the chart
+        this.toggle(runTimeLegendTargets(id));
+      }}},
       axis: {
         // MM-DD keeps the labels on one line on phones; hours are UTC, shown in local time
         // hours as "HH" stay flat down to about 20px each
