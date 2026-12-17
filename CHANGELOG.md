@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Security**
+
+- The container image no longer contains BusyBox (shell and `wget`) or apk: the run-time stage starts from an empty
+  image and gets only the Alpine libraries Python needs, signed and at their newest version. BusyBox CVEs such
+  as CVE-2026-38753 and CVE-2026-38755 no longer reach the image. `docker exec ... sh` no longer works; use
+  `docker exec ... python` instead.
+
 **Fixed**
 
 - Run time charts: pointing at Max or Average in the legend now fills that series in its colour down to the axis, as
