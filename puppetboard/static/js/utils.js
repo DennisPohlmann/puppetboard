@@ -195,6 +195,11 @@ function runTimeColumns(rows, metric) {
   return ["day", "maxBand", "avgBand", "max", "avg", "min"].map(function (k) { return [k].concat(cols[k]) })
 }
 
+// billboard.js takes touch OR mouse: on laptops with a touchscreen it picks touch and the mouse never shows a tooltip.
+// Mouse only works everywhere, phones send a tap as mouse events
+const chartDefaults = {interaction: {inputType: {mouse: true, touch: false}}}
+if (typeof bb !== "undefined") bb.defaults(chartDefaults)
+
 function chartDuration() {
   return reducedMotion() ? 0 : 400
 }
