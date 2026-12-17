@@ -403,10 +403,20 @@ function toolsIntoHeader(container, box, controls) {
   bar.className = "panel-tools"
   bar.append(...tools)
   header.append(title, bar)
+  return bar
 }
 
-$(document).on("init.dt", function (e) {
-  toolsIntoHeader(e.target.closest(".dt-container"))
+// the moves run before the first load (preInit), so the controls are in place while a slow PuppetDB answers;
+// DataTables' Fomantic styling (on init) only looks inside the table, so the moved controls get it here
+function styleMovedTools(bar) {
+  if (!bar) return
+  $(bar).find("div.dt-length select").dropdown()
+  $(bar).find("div.dt-search.ui.input").removeClass("input").addClass("form")
+  $(bar).find("div.dt-search input").wrap('<span class="ui input"></span>')
+}
+
+$(document).on("preInit.dt", function (e) {
+  styleMovedTools(toolsIntoHeader(e.target.closest(".dt-container")))
 })
 
 $(document).ready(function () {

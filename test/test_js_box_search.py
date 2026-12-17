@@ -41,7 +41,13 @@ class El {
     : {[this.tag + '.' + [...this.classes].join('.')]: this.childNodes.map(c => c.shape())}; }
 }
 const handlers = {};
-const $ = () => ({on(name, fn) { handlers[name] = fn; }, ready() {}});
+const styled = [];
+const $ = target => ({on(name, fn) { handlers[name] = fn; }, ready() {},
+  // styleMovedTools: notes what it styles in which bar
+  find(sel) { const found = {addClass: () => found};
+    for (const name of ['dropdown', 'removeClass', 'wrap'])
+      found[name] = () => { styled.push([Object.keys(target.shape())[0], sel, name]); return found; };
+    return found; }});
 $.fn = {};
 const document = {createElement: tag => new El(tag)};
 const ctx = vm.createContext({$, jQuery: $, document, Date, String, Number, Math, isNaN, URL, URLSearchParams});
@@ -64,16 +70,16 @@ function box(withSearch, withTools) {
 }
 
 const tools = box(true, true);
-handlers['init.dt']({target: tools.table});
+handlers['preInit.dt']({target: tools.table});
 const moved = box(true);
-handlers['init.dt']({target: moved.table});
-handlers['init.dt']({target: moved.table});   // a second init does not move anything twice
+handlers['preInit.dt']({target: moved.table});
+handlers['preInit.dt']({target: moved.table});   // a second init does not move anything twice
 const none = box(false);
-handlers['init.dt']({target: none.table});
+handlers['preInit.dt']({target: none.table});
 const loose = new El('div', 'dt-container');
 const looseTable = new El('table');
 loose.append(new El('div', 'dt-search'), looseTable);
-handlers['init.dt']({target: looseTable});
+handlers['preInit.dt']({target: looseTable});
 // /reports: the table sits below the Filter box; its page size goes into that box's header
 const filter = new El('section', 'ui segment panel');
 const fheader = new El('h1', 'panel-header');
@@ -84,7 +90,7 @@ const lrow = new El('div', 'dt-layout-row');
 lrow.append(new El('div', 'dt-length'), new El('div', 'dt-search'));
 reports.append(lrow);
 ctx.toolsIntoHeader(reports, filter, 'div.dt-length, div.dt-search');
-console.log(JSON.stringify({filter: filter.shape(), reports: reports.shape(), tools: tools.section.shape(), moved: moved.section.shape(), none: none.section.shape(), loose: loose.shape()}));
+console.log(JSON.stringify({styled, filter: filter.shape(), reports: reports.shape(), tools: tools.section.shape(), moved: moved.section.shape(), none: none.section.shape(), loose: loose.shape()}));
 """
 
 
@@ -160,5 +166,14 @@ def test_reports_page_size_goes_into_the_filter_box_header(out):
         {'span.panel-title': ['Filter']}, {'span.panel-tools': [{'div.dt-length': []}, {'div.dt-search': []}]}]}]}
     assert out['reports'] == {'div.dt-container': [{'div.dt-layout-row': []}]}
     src = (Path(__file__).parent.parent / 'puppetboard' / 'templates' / 'reports.html').read_text()
-    assert "toolsIntoHeader(e.target.closest('.dt-container'), document.querySelector('.report-filters'), 'div.dt-length, div.dt-search')" in src
+    assert "$(document).on('preInit.dt'" in src
+    assert "styleMovedTools(toolsIntoHeader(e.target.closest('.dt-container'), document.querySelector('.report-filters'), 'div.dt-length, div.dt-search'))" in src
     assert 'min-width: 0;' in CSS.split('\n.panel-tools .dt-length .ui.selection.dropdown {\n')[1].split('\n}\n')[0]
+
+
+def test_controls_move_before_the_first_load_and_keep_the_fomantic_look(out):
+    # moved on preInit (before the ajax load), so DataTables' own styling on init no longer reaches them
+    assert '$(document).on("preInit.dt"' in UTILS.read_text() and '$(document).on("init.dt"' not in UTILS.read_text()
+    assert ['span.panel-tools', 'div.dt-length select', 'dropdown'] in out['styled']
+    assert ['span.panel-tools', 'div.dt-search.ui.input', 'removeClass'] in out['styled']
+    assert ['span.panel-tools', 'div.dt-search input', 'wrap'] in out['styled']

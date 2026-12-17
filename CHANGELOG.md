@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 
 - Run time charts: clicking Max or Average in the legend now hides that series. Before, only its line went away and
   the coloured band below it stayed, so only Min seemed to react.
+- Table search, page size and buttons sit in the box header from the start, not only after the first load: with a
+  slow PuppetDB they stayed below the box until the table had its data.
 
 ## [10.0.0](https://github.com/DennisPohlmann/puppetboard/tree/10.0.0) (2026-12-16)
 
