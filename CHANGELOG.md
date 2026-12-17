@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Fixed**
+
+- Run time charts: pointing at Max or Average in the legend now fills that series in its colour down to the axis, as
+  Min already did. Before, only the line lit up and the band below it faded with the rest.
+
 ## [10.0.1](https://github.com/DennisPohlmann/puppetboard/tree/10.0.1) (2026-12-17)
 
 **Changed**

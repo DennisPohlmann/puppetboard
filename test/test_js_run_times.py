@@ -24,6 +24,7 @@ const rows = [
 console.log(JSON.stringify({
   legend: ['max', 'avg', 'min'].map(ctx.runTimeLegendTargets),
   cols: ctx.runTimeColumns(rows, 'fact_generation'),
+  floors: ctx.runTimeFloors(ctx.runTimeColumns(rows, 'fact_generation'), 1),
   nice: [ctx.niceTicks(47050), ctx.niceTicks(3), ctx.niceTicks(0), ctx.niceTicks(880)],
   short: [ctx.shortCount(40000), ctx.shortCount(1200), ctx.shortCount(999)],
   ticks: [ctx.logTicks([3.5, 14, 700]), ctx.logTicks([0.4, 2]), ctx.logTicks([5, 5]), ctx.logTicks([null, 0])],
@@ -54,7 +55,15 @@ def test_three_lines_and_a_band_under_each(out):
 
 
 def test_legend_entry_toggles_its_band_too(out):
-    assert out['legend'] == [['max', 'maxBand'], ['avg', 'avgBand'], ['min']]
+    assert out['legend'] == [['max', 'maxBand', 'maxFloor'], ['avg', 'avgBand', 'avgFloor'], ['min']]
+
+
+def test_max_and_average_fill_down_to_the_floor(out):
+    # shown on legend hover, so Max and Average light up down to the axis like Min
+    assert out['floors'] == [
+        ['maxFloor', [700, 1, 1], None, [0.4, 1, 1], None],
+        ['avgFloor', [14, 1, 1], None, None, None],
+    ]
 
 
 def test_log_ticks_are_powers_of_ten_around_the_data(out):

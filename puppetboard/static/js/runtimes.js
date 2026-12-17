@@ -36,17 +36,25 @@ jQuery(function ($) {
       bindto: element,
       data: {
         x: "day",
-        columns: columns,
-        types: {maxBand: "area-line-range", avgBand: "area-line-range", max: "line", avg: "line", min: "area"},
+        columns: columns.concat(runTimeFloors(columns, ticks[0])),
+        types: {maxFloor: "area-line-range", avgFloor: "area-line-range", maxBand: "area-line-range", avgBand: "area-line-range", max: "line", avg: "line", min: "area"},
         names: {maxBand: "Max to average", avgBand: "Average to min", max: "Max", avg: "Average", min: "Min"},
-        colors: {maxBand: colors.max, avgBand: colors.avg, max: colors.max, avg: colors.avg, min: colors.min},
+        colors: {maxFloor: colors.max, avgFloor: colors.avg, maxBand: colors.max, avgBand: colors.avg, max: colors.max, avg: colors.avg, min: colors.min},
       },
       size: {height: 150},
       line: {connectNull: false},
-      legend: {show: true, hide: ["maxBand", "avgBand"], item: {onclick: function (id) {
-        // without this Max and Average hide only their line, and the band below still covers the chart
-        this.toggle(runTimeLegendTargets(id));
-      }}},
+      legend: {show: true, hide: ["maxBand", "avgBand", "maxFloor", "avgFloor"], item: {
+        onclick: function (id) {
+          // without this Max and Average hide only their line, and the band below still covers the chart
+          this.toggle(runTimeLegendTargets(id));
+        },
+        onover: function (id) {
+          this.focus(runTimeLegendTargets(id));
+        },
+        onout: function () {
+          this.revert();
+        },
+      }},
       axis: {
         // MM-DD keeps the labels on one line on phones; hours are UTC, shown in local time
         // hours as "HH" stay flat down to about 20px each
@@ -66,7 +74,7 @@ jQuery(function ($) {
       tooltip: {
         // the bands repeat the three lines: show only Max, Average and Min, as before 9.7.0
         contents: function (d, title, value, color) {
-          return this.internal.getTooltipContent(d.filter(function (row) { return !/Band$/.test(row.id) }), title, value, color);
+          return this.internal.getTooltipContent(d.filter(function (row) { return !/(Band|Floor)$/.test(row.id) }), title, value, color);
         },
         format: {
           value: function (value) {
@@ -77,7 +85,7 @@ jQuery(function ($) {
       transition: {duration: chartDuration()},
       onrendered: function () {
         // the bands are surfaces only: their own lines and points would cover the Average and Min lines
-        this.$.chart.selectAll(".bb-target-maxBand .bb-line, .bb-target-maxBand .bb-circle, .bb-target-avgBand .bb-line, .bb-target-avgBand .bb-circle").style("display", "none");
+        this.$.chart.selectAll(".bb-target-maxBand .bb-line, .bb-target-maxBand .bb-circle, .bb-target-avgBand .bb-line, .bb-target-avgBand .bb-circle, .bb-target-maxFloor .bb-line, .bb-target-maxFloor .bb-circle, .bb-target-avgFloor .bb-line, .bb-target-avgFloor .bb-circle").style("display", "none");
       },
     });
   }

@@ -136,10 +136,10 @@ def test_charts_square_bars_and_quiet_grid():
     assert 'y: {show: true},' in daily
     runtimes = (JS / 'runtimes.js').read_text()
     # three lines per chart on a log axis; each line's colour fills down to the next line, min down to the axis
-    assert 'types: {maxBand: "area-line-range", avgBand: "area-line-range", max: "line", avg: "line", min: "area"},' in runtimes
-    assert 'colors: {maxBand: colors.max, avgBand: colors.avg, max: colors.max, avg: colors.avg, min: colors.min},' in runtimes
+    assert 'types: {maxFloor: "area-line-range", avgFloor: "area-line-range", maxBand: "area-line-range", avgBand: "area-line-range", max: "line", avg: "line", min: "area"},' in runtimes
+    assert 'colors: {maxFloor: colors.max, avgFloor: colors.avg, maxBand: colors.max, avgBand: colors.avg, max: colors.max, avg: colors.avg, min: colors.min},' in runtimes
     # the tooltip lists only Max, Average and Min, not the bands
-    assert 'getTooltipContent(d.filter(function (row) { return !/Band$/.test(row.id) }), title, value, color)' in runtimes
+    assert 'getTooltipContent(d.filter(function (row) { return !/(Band|Floor)$/.test(row.id) }), title, value, color)' in runtimes
     assert 'type: "log",' in runtimes and 'tick: {values: ticks},' in runtimes
     assert 'grid: {y: {show: true}},' in runtimes
     # round grid values under the bars, and bars the grid shows through
