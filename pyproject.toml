@@ -1,6 +1,6 @@
 [project]
 name = "puppetboard-extended"
-version = "10.0.0"
+version = "10.0.1"
 description = "Web frontend, read-only JSON API and MCP server for OpenVoxDB and PuppetDB (fork of puppetboard)"
 authors = [
     { name = "Vox Pupuli", email = "voxpupuli@groups.io" },
