@@ -195,10 +195,18 @@ function runTimeColumns(rows, metric) {
   return ["day", "maxBand", "avgBand", "max", "avg", "min"].map(function (k) { return [k].concat(cols[k]) })
 }
 
-// a legend entry of the run time chart also shows or hides the band its line closes at the top
-// (Max: max to average, Average: average to min); Min is an area of its own
+// a legend entry of the run time chart also shows, hides and highlights the band its line closes at the top
+// (Max: max to average, Average: average to min) and its floor; Min is an area of its own
 function runTimeLegendTargets(id) {
-  return id === "max" || id === "avg" ? [id, id + "Band"] : [id]
+  return id === "max" || id === "avg" ? [id, id + "Band", id + "Floor"] : [id]
+}
+
+// Max and Average filled down to the axis floor, shown only while their legend entry is hovered,
+// so they light up down to the axis like Min does
+function runTimeFloors(columns, floor) {
+  return [["maxFloor", 3], ["avgFloor", 4]].map(function (f) {
+    return [f[0]].concat(columns[f[1]].slice(1).map(function (v) { return v === null ? null : [v, floor, floor] }))
+  })
 }
 
 // billboard.js takes touch OR mouse: on laptops with a touchscreen it picks touch and the mouse never shows a tooltip.

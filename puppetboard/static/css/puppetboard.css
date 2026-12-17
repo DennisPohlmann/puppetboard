@@ -1735,6 +1735,12 @@ td.code {
   fill-opacity: var(--chart-opacity) !important;
 }
 
+/* the run time floors (Max and Average down to the axis) show only while their legend entry is hovered */
+.run-times-chart .bb-target-maxFloor:not(.bb-focused),
+.run-times-chart .bb-target-avgFloor:not(.bb-focused) {
+  display: none;
+}
+
 /* billboard writes the area opacity inline */
 .bb-area {
   opacity: var(--chart-opacity) !important;
