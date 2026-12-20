@@ -114,6 +114,17 @@ def test_image_scan_runs_daily():
     assert "schedule:\n    - cron: '17 5 * * *'" in workflow
 
 
+def test_image_runs_without_a_shell():
+    # BusyBox CVEs keep coming: the run-time stage has no shell, so every command it runs must be exec form
+    dockerfile = (PYPROJECT.parent / 'Dockerfile').read_text()
+    assert re.findall(r'^FROM (\S+)', dockerfile, re.M)[-1] == 'scratch'
+    runtime = dockerfile.rsplit('FROM scratch', 1)[1]
+    assert not re.search(r'^RUN ', runtime, re.M)
+    for line in re.findall(r'^(?:ENTRYPOINT|CMD|HEALTHCHECK) .*', runtime, re.M):
+        assert re.search(r'(^|CMD )\[', line.split(' ', 1)[1]) or line.startswith('HEALTHCHECK NONE'), line
+    assert 'busybox' not in dockerfile.split('FROM scratch')[0].split('apk add', 1)[1].split('\n\n')[0]
+
+
 def test_requirements_pins_satisfy_pyproject_ranges():
     # a major bump in the pins (e.g. pypuppetdb 4) that forgets the pyproject range breaks 'pip install puppetboard-extended'
     from packaging.requirements import Requirement
