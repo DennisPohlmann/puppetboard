@@ -369,3 +369,11 @@ def test_charts_share_one_opacity():
     assert 'opacity' not in runtimes
     assert 'fill-opacity: 0.85' not in css
 
+
+
+def test_dark_checkbox_keeps_its_colours_while_focused():
+    # Fomantic turns a focused box white, which hid the off-white checkmark right after the click
+    css = _css()
+    box = '[data-theme="dark"] .ui.checkbox:not(.toggle) input'
+    assert 'background-color: var(--color-input-bg);' in _rule(css, f'{box}:focus ~ label:before')
+    assert 'background-color: var(--color-darkblue);' in _rule(css, f'{box}:checked:focus ~ label:before')
