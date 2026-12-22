@@ -339,3 +339,15 @@ def test_every_detail_page_marks_a_menu_entry():
              'catalogs', 'classes', 'radiator', 'query'}
     assert set(menu_parents.values()) <= lists
     assert set(menu_parents) <= set(app.app.view_functions)
+
+
+def test_dark_mode_counts_keep_their_status_color():
+    css = (Path(__file__).parent.parent / 'puppetboard' / 'static' / 'css'
+           / 'puppetboard.css').read_text()
+    # the grey of the zeros must stay weaker than the status colors that follow it
+    grey = ':where([data-theme="dark"]) .ui.label.count {'
+    assert grey in css
+    assert '\n[data-theme="dark"] .ui.label.count' not in css
+    for label in ('.failure', '.success', '.skipped', '.noop', '.resources.total', '.nodes.total'):
+        assert f'[data-theme="dark"] .ui.label{label}' in css  # white text
+        assert css.index(grey) < css.rindex(f'.ui.label{label}')  # own background

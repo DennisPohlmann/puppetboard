@@ -520,6 +520,8 @@
 [data-theme="dark"] .ui.label.unchanged,
 [data-theme="dark"] .ui.label.unreported,
 [data-theme="dark"] .ui.label.noop,
+[data-theme="dark"] .ui.label.resources.total,
+[data-theme="dark"] .ui.label.nodes.total,
 [data-theme="dark"] .ui.label.skipped {
   color: #fff;
 }
@@ -532,11 +534,16 @@
   border-color: #48484e;                 /* one step above border */
 }
 
-/* Generic labels (no status color) - like time stamps and zero counts */
-[data-theme="dark"] .ui.label.status:not(.failed):not(.changed):not(.unchanged):not(.unreported):not(.noop):not(.skipped),
-[data-theme="dark"] .ui.label.count:not(.failed):not(.changed):not(.unchanged):not(.unreported):not(.noop):not(.skipped) {
+/* Generic labels (no status color) - like time stamps */
+[data-theme="dark"] .ui.label.status:not(.failed):not(.changed):not(.unchanged):not(.unreported):not(.noop):not(.skipped) {
   color: var(--color-text) !important;   /* #c4c4ca */
   background-color: #3c3c40;             /* = border level */
+}
+
+/* Counts without a color, like zeros; :where() keeps this weaker than the status colors below */
+:where([data-theme="dark"]) .ui.label.count {
+  color: var(--color-text);
+  background-color: #3c3c40;
 }
 
 [data-theme="dark"] .ui.header {
