@@ -453,6 +453,16 @@
   color: rgba(255, 255, 255, 0.82) !important;
 }
 
+/* a clicked box keeps the focus: Fomantic turns it white then, which hides the checkmark */
+[data-theme="dark"] .ui.checkbox:not(.toggle) input:focus ~ label:before {
+  background-color: var(--color-input-bg);
+  border-color: #96c8da;
+}
+
+[data-theme="dark"] .ui.checkbox:not(.toggle) input:checked:focus ~ label:before {
+  background-color: var(--color-darkblue);
+}
+
 [data-theme="dark"] .ui.toggle.checkbox label {
   color: var(--color-text) !important;
 }

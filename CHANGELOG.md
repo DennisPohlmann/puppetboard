@@ -21,6 +21,8 @@ All notable changes to this project will be documented in this file.
   Min already did. Before, only the line lit up and the band below it faded with the rest.
 - Dark mode: the total, failed and changed counts next to the status have their colour, as in light mode, and so do
   the node totals on the classes page. Before, they were dark grey like the zeros.
+- Dark mode: a checkbox just clicked keeps its dark background and visible checkmark. Before, it turned white until the
+  focus moved on, so checked and unchecked looked the same.
 
 ## [10.0.1](https://github.com/DennisPohlmann/puppetboard/tree/10.0.1) (2026-12-17)
 
