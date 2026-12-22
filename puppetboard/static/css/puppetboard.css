@@ -270,8 +270,23 @@
 }
 
 [data-theme="dark"] table.dataTable tbody td {
-  color: var(--color-text);
-  background-color: transparent;
+  background-color: transparent;   /* no color here: cells take the row's */
+}
+
+/* Log rows keep the color of their level, also under the pointer */
+[data-theme="dark"] .ui.table.dataTable tbody tr.positive {
+  background-color: #162516 !important;
+  color: #90c888 !important;
+}
+
+[data-theme="dark"] .ui.table.dataTable tbody tr.warning {
+  background-color: #2a2010 !important;
+  color: #e0cc90 !important;
+}
+
+[data-theme="dark"] .ui.table.dataTable tbody tr.error {
+  background-color: #4a2020 !important;   /* stronger than the error boxes: errors must stand out in a long log */
+  color: #e8b4b4 !important;
 }
 
 [data-theme="dark"] table.dataTable thead th {
