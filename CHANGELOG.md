@@ -23,6 +23,8 @@ All notable changes to this project will be documented in this file.
   the node totals on the classes page. Before, they were dark grey like the zeros.
 - Dark mode: a checkbox just clicked keeps its dark background and visible checkmark. Before, it turned white until the
   focus moved on, so checked and unchecked looked the same.
+- Dark mode: the log rows of a report are coloured by level (error red, warning yellow, info and notice green), and
+  the events by status, as in light mode. Before, all rows were grey and errors were hard to find.
 
 ## [10.0.1](https://github.com/DennisPohlmann/puppetboard/tree/10.0.1) (2026-12-17)
 

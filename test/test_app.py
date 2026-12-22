@@ -351,3 +351,17 @@ def test_dark_mode_counts_keep_their_status_color():
     for label in ('.failure', '.success', '.skipped', '.noop', '.resources.total', '.nodes.total'):
         assert f'[data-theme="dark"] .ui.label{label}' in css  # white text
         assert css.index(grey) < css.rindex(f'.ui.label{label}')  # own background
+
+
+def test_dark_mode_log_rows_are_colored_by_level():
+    root = Path(__file__).parent.parent / 'puppetboard'
+    css = (root / 'static' / 'css' / 'puppetboard.css').read_text()
+    report = (root / 'templates' / 'report.html').read_text()
+    for level in ('positive', 'warning', 'error'):
+        assert f"$(row).addClass('{level}');" in report
+        rule = css.split(f'[data-theme="dark"] .ui.table.dataTable tbody tr.{level} {{\n')[1].split('}')[0]
+        # Fomantic's own row colors and the grey dark rows are both stronger without !important
+        assert rule.count('!important') == 2
+    # a color on the cells would hide the color of the row (logs and events)
+    cells = css.split('[data-theme="dark"] table.dataTable tbody td {\n')[1].split('}')[0]
+    assert '\n  color:' not in '\n' + cells
