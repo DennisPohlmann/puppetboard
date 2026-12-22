@@ -214,3 +214,38 @@ def test_json_report_rejects_bad_time_filter(client, mocker, mock_puppetdb_envir
     rv, query = _reports_query(client, mocker, dates)
     assert rv.status_code == 400
     query.assert_not_called()
+
+
+def _report_page(client, mocker, levels):
+    logs = [{'time': '2026-12-22T12:00:00.000Z', 'level': level, 'source': 'Puppet', 'tags': [level],
+             'message': 'text', 'file': None, 'line': None} for level in levels]
+    dbquery = MockDbQuery({'reports': [[{
+        'hash': '1234567', 'receive_time': '2026-12-22T12:00:00.000Z', 'report_format': 12, 'puppet_version': '8.10.0',
+        'start_time': '2026-12-22T12:00:00.000Z', 'end_time': '2026-12-22T12:00:00.000Z',
+        'producer_timestamp': '2026-12-22T12:00:00.000Z', 'producer': 'foobar', 'transaction_uuid': 'foobar',
+        'status': 'failed', 'noop': False, 'noop_pending': False, 'environment': 'production',
+        'configuration_version': '123', 'certname': 'node-failed', 'code_id': None, 'catalog_uuid': 'foobar',
+        'cached_catalog_status': 'not_used', 'resource_events': [], 'metrics': {'data': []},
+        'logs': {'data': logs}}]], 'events': [[]]})
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+    rv = client.get('/report/node-failed/1234567')
+    assert rv.status_code == 200
+    return BeautifulSoup(rv.data, 'html.parser')
+
+
+def test_report_log_level_filter(client, mocker, mock_puppetdb_environments):
+    soup = _report_page(client, mocker, ['notice', 'err', 'notice', 'warning'])
+    boxes = soup.select('#log-levels input[type=checkbox]')
+    # one per level of this report, most severe first, all on
+    assert [b['value'] for b in boxes] == ['err', 'warning', 'notice']
+    assert all(b.has_attr('checked') for b in boxes)
+    assert [soup.select_one(f'label[for="{b["id"]}"]').text for b in boxes] == ['Err', 'Warning', 'Notice']
+    html = str(soup)
+    # whole words only, on the level column, by the unchecked boxes
+    assert "logs_table.column('level:name').search('^(?!(' + hidden.join('|') + ')$)', true, false).draw();" in html
+    assert "$('#log-levels input').on('change', filter_levels);" in html
+
+
+@pytest.mark.parametrize('levels', [[], ['notice', 'notice']])
+def test_report_without_levels_to_choose_has_no_filter(client, mocker, mock_puppetdb_environments, levels):
+    assert not _report_page(client, mocker, levels).select('#log-levels')

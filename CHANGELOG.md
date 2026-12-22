@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Added**
+
+- Report page: checkboxes above the log table show only the chosen levels, for example only warnings and errors.
+
 **Security**
 
 - The container image no longer contains BusyBox (shell and `wget`) or apk: the run-time stage starts from an empty

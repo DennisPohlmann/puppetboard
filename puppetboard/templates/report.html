@@ -52,6 +52,23 @@
 <section class="ui segment panel">
 <h1 id="logs" class="panel-header">Logs</h1>
 <div class="header-tool">{{ macros.checkbox_toggle("friendly", current_show_error_as, "friendly", "raw", "Friendly error messages") }}</div>
+{# only the levels this report has, most severe first; one level leaves nothing to filter #}
+{% set log_levels = ['emerg', 'alert', 'crit', 'err', 'warning', 'notice', 'info', 'debug']|select('in', logs|map(attribute='level')|list)|list %}
+{% if log_levels|length > 1 %}
+<div id="log-levels" class="report-filters" role="group" aria-labelledby="log-levels-label">
+  <div class="filter-row">
+    <span id="log-levels-label" class="filter-label">Level</span>
+    <div class="filter-controls">
+    {% for level in log_levels %}
+      <div class="ui checked checkbox">
+        <input id="level-{{ level }}" value="{{ level }}" checked="" type="checkbox">
+        <label for="level-{{ level }}">{{ level|capitalize }}</label>
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
 <table id="logs_table" class='ui basic compact table'>
   <thead>
     <tr>
@@ -179,6 +196,14 @@ logs_table.on( 'buttons-action', function ( e, button, dataTable, node, config )
     button.active(true);
 } );
 logs_table.button("columns_new:name").active( true );
+
+// hide the unchecked levels; also once now, as the browser may restore the checkboxes on reload
+function filter_levels() {
+    var hidden = $('#log-levels input:not(:checked)').get().map(function (box) { return box.value; });
+    logs_table.column('level:name').search('^(?!(' + hidden.join('|') + ')$)', true, false).draw();
+}
+$('#log-levels input').on('change', filter_levels);
+filter_levels();
 
 
 // Init the DataTable for Events
