@@ -1,6 +1,6 @@
 # Screenshots
 
-Taken from a test PuppetDB with made-up nodes.
+Taken from a test OpenVoxDB with 11476 made-up nodes.
 
 ## Web interface
 
