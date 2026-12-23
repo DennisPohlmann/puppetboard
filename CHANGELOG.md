@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 - Updated billboard.js (charts) from 4.1.5 to 4.2.1.
 - Updated the Scalar API reference on `/api/v1/docs` from 1.88.2 to 1.89.0.
+- Updated python-multipart to 0.0.37, starlette to 1.11.2 and opentelemetry-api to 1.46.2.
 
 **Security**
 
