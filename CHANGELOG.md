@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 **Changed**
 
 - Updated billboard.js (charts) from 4.1.5 to 4.2.1.
+- Updated the Scalar API reference on `/api/v1/docs` from 1.88.2 to 1.89.0.
 
 **Security**
 
