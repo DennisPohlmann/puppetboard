@@ -8,6 +8,10 @@ All notable changes to this project will be documented in this file.
 
 - Report page: checkboxes above the log table show only the chosen levels, for example only warnings and errors.
 
+**Changed**
+
+- Updated billboard.js (charts) from 4.1.5 to 4.2.1.
+
 **Security**
 
 - The container image no longer contains BusyBox (shell and `wget`) or apk: the run-time stage starts from an empty
