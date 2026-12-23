@@ -32,7 +32,7 @@ Compose examples.
 - **One package, one entry point:** `pip install puppetboard-extended` brings gunicorn and the MCP dependencies;
   `gunicorn -k asgi puppetboard.asgi:app` serves web interface, API and MCP. WSGI is gone.
 - **Hardened container image** `ghcr.io/dennispohlmann/puppetboard`: official `python:3.15-alpine` pinned by
-  digest, no compiler and no pip, unprivileged user (uid 10001), port 8080. `:latest` is the last release,
+  digest, no shell, no package manager and no compiler, unprivileged user (uid 10001), port 8080. `:latest` is the last release,
   `:edge` the newest commit on `main`.
 - **Kubernetes and Compose:** a [Helm chart](https://github.com/DennisPohlmann/puppetboard/tree/main/charts/puppetboard) released as
   `oci://ghcr.io/dennispohlmann/charts/puppetboard`, and [docker-compose examples](https://github.com/DennisPohlmann/puppetboard/tree/main/docker-compose) for
@@ -59,6 +59,8 @@ Compose examples.
   skeleton rows while a table loads; motion that stays still with the system setting for reduced motion.
 - **Reports by date and time:** the report list filters the end time of the runs from and to a date with time, in the
   browser's time zone.
+- **Logs by level:** checkboxes above the log table of a report show only the chosen levels, for example only
+  warnings and errors.
 - **Fact charts as donuts:** the fact page shows its chart as a donut with the node count in the middle.
 - **Linkable table pages:** page and page size of the big tables are in the URL, and "Page [n] of N" jumps to any
   page; a table with one page shows no pager.
