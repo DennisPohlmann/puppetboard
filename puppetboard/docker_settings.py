@@ -117,10 +117,11 @@ GRAPH_TYPE = os.getenv('GRAPH_TYPE', 'donut')
 
 # Tuples are hard to express as an environment variable, so here
 # the tuple can be listed as a list of items
-# export INVENTORY_FACTS="Hostname, fqdn, IP Address, ipaddress,.. etc"
+# export INVENTORY_FACTS="Certname, certname, Hostname, networking.fqdn,.. etc"
 # Define default array of of strings, this code is a bit neater than having
 # a large string
-INVENTORY_FACTS_DEFAULT = ','.join(['Hostname', 'trusted',
+INVENTORY_FACTS_DEFAULT = ','.join(['Certname', 'certname',
+                                    'Hostname', 'networking.fqdn',
                                     'IP Address', 'networking.ip',
                                     'OS', 'os.name',
                                     'Architecture', 'os.architecture',

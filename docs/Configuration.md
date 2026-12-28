@@ -88,7 +88,7 @@ SECRET_KEY = 'output of: openssl rand -hex 32'
 |---|---|---|
 | `GRAPH_FACTS` | `architecture`, `clientversion`, `domain`, `osfamily`, `puppetversion`, … | Facts that get a chart on their fact page. Unique or structured facts make poor charts. |
 | `GRAPH_TYPE` | `donut` | Fact chart: `donut` (with the node count in the middle) or `pie` ([billboard.js](https://naver.github.io/billboard.js/demo/)). |
-| `INVENTORY_FACTS` | Hostname, IP Address, OS, Architecture, Kernel Version, Puppet Version | Columns of the inventory page as `(header, fact)` pairs; a dotted name reads into a structured fact. Missing facts show `undef`. |
+| `INVENTORY_FACTS` | Certname, Hostname (the FQDN), IP Address, OS, Architecture, Kernel Version, Puppet Version | Columns of the inventory page as `(header, fact)` pairs, sorted by the first one; a dotted name reads into a structured fact, `certname` is the node's certname with a link to the node. Missing facts show `undef`. |
 | `INVENTORY_FACT_TEMPLATES` | links `trusted` to the node, formats `os` | Jinja template per fact name for the inventory cells. |
 
 ### Query, catalog, API and MCP
@@ -125,7 +125,7 @@ name, with these rules:
 
 - Booleans: `true`/`false`, also `yes`/`no`, `1`/`0`.
 - Lists are comma separated: `FAVORITE_ENVS=production,staging`.
-- Pairs are flattened: `INVENTORY_FACTS=Hostname,trusted,OS,os.name` and
+- Pairs are flattened: `INVENTORY_FACTS=Certname,certname,OS,os.name` and
   `CLASS_EVENTS_STATUS_COLUMNS=failure,Failure,noop,Noop`.
 - `SCHEDULER_JOBS` is `id,<id>,func,<func>,trigger,interval,seconds,<n>`,
   several jobs separated by `;`.

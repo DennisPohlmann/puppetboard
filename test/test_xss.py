@@ -76,7 +76,7 @@ def test_inventory_json_escapes_facts_and_certnames(client, mocker, mock_puppetd
     certname = 'evil"><img src=x onerror=alert(1)>'
     mocker.patch.object(app.puppetdb, 'facts', return_value=[
         Fact(certname, 'kernelrelease', XSS, 'production'),
-        Fact(certname, 'trusted', {'certname': certname, 'hostname': XSS}, 'production'),
+        Fact(certname, 'networking', {'fqdn': XSS}, 'production'),
     ])
     body = client.get('/inventory/json').get_data(as_text=True)
     cells = json.loads(body)['data'][0]

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Fixed**
+
+- Inventory: the first column is now the certname with the link to the node, and the table is sorted by it from A to Z.
+  The Hostname column follows and shows the FQDN (`networking.fqdn`) instead of the short name. A custom
+  `INVENTORY_FACTS` keeps its columns.
+
 ## [10.1.0](https://github.com/DennisPohlmann/puppetboard/tree/10.1.0) (2026-12-23)
 
 **Added**

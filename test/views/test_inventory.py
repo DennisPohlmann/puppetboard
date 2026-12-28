@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from pypuppetdb.types import Fact
@@ -257,8 +258,33 @@ def test_inventory_json(
 
     result_json = json.loads(rv.data.decode("utf-8"))
     assert len(result_json["data"]) == 3
-    assert result_json["data"][0][3] == "amd64"
-    assert result_json["data"][0][1] == "192.168.0.2"
-    # columns rendered through INVENTORY_FACT_TEMPLATES (url_for, context processor)
-    assert result_json["data"][0][0] == '<a href="/node/node-debian.test.domain">node-debian</a>'
-    assert result_json["data"][0][2] == "Debian"
+    assert result_json["data"][0] == [
+        '<a href="/node/node-debian.test.domain">node-debian.test.domain</a>',
+        "node-debian.test.domain", "192.168.0.2", "Debian", "amd64", "5.10.0-17-amd64", "6.27.0"]
+
+
+def test_inventory_hostname_is_the_fqdn_not_the_certname(client, mocker, mock_puppetdb_environments):
+    mocker.patch.object(app.puppetdb, "facts", return_value=[
+        Fact("cert-1", "networking", {"hostname": "web01", "fqdn": "web01.test.domain"}, "production"),
+        Fact("cert-2", "kernelrelease", "6.1", "production"),
+    ])
+    rows = json.loads(client.get("/inventory/json").data)["data"]
+    assert rows[0][:2] == ['<a href="/node/cert-1">cert-1</a>', "web01.test.domain"]
+    # a node without the networking fact still has its certname
+    assert rows[1][:2] == ['<a href="/node/cert-2">cert-2</a>', ""]
+
+
+def test_inventory_custom_trusted_column_keeps_its_template(
+    client, mocker, mock_puppetdb_environments, mock_puppetdb_inventory_facts,
+):
+    # INVENTORY_FACT_TEMPLATES (url_for, context processor)
+    mocker.patch.dict(app.app.config, INVENTORY_FACTS=[("Hostname", "trusted")])
+    rows = json.loads(client.get("/inventory/json").data)["data"]
+    assert rows[0] == ['<a href="/node/node-debian.test.domain">node-debian</a>']
+
+
+def test_inventory_page_starts_with_certname_sorted_ascending(client, mock_puppetdb_environments):
+    body = client.get("/inventory").get_data(as_text=True)
+    assert re.findall(r"<th>(.*?)</th>", body)[:2] == ["Certname", "Hostname"]
+    # the last "order" in the DataTables options wins
+    assert re.findall(r"""['"]order['"]: (\[\[.*?\]\])""", body)[-1] == "[[0, 'asc']]"

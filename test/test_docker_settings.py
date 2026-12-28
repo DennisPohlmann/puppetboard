@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from puppetboard import docker_settings
+from puppetboard import default_settings, docker_settings
 
 from importlib import reload as reload
 
@@ -110,6 +110,7 @@ def validate_facts(facts):
 
 def test_inventory_facts_default(cleanup_env):
     validate_facts(docker_settings.INVENTORY_FACTS)
+    assert docker_settings.INVENTORY_FACTS == default_settings.INVENTORY_FACTS
 
 
 def test_invtory_facts_custom(cleanup_env):
