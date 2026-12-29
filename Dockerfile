@@ -8,7 +8,7 @@
 # update it (a new digest behind the same tag is an Alpine or Python patch). All compiled dependencies come as musl
 # wheels, so no compiler is installed. Packages come only from the hashed
 # requirements-image.txt, the build backend included.
-FROM python:3.15-alpine@sha256:8cec9d3b3500a37c019f8688183b2416eef3b243d5b2ca2c080a58db15762f20 AS build
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_ROOT_USER_ACTION=ignore
 WORKDIR /src

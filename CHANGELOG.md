@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
   already in 2.18.1.
 - Updated sse-starlette to 5.0.0. Its breaking changes do not affect Puppetboard: `/mcp` answers in JSON, and the MCP
   SDK sends no event names or ids with line breaks.
+- The container base image is the rebuilt python:3.15-alpine of 2026-12-17.
 
 **Fixed**
 
