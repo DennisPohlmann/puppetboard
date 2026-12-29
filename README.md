@@ -56,7 +56,8 @@ Compose examples.
 - **A calmer look:** system font, white panels on a light grey page (dark in dark mode), an overview with one
   number bar and chart cards, boxes with a tinted header that holds the table search, a node page head with
   certname and the last 24 runs (newest left), a report page head with buttons to logs, events and metrics, grey
-  skeleton rows while a table loads; motion that stays still with the system setting for reduced motion.
+  skeleton rows while a table loads and a thin bar on top while a page loads; motion that stays still with
+  the system setting for reduced motion.
 - **Reports by date and time:** the report list filters the end time of the runs from and to a date with time, in the
   browser's time zone.
 - **Logs by level:** checkboxes above the log table of a report show only the chosen levels, for example only
