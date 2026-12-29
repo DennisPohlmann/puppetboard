@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 - A clicked link, the environment menu and the fact tree show a thin bar on top of the page while they load, instead
   of a spinning ring. The ring pushed the menu entries to the right. With reduced motion the bar stands still.
+- Updated annotated-types to 0.9.0 and rpds-py to 2026.12.2.
 
 **Fixed**
 
