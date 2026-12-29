@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+**Changed**
+
+- A clicked link, the environment menu and the fact tree show a thin bar on top of the page while they load, instead
+  of a spinning ring. The ring pushed the menu entries to the right. With reduced motion the bar stands still.
+
 **Fixed**
 
 - Inventory: the first column is now the certname with the link to the node, and the table is sorted by it from A to Z.

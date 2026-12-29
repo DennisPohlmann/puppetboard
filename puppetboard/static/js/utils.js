@@ -367,7 +367,7 @@ function tablePageJump(settings) {
   return form[0]
 }
 
-// loading feedback: skeleton rows in tables, a ring in the clicked link, dimmed forms; never longer than this
+// loading feedback: skeleton rows in tables, a bar on top of the page, dimmed forms; never longer than this
 const PENDING_MAX_MS = 10000
 
 // skeleton rows while a table loads: one grey bar per cell, the widths come from the CSS
@@ -383,10 +383,17 @@ function navigatesHere(a, e, here) {
     a.origin === here.origin && !(a.pathname === here.pathname && a.search === here.search && a.hash)
 }
 
-function showPending(el) {
-  if (!el || el.querySelector(".link-pending")) return
-  const ring = $('<span class="link-pending" aria-hidden="true"></span>').appendTo(el)
-  setTimeout(function () { ring.remove() }, PENDING_MAX_MS)
+// the bar on top of the page (CSS: html[data-loading])
+let pendingTimer
+function showPending() {
+  clearTimeout(pendingTimer)
+  document.documentElement.setAttribute("data-loading", "")
+  pendingTimer = setTimeout(hidePending, PENDING_MAX_MS)
+}
+
+function hidePending() {
+  clearTimeout(pendingTimer)
+  document.documentElement.removeAttribute("data-loading")
 }
 
 function markBusy(el) {
@@ -395,7 +402,7 @@ function markBusy(el) {
 }
 
 $(document).on("click", "a[href]", function (e) {
-  if (navigatesHere(this, e, window.location)) showPending(this)
+  if (navigatesHere(this, e, window.location)) showPending()
 })
 $(document).on("submit", "form", function (e) {
   if (!e.isDefaultPrevented()) markBusy(this)
@@ -435,7 +442,7 @@ $(document).on("preInit.dt", function (e) {
 $(document).ready(function () {
   // Back from the next page shows this one from the cache, still loading
   $(window).on("pageshow", function () {
-    $(".link-pending").remove()
+    hidePending()
     $("form[aria-busy], .ui.dropdown[aria-busy]").removeAttr("aria-busy")
   })
   $("[data-localise]").transformDatetime()
