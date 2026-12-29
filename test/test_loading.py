@@ -102,9 +102,16 @@ def test_tables_show_skeleton_rows_not_the_processing_box():
 def test_every_loading_place_uses_the_bar():
     facts = (ROOT / 'templates' / 'facts.html').read_text()
     assert "attr('data-loading', '')" in MENU and "removeAttr('data-loading')" in MENU
-    assert 'showPending();' in facts and '.finally(hidePending)' in facts
+    assert 'showPending();' in facts and 'hidePending();' in facts
     # the spinning ring is gone
     assert not any('link-pending' in text for text in (CSS, MENU, facts, UTILS.read_text()))
+
+
+def test_second_click_on_a_loading_fact_does_nothing():
+    facts = (ROOT / 'templates' / 'facts.html').read_text()
+    guard = facts.index("if (toggleIcon.hasAttribute('aria-busy')) return;")
+    assert guard < facts.index("toggleIcon.setAttribute('aria-busy', 'true')") < facts.index("fetch(factHref")
+    assert "toggleIcon.removeAttribute('aria-busy')" in facts.split('.finally(')[1]
 
 
 def test_busy_never_outlasts_ten_seconds():

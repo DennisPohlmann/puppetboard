@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 
 **Fixed**
 
+- Facts: a second click on a fact that is still loading no longer lists its children twice.
 - Inventory: the first column is now the certname with the link to the node, and the table is sorted by it from A to Z.
   The Hostname column follows and shows the FQDN (`networking.fqdn`) instead of the short name. A custom
   `INVENTORY_FACTS` keeps its columns.

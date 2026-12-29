@@ -90,6 +90,8 @@ function toggleFactChildren(toggleIcon) {
       // Expanding - check if we need to load children
       if (childrenList.children.length === 0 && factHref) {
         // Lazy load children via AJAX
+        if (toggleIcon.hasAttribute('aria-busy')) return; // a second click would add the children twice
+        toggleIcon.setAttribute('aria-busy', 'true');
         showPending(); // the bar on top until the children are there
 
         fetch(factHref + '/children/json')
@@ -151,7 +153,10 @@ function toggleFactChildren(toggleIcon) {
             console.error('Error loading fact children:', error);
             toggleIcon.textContent = '▶';
           })
-          .finally(hidePending);
+          .finally(() => {
+            toggleIcon.removeAttribute('aria-busy');
+            hidePending();
+          });
       } else {
         // Already loaded, just expand
         childrenList.classList.remove('collapsed');
