@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 from mcp import Client
+from mcp.server.transport_security import TransportSecuritySettings
 from requests.exceptions import ConnectionError
 
 from puppetboard import app
@@ -163,6 +164,45 @@ def test_tool_call_and_audit_log(endpoint, caplog, pdb_query):
     assert entry['calls'] == [{'id': 7, 'rpc': 'tools/call', 'tool': 'list_environments'}]
     assert entry['client'] == '10.0.0.1'
     assert entry['status'] == status
+
+
+def test_tools_over_event_stream(pdb_query):
+    """Puppetboard answers in JSON; the SDK's default is a stream through sse-starlette."""
+    pdb_query.return_value = [{'name': 'production'}]
+    stream = create_server(CONFIG).streamable_http_app(
+        streamable_http_path='/mcp', stateless_http=True, json_response=False,
+        transport_security=TransportSecuritySettings(allowed_hosts=['puppetboard.test']))
+    version = [(b'mcp-protocol-version', b'2025-06-18')]
+
+    async def post(rpc, params):
+        scope, body = request(headers=version, body=json.dumps(
+            {'jsonrpc': '2.0', 'id': 1, 'method': rpc, 'params': params}).encode())
+        incoming = asyncio.Queue()
+        incoming.put_nowait({'type': 'http.request', 'body': body, 'more_body': False})
+        sent = []
+
+        async def send(message):
+            sent.append(message)
+
+        await asyncio.wait_for(stream(scope, incoming.get, send), 10)
+        assert sent[0]['status'] == 200
+        assert dict(sent[0]['headers'])[b'content-type'].startswith(b'text/event-stream')
+        lines = b''.join(m.get('body', b'') for m in sent[1:]).decode().splitlines()
+        assert 'event: message' in lines
+        return json.loads(next(x for x in lines if x.startswith('data: '))[6:])['result']
+
+    async def run():
+        async with stream.router.lifespan_context(stream):
+            return [await post('initialize', {'protocolVersion': '2025-06-18', 'capabilities': {},
+                                              'clientInfo': {'name': 'test', 'version': '1'}}),
+                    await post('tools/list', {}),
+                    await post('tools/call', {'name': 'list_environments', 'arguments': {}})]
+
+    init, listed, called = asyncio.run(run())
+    assert init['serverInfo']['name'] == 'puppetboard'
+    assert 'list_environments' in [t['name'] for t in listed['tools']]
+    assert not called.get('isError')
+    assert 'production' in called['content'][0]['text']
 
 
 def test_forwarded_client_uses_last_hop_over_all_header_lines():
