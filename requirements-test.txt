@@ -1,5 +1,5 @@
 -r requirements-docker.txt
-coverage==7.18.0
+coverage==7.18.1
 mockey==0.3.0
 pytest==9.2.0
 pylint==4.2.1
