@@ -11,7 +11,7 @@ from pypuppetdb.QueryBuilder import (AndOperator,
 
 from puppetboard.core import get_app, get_puppetdb, environments
 from puppetboard.utils import (check_env, get_or_abort, parse_python, get_all_fact_paths,
-                                split_fact_path, dot_lookup, flatten_fact)
+                                split_fact_path, dot_lookup, flatten_fact, natural_key)
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -267,7 +267,7 @@ def facts(env):
     envs = environments()
     check_env(env, envs)
     fact_names = get_or_abort(puppetdb.fact_names)
-    base_facts = sorted(fact_names) if fact_names else []
+    base_facts = sorted(fact_names, key=natural_key) if fact_names else []
 
     # Structured (dict) facts are those with a leaf path whose second element is
     # a key. fact-paths holds one row per distinct path, so this stays small

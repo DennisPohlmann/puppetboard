@@ -447,6 +447,12 @@ def test_get_all_fact_paths_mixed():
     assert len(result) == 4  # Now includes 'os' intermediate node
 
 
+def test_get_all_fact_paths_sorts_numbers_by_value():
+    facts = {'net': {'eth10': 1, 'eth2': 1, 'eth1': {'mtu': 1}}, 'disk²': 1, 'disk10': 1, 'disk9': 1}
+    assert utils.get_all_fact_paths(facts) == ['disk9', 'disk10', 'disk²', 'net', 'net.eth1', 'net.eth1.mtu', 'net.eth2',
+                                               'net.eth10']
+
+
 def test_split_fact_path_simple():
     """Test splitting a simple fact path"""
     base, sub = utils.split_fact_path('hostname')

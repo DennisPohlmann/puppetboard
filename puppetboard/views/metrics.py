@@ -6,7 +6,7 @@ from flask import (
 )
 
 from puppetboard.core import get_app, get_puppetdb, environments
-from puppetboard.utils import get_or_abort, check_env
+from puppetboard.utils import get_or_abort, check_env, natural_key
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -57,7 +57,7 @@ def metrics(env):
             metrics.append(domain + ':' + prop)
 
     return render_template('metrics.html',
-                           metrics=sorted(metrics),
+                           metrics=sorted(metrics, key=natural_key),
                            envs=envs,
                            current_env=env)
 
@@ -80,6 +80,6 @@ def metric(env, metric):
     return render_template(
         'metric.html',
         name=name,
-        metric=sorted(metric.items()),
+        metric=sorted(metric.items(), key=lambda item: natural_key(item[0])),
         envs=envs,
         current_env=env)

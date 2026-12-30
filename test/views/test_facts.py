@@ -26,6 +26,14 @@ def test_facts_view(client, mocker, mock_puppetdb_environments):
     assert len(vals) == 4
 
 
+def test_facts_view_sorts_numbers_by_value(client, mocker, mock_puppetdb_environments):
+    dbquery = MockDbQuery({'fact-names': [['mtu_eth10', 'mtu_eth2', 'mtu_eth1']]})
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+
+    soup = BeautifulSoup(client.get('/facts').data, 'html.parser')
+    assert [a.text for a in soup.select('.factlist li a')] == ['mtu_eth1', 'mtu_eth2', 'mtu_eth10']
+
+
 def test_facts_view_empty_when_no_facts(client,
                                         mocker,
                                         mock_puppetdb_environments):

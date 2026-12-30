@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+**Fixed**
+
+- Tables sort numbers inside a value by their size, on every page and for every fact: kernel 6.4 comes before 6.12,
+  version 8.9 before 8.10, node2 before node10. IPv4 and IPv6 addresses, sizes such as `512 MiB` and `1.5 GiB`, and
+  uptimes sort by value too. Before, only a few named facts did, and the inventory none. The Reports and Catalogs
+  lists are still sorted by PuppetDB, which compares certnames as text.
+- Facts, metrics and environments are listed with numbers by value: eth2 before eth10.
+- Report page: the log lines of a run that passes midnight stay in order.
+
 ## [10.2.0](https://github.com/DennisPohlmann/puppetboard/tree/10.2.0) (2026-12-29)
 
 **Changed**

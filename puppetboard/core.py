@@ -12,7 +12,7 @@ from flask_caching import Cache
 from werkzeug.middleware.proxy_fix import ProxyFix
 from pypuppetdb import connect
 
-from puppetboard.utils import (get_or_abort, jsonprint,
+from puppetboard.utils import (get_or_abort, jsonprint, natural_key,
                                url_for_field, quote_columns_data)
 from puppetboard.version import __version__ as own_version
 
@@ -174,7 +174,7 @@ def environment_names() -> list:
     cached = _environments_cache.get('names')
     if cached and time.monotonic() - cached[0] < ENVIRONMENTS_TTL:
         return cached[1]
-    names = sorted(env['name'] for env in get_or_abort(get_puppetdb().environments))
+    names = sorted((env['name'] for env in get_or_abort(get_puppetdb().environments)), key=natural_key)
     _environments_cache['names'] = (time.monotonic(), names)
     return names
 

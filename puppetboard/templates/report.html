@@ -141,6 +141,7 @@ var logs_table = $('#logs_table').DataTable({
           render: function ( data, type, row, meta ) {
               var parsed_date = parseDate(data);
               if (!parsed_date) return escape_html(data);
+              if (type === 'sort') return parsed_date.getTime(); // a run can pass midnight
               return formatTime(parsed_date);
           }
         },

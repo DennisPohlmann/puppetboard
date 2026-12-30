@@ -1,6 +1,7 @@
 import ast
 import json
 import logging
+import re
 import sys
 from typing import Any, Union
 
@@ -281,7 +282,12 @@ def get_all_fact_paths(facts_dict: dict[str, Any]) -> list[str]:
             # Add simple fact name
             all_paths.append(fact_name)
 
-    return sorted(all_paths)
+    return sorted(all_paths, key=natural_key)
+
+
+def natural_key(text: str) -> list:
+    """Sort key that compares the numbers inside a text by value: eth2 before eth10."""
+    return [int(part) if part.isdecimal() else part for part in re.split(r'(\d+)', text)]
 
 
 def split_fact_path(fact_path: str) -> tuple[str, Union[str, None]]:
